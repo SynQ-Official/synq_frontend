@@ -1,9 +1,9 @@
 "use client";
 
 import { LocaleLink as Link } from "@/components/shared/LocaleLink";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { House, LogOut, Settings } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { House, LogOut, Settings, User } from "lucide-react";
 import { motion, MotionConfig } from "framer-motion";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import { EmailVerificationBanner } from "@/components/auth/EmailVerificationBanner";
@@ -19,6 +19,7 @@ import { signInHref } from "@/lib/config/auth-role";
 import { errorKind } from "@/lib/family/logic";
 import { ensureFamilySession, familySession, familySignOut } from "@/lib/family/session";
 import { cn } from "@/lib/utils";
+import { SosMode } from "./SosMode";
 
 export function useFamilyCopy(): { t: FamilyCopy; lang: "en" | "ar"; dir: "ltr" | "rtl" } {
   const { language, direction } = useLanguage();
@@ -119,12 +120,19 @@ const initialOf = (name: string | null | undefined) => (name?.trim()[0] ?? "·")
  * Chrome of the parent portal, with its gate: no parent session, no page. The patient app's session is never read here,
  * and this portal never opens inside the patient shell. Same frame as the patient dashboard (rail, canvas, glass cards).
  */
-export function FamilyShell({ children, guarded = true }: { children: ReactNode; guarded?: boolean }) {
+/** `useSearchParams` (the "Me" view, `?view=me`) needs a Suspense boundary above it. */
+export function FamilyShell(props: { children: ReactNode; guarded?: boolean }) {
+  return <Suspense fallback={null}><FamilyShellFrame {...props} /></Suspense>;
+}
+
+function FamilyShellFrame({ children, guarded = true }: { children: ReactNode; guarded?: boolean }) {
   const { t, dir } = useFamilyCopy();
   const router = useRouter();
   const pathname = usePathname();
+  const meView = useSearchParams().get("view") === "me";
   const signedIn = useSyncExternalStore(familySession.subscribe, familySession.state, () => null);
   const [signingOut, setSigningOut] = useState(false);
+  const [sos, setSos] = useState(false);
 
   useEffect(() => {
     if (guarded) void ensureFamilySession();
@@ -174,9 +182,10 @@ export function FamilyShell({ children, guarded = true }: { children: ReactNode;
     <MotionConfig reducedMotion="user">
       <div dir={dir} data-surface="clean" className="lm-canvas min-h-dvh text-ink lg:flex">
         <a href="#family-main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:shadow-lg">{t.nav.skip}</a>
-        <FamilyRail pathname={pathname} signingOut={signingOut} onSignOut={() => void signOut()} />
+        {sos && <SosMode onClose={() => setSos(false)} />}
+        <FamilyRail pathname={pathname} meView={meView} signingOut={signingOut} onSignOut={() => void signOut()} onSos={() => setSos(true)} />
         <div className="min-w-0 flex-1">
-          <FamilyMobileStrip pathname={pathname} signingOut={signingOut} onSignOut={() => void signOut()} />
+          <FamilyMobileStrip pathname={pathname} meView={meView} signingOut={signingOut} onSignOut={() => void signOut()} onSos={() => setSos(true)} />
           <main id="family-main" className="mx-auto w-full max-w-[88rem] px-4 pb-10 pt-5 sm:px-6 lg:px-8 lg:pt-8">
             <FamilyVerificationNotice />
             {children}
@@ -196,7 +205,18 @@ function FamilyVerificationNotice() {
 }
 
 /** Desktop rail: brand, the parent, every child with an open space, then settings and a separate sign-out. */
-function FamilyRail({ pathname, signingOut, onSignOut }: { pathname: string; signingOut: boolean; onSignOut: () => void }) {
+/** The persistent SOS entry: always one tap away on every signed-in family page. */
+function SosButton({ onOpen, className }: { onOpen: () => void; className?: string }) {
+  const { t } = useFamilyCopy();
+  return (
+    <button type="button" aria-label={t.sos.open} onClick={onOpen}
+      className={cn("inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-rose-700 px-4 text-sm  text-white shadow-sm transition hover:bg-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700", className)}>
+      {t.sos.button}
+    </button>
+  );
+}
+
+function FamilyRail({ pathname, meView, signingOut, onSignOut, onSos }: { pathname: string; meView: boolean; signingOut: boolean; onSignOut: () => void; onSos: () => void }) {
   const { t } = useFamilyCopy();
   const me = useLoad(() => familyApi.me().then((r) => r.data), []);
   const kids = useLoad(() => familyApi.children().then((r) => r.data.filter((c) => c.status === "ACTIVE")), []);
@@ -220,12 +240,14 @@ function FamilyRail({ pathname, signingOut, onSignOut }: { pathname: string; sig
         <LanguageSwitcher variant="menu" />
       </div>
 
-      <div className="px-3 pt-3">
-        <HelpNow className="w-full justify-center" />
+      <div className="flex items-stretch gap-2 px-3 pt-3">
+        <HelpNow className="min-w-0 flex-1 justify-center" />
+        <SosButton onOpen={onSos} />
       </div>
 
       <nav aria-label={t.nav.label} className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        <RailLink href="/family" active={pathname === "/family"}><House className="size-[1.125rem] shrink-0" aria-hidden />{t.nav.home}</RailLink>
+        <RailLink href="/family" active={pathname === "/family" && !meView}><House className="size-[1.125rem] shrink-0" aria-hidden />{t.nav.home}</RailLink>
+        <RailLink href="/family?view=me" active={pathname === "/family" && meView}><User className="size-[1.125rem] shrink-0" aria-hidden />{t.nav.me}</RailLink>
         {(kids.data?.length ?? 0) > 0 && (
           <>
             <p className="px-3.5 pb-1 pt-4 text-xs font-medium text-ink-subtle">{t.nav.spaces}</p>
@@ -253,15 +275,17 @@ function FamilyRail({ pathname, signingOut, onSignOut }: { pathname: string; sig
 }
 
 /** Small screens have no rail: brand, home, settings, language and sign-out in a slim strip that scrolls away. */
-function FamilyMobileStrip({ pathname, signingOut, onSignOut }: { pathname: string; signingOut: boolean; onSignOut: () => void }) {
+function FamilyMobileStrip({ pathname, meView, signingOut, onSignOut, onSos }: { pathname: string; meView: boolean; signingOut: boolean; onSignOut: () => void; onSos: () => void }) {
   const { t } = useFamilyCopy();
   const icon = "inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-teal-50 hover:text-teal-800 aria-[current=page]:bg-teal-50 aria-[current=page]:text-teal-800";
   return (
     <div className="lm-topbar flex items-center justify-between gap-3 px-4 pb-3 pt-4 sm:px-6 lg:hidden">
       <BrandLogo size="md" href="/family" />
       <nav aria-label={t.nav.label} className="flex items-center gap-0.5">
+        <SosButton onOpen={onSos} className="me-1" />
         <HelpNow label="short" className="me-1" />
-        <Link href="/family" aria-label={t.nav.home} aria-current={pathname === "/family" ? "page" : undefined} className={icon}><House className="size-[1.15rem]" aria-hidden /></Link>
+        <Link href="/family" aria-label={t.nav.home} aria-current={pathname === "/family" && !meView ? "page" : undefined} className={icon}><House className="size-[1.15rem]" aria-hidden /></Link>
+        <Link href="/family?view=me" aria-label={t.nav.me} aria-current={pathname === "/family" && meView ? "page" : undefined} className={icon}><User className="size-[1.15rem]" aria-hidden /></Link>
         <Link href="/family/settings" aria-label={t.nav.settings} aria-current={pathname === "/family/settings" ? "page" : undefined} className={icon}><Settings className="size-[1.15rem]" aria-hidden /></Link>
         <LanguageSwitcher variant="menu" />
         <button type="button" onClick={onSignOut} disabled={signingOut} aria-label={t.signOut} className={cn(icon, "hover:bg-rose-50 hover:text-rose-700")}>

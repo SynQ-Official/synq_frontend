@@ -2752,3 +2752,24 @@ html[data-track="PSYCHOSIS"] .lm-rise {
 .range-teal:focus-visible::-moz-range-thumb {
   box-shadow: 0 0 0 6px rgb(91 144 145 / 0.35);
 }
+
+/* Clinical summary sheet only: the class is set on <html> while that sheet prints (components/family/ClinicalSummaryPrint.tsx). */
+@media print {
+  html.printing-clinical body > *:not([data-print-root]) {
+    display: none !important;
+  }
+  html.printing-clinical body * {
+    visibility: hidden;
+  }
+  html.printing-clinical [data-print-root],
+  html.printing-clinical [data-print-root] * {
+    visibility: visible;
+  }
+  html.printing-clinical [data-print-root] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: block !important;
+  }
+}

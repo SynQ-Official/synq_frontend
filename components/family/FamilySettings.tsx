@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api/errors";
 import { signInHref } from "@/lib/config/auth-role";
 import { familyApi, type ChildLink, type ParentProfile } from "@/lib/family/api";
 import { familySignOut } from "@/lib/family/session";
+import { cn } from "@/lib/utils";
 import { Card, inputClass, LoadError, Notice, PageHeading, PrimaryButton, SecondaryButton, useFamilyCopy, useLoad } from "./FamilyShell";
 
 /** 08 - Parent profile and family settings: profile, consents, and ending access per child (REVOKED is final). */
@@ -109,7 +110,52 @@ function AccessRow({ link, onChange }: { link: ChildLink; onChange: () => void }
         <p className="font-medium">{link.firstName} <span className="text-sm text-ink-muted">· {t.status[link.status]}</span></p>
         {!ended && <WithdrawRequest link={link} onDone={onChange} />}
       </div>
+      {link.status === "ACTIVE" && <SharingSwitch childId={link.childId} firstName={link.firstName} />}
     </li>
+  );
+}
+
+/** Opt-in, off by default: a trend-only alert to the clinician. The journal text is never part of it. */
+function SharingSwitch({ childId, firstName }: { childId: string; firstName: string | null }) {
+  const { t, lang } = useFamilyCopy();
+  const sharing = useLoad(() => familyApi.sharing(childId).then((r) => r.data), [childId]);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const on = sharing.data?.shareWellbeingWithClinician === true;
+  const label = t.sharing.title(firstName ?? "");
+  const date = (iso: string) => new Date(iso).toLocaleDateString(lang === "ar" ? "ar" : "en", { day: "numeric", month: "short", year: "numeric" });
+
+  const toggle = async () => {
+    if (!sharing.data) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      const { data } = await familyApi.setSharing(childId, !on);
+      sharing.setData(data);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (sharing.error) return <LoadError error={sharing.error} retry={sharing.reload} />;
+  return (
+    <div className="space-y-2 rounded-xl bg-canvas p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm ">{label}</p>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-ink-muted">{on ? t.sharing.on : t.sharing.off}</span>
+          <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={!sharing.data || busy} onClick={() => void toggle()}
+            className={cn("relative inline-flex h-7 w-12 shrink-0 items-center rounded-full ring-1 transition focus-visible:outline-2 focus-visible:outline-teal-500 disabled:opacity-50", on ? "bg-teal-700 ring-teal-700" : "bg-white ring-line")}>
+            <span aria-hidden className={cn("inline-block size-5 rounded-full bg-white shadow transition-transform", on ? "translate-x-6 rtl:-translate-x-6" : "translate-x-1 rtl:-translate-x-1")} />
+          </button>
+        </div>
+      </div>
+      <p className="text-xs leading-relaxed text-ink-muted">{t.sharing.consent}</p>
+      {on && sharing.data?.grantedAt && <p className="text-xs text-sage-700">{t.sharing.since(date(sharing.data.grantedAt))}</p>}
+      {failed && <Notice kind="error">{t.sharing.error}</Notice>}
+    </div>
   );
 }
 

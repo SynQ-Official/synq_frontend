@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, BedDouble, Plus, UserPlus } from "lucide-react";
 import { RoomLive } from "./ChildRoom";
-import { familyApi, type ChildLink, type Permission, type Relationship } from "@/lib/family/api";
+import { ParentSelf } from "./ParentSelf";
+import { familyApi, type ChildLink, type Overview, type Permission, type Relationship } from "@/lib/family/api";
 import { FAMILY_CONSENT_VERSION } from "@/lib/family/copy";
-import { errorKind } from "@/lib/family/logic";
+import { errorKind, scaleEmoji } from "@/lib/family/logic";
 import { VerifyToUseNotice } from "@/components/auth/EmailVerificationBanner";
 import { cn } from "@/lib/utils";
 import { Card, inputClass, LoadError, Notice, PrimaryButton, SecondaryButton, useFamilyCopy, useLoad } from "./FamilyShell";
@@ -25,18 +26,21 @@ export function FamilyHome() {
   const children = useLoad(() => familyApi.children().then((r) => r.data), []);
   const me = useLoad(() => familyApi.me().then((r) => r.data), []);
   const [adding, setAdding] = useState(false);
+  // `?view=me` is the parent's own space, outside every child (the shell's "Me" link sets it).
+  const meView = useSearchParams().get("view") === "me";
 
   return (
     <div className="space-y-5 lg:space-y-6">
-      <section className="lm-welcome p-6 sm:p-8">
+      {!meView && <section className="lm-welcome p-6 sm:p-8">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div className="min-w-0">
             <h1 className="text-title  tracking-[-0.02em] text-balance" dir="auto">{t.home.hello(me.data?.firstName ?? "")}</h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-muted">{t.home.lead}</p>
           </div>
-          {!adding && <PrimaryButton onClick={() => setAdding(true)}><Plus className="size-4" aria-hidden />{t.home.add}</PrimaryButton>}
+          {!adding && !meView && <PrimaryButton onClick={() => setAdding(true)}><Plus className="size-4" aria-hidden />{t.home.add}</PrimaryButton>}
         </div>
-      </section>
+      </section>}
+      {meView ? <ParentSelf /> : <>
       {adding && <AddChild onDone={() => { setAdding(false); children.reload(); }} onCancel={() => setAdding(false)} />}
       {children.error ? <LoadError error={children.error} retry={children.reload} /> : null}
       {children.loading && !children.data && (
@@ -54,6 +58,7 @@ export function FamilyHome() {
       <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
         {children.data?.map((link) => <ChildCard key={link.childId} link={link} onChange={children.reload} />)}
       </div>
+      </>}
     </div>
   );
 }
@@ -83,13 +88,15 @@ function ChildCard({ link, onChange }: { link: ChildLink; onChange: () => void }
   const { t } = useFamilyCopy();
   const router = useRouter();
   const badge = { plain: "bg-white text-ink-soft ring-line", warn: "bg-white text-gold-700 ring-gold-100", danger: "bg-white text-rose-700 ring-rose-100", calm: "bg-teal-700 text-white ring-teal-700" }[STATUS_TONE[link.status]];
+  // Only an open space has an overview; for every other status the hook resolves to null and nothing is shown.
+  const overview = useLoad((): Promise<Overview | null> => (link.status === "ACTIVE" ? familyApi.overview(link.childId).then((r) => r.data) : Promise.resolve(null)), [link.childId, link.status]);
   return (
     <Card tone={STATUS_TONE[link.status]} className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span aria-hidden className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-200 to-teal-600 text-lg  text-white shadow-brand">{(link.firstName?.trim()[0] ?? "·").toUpperCase()}</span>
+          <span aria-hidden className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-200 to-teal-600 text-xl  text-white shadow-brand">{(link.firstName?.trim()[0] ?? "·").toUpperCase()}</span>
           <div className="min-w-0">
-            <h2 className="truncate text-lg " dir="auto">{link.firstName}</h2>
+            <h2 className="truncate text-xl " dir="auto">{link.firstName}</h2>
             <p className="text-sm text-ink-muted">{link.age !== null ? `${t.overview.ageYears(link.age)} · ` : ""}{t.relationship[link.relationship]}</p>
           </div>
         </div>
@@ -108,6 +115,7 @@ function ChildCard({ link, onChange }: { link: ChildLink; onChange: () => void }
           <RoomLive childId={link.childId} onOpen={() => router.push(`/family/children/${link.childId}?tab=room`)} className="h-52" />
         </div>
       )}
+      {link.status === "ACTIVE" && <TodayStrip state={overview} childId={link.childId} />}
       {link.status === "ACTIVE" && (
         <div className="flex flex-wrap gap-2">
           <Link href={`/family/children/${link.childId}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-teal-700 px-5 text-sm  text-white shadow-brand transition hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500">
@@ -121,6 +129,34 @@ function ChildCard({ link, onChange }: { link: ChildLink; onChange: () => void }
         </div>
       )}
     </Card>
+  );
+}
+
+/** Today for an open space: the last mood read, whether today is recorded, and the one next step. Renders nothing on error. */
+function TodayStrip({ state, childId }: { state: { data?: Overview | null; error?: unknown }; childId: string }) {
+  const { t, lang } = useFamilyCopy();
+  if (state.error) return null;
+  if (!state.data) return <div aria-hidden className="h-8 w-48 animate-pulse rounded-full bg-canvas motion-reduce:animate-none" />;
+  const { lastCheckin: last, todayRecorded, nextStep } = state.data;
+  const emoji = last ? scaleEmoji("mood", last.mood) : "";
+  const day = last ? new Date(`${last.date.slice(0, 10)}T12:00:00`).toLocaleDateString(lang === "ar" ? "ar" : "en", { day: "numeric", month: "short" }) : null;
+  const next = nextStep === "RECORD_TODAY" ? { label: t.overview.nextRecord, href: `/family/children/${childId}?tab=checkin` }
+    : nextStep === "WRITE_FIRST_NOTE" ? { label: t.overview.nextNote, href: `/family/children/${childId}?tab=journal` } : null;
+  return (
+    <div className="lm-inset flex flex-wrap items-center gap-x-3 gap-y-2 p-3 text-sm">
+      <p className="flex min-w-0 items-center gap-2 text-ink-muted">
+        {emoji && <span aria-hidden className="text-xl">{emoji}</span>}
+        <span>{day ? `${t.overview.lastCheckin} · ${day}` : t.overview.none}</span>
+      </p>
+      <span className={cn("rounded-full px-2.5 py-1 text-xs ring-1", todayRecorded ? "bg-teal-50 text-teal-800 ring-teal-100" : "bg-white text-ink-muted ring-line")}>
+        {todayRecorded ? t.home.recordedToday : t.home.notRecordedToday}
+      </span>
+      {next && (
+        <Link href={next.href} className="ms-auto inline-flex min-h-11 items-center gap-1.5 font-medium text-teal-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500">
+          {next.label}<ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
+        </Link>
+      )}
+    </div>
   );
 }
 

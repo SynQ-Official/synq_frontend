@@ -2,14 +2,15 @@
 
 import dynamic from "next/dynamic";
 import { Component, useState, useSyncExternalStore, type ReactNode } from "react";
-import { ArrowRight, BedDouble, Check, Eye, EyeOff, LayoutGrid, Lightbulb, Rotate3d, RotateCw, Ruler, Save, Sofa, Undo2, X } from "lucide-react";
+import { ArrowRight, BedDouble, Lightbulb, Pause, Play, Ruler, Sofa } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { familyApi } from "@/lib/family/api";
-import { clampRoom, DEFAULT_ROOM, FOOTPRINT, halfExtent, kelvinToHex, moveItem, ROOM_LIMITS, ROOM_PRESETS, rotateItem, toRoom, WALL_COLORS } from "@/lib/parent-pack/room";
-import { ROOM_ITEMS, type LightMode, type RoomConfig, type RoomItemKey, type RoomPresetId, type WallTone } from "@/lib/parent-pack/types";
+import { useBrownNoise } from "@/hooks/family/useBrownNoise";
+import { familyApi, type RoomSceneConfig } from "@/lib/family/api";
+import { pickLocalized, sceneAppearance } from "@/lib/family/logic";
+import { FOOTPRINT, kelvinToHex, WALL_COLORS } from "@/lib/parent-pack/room";
+import { ROOM_ITEMS, type RoomConfig, type RoomItemKey } from "@/lib/parent-pack/types";
 import { cn } from "@/lib/utils";
-import { Card, LoadError, Notice, useFamilyCopy, useLoad } from "./FamilyShell";
+import { Card, LoadError, useFamilyCopy, useLoad } from "./FamilyShell";
 
 const RoomScene = dynamic(() => import("@/components/parent-pack/RoomScene"), { ssr: false, loading: () => <div className="size-full animate-pulse bg-teal-50/40" /> });
 
@@ -40,127 +41,101 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   }
 }
 
-type Saved = Awaited<ReturnType<typeof familyApi.room>>["data"];
-type Note = { tone: "ok" | "error"; text: string } | null;
-
 /**
- * The child's room planner (a browser simulation, saved per family link through `/parent/children/:childId/room`).
- * Everything the clinician has not allowed is refused by the API (`canViewResources`); the API also clamps every saved value.
+ * The child's room, generated automatically from the answers recorded (no manual editing). Suggestion only.
  */
 export function ChildRoom({ childId }: { childId: string }) {
   const { t } = useFamilyCopy();
-  const saved = useLoad(() => familyApi.room(childId).then((r) => r.data), [childId]);
-  if (saved.error) return <LoadError error={saved.error} retry={saved.reload} />;
-  if (saved.loading) return <div className="lm-glass h-[38rem] animate-pulse" aria-busy aria-label={t.loading} />;
-  // Restarts from the default after a reset; a save keeps the editor (and the 3D scene) as it is.
-  return <RoomEditor key={saved.data ? "saved" : "default"} childId={childId} saved={saved.data ?? null} onSaved={saved.setData} />;
+  const recs = useLoad(() => familyApi.recommendations(childId), [childId]);
+  if (recs.error) return <LoadError error={recs.error} retry={recs.reload} />;
+  if (recs.loading) return <div className="lm-glass h-[38rem] animate-pulse" aria-busy aria-label={t.loading} />;
+  const scene = recs.data?.data.roomScene;
+  if (!scene) return <LoadError error={undefined} retry={recs.reload} />;
+  return <RoomSuggestion scene={scene} />;
 }
 
-function RoomEditor({ childId, saved, onSaved }: { childId: string; saved: Saved; onSaved: (room: Saved) => void }) {
-  const { t } = useFamilyCopy();
-  const copy = t.room;
-  const baseline = saved ? toRoom(saved.config) : DEFAULT_ROOM;
-  const [room, setRoom] = useState<RoomConfig>(baseline);
-  const [presetId, setPresetId] = useState<RoomPresetId | null>(saved?.presetId ?? null);
-  const [selected, setSelected] = useState<RoomItemKey | null>("desk");
-  const [saving, setSaving] = useState(false);
-  const [note, setNote] = useState<Note>(null);
+const isRoomKey = (k: string | null): k is RoomItemKey => !!k && (ROOM_ITEMS as readonly string[]).includes(k);
+
+/** The suggested room: the same 3D room with the suggested look. Hotspots select in 3D and in the list, both ways. Suggestion only. */
+function RoomSuggestion({ scene }: { scene: RoomSceneConfig }) {
+  const { t, lang } = useFamilyCopy();
+  const copy = t.suggest;
+  const [evening, setEvening] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
   const webgl = useWebGL();
-  const [view, setView] = useState<"3d" | "plan">("3d");
-
-  const dirty = JSON.stringify(room) !== JSON.stringify(baseline);
-  const update = (next: RoomConfig) => { setRoom(next); setPresetId(null); };
-
-  const save = async () => {
-    setSaving(true);
-    try {
-      const { data } = await familyApi.saveRoom(childId, room, presetId);
-      onSaved(data);
-      setNote({ tone: "ok", text: copy.saved });
-    } catch {
-      setNote({ tone: "error", text: copy.saveError });
-    } finally {
-      setSaving(false);
-    }
-  };
-  const reset = async () => {
-    try {
-      await familyApi.resetRoom(childId);
-      onSaved(null);
-      setRoom(DEFAULT_ROOM);
-      setPresetId(null);
-      setNote({ tone: "ok", text: copy.resetDone });
-    } catch {
-      setNote({ tone: "error", text: copy.resetError });
-    }
-  };
-
-  const plan = <RoomPlan2D room={room} selected={selected} onSelect={setSelected} />;
-  const status = presetId ? copy.preset[presetId].name : dirty ? copy.custom : saved ? copy.savedLayout : copy.starting;
+  const objectPoints = scene.objects.flatMap((o) => (o.hotspot ? [{ key: o.id as string, hotspot: o.hotspot }] : []));
+  const points = [...objectPoints, ...scene.environment.hotspots.map((hotspot, i) => ({ key: `env:${i}`, hotspot }))];
+  const active = points.find((p) => p.key === selected) ?? null;
+  const marked = objectPoints.flatMap((p) => (isRoomKey(p.key) ? [p.key] : []));
+  const sceneSelected = isRoomKey(selected) ? selected : null;
+  const plan = <RoomPlan2D room={scene.room} selected={sceneSelected} onSelect={setSelected} />;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-xl  tracking-[-0.01em]">{copy.title}</h2>
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-muted">{copy.lead}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" onClick={() => setRoom(baseline)} disabled={!dirty}><Undo2 aria-hidden className="rtl:-scale-x-100" />{copy.restore}</Button>
-          <Button variant="outline" onClick={() => void reset()}><X aria-hidden />{copy.reset}</Button>
-          <Button onClick={() => void save()} disabled={saving || (!dirty && !!saved)} aria-busy={saving}><Save aria-hidden />{saving ? copy.saving : copy.save}</Button>
-        </div>
-      </div>
-      {note && <Notice kind={note.tone}>{note.text}</Notice>}
-
-      <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
-        <Card className="flex min-w-0 flex-col overflow-hidden p-0 sm:p-0">
-          <div className="relative h-[min(70vh,38rem)] min-h-80 w-full bg-gradient-to-b from-teal-50/80 via-white/60 to-sage-50/70">
-            {webgl === null ? <div className="size-full animate-pulse bg-canvas" /> : webgl && view === "3d" ? (
-              <SceneBoundary fallback={plan}>
-                <RoomScene config={room} selected={selected} onSelect={setSelected} />
-              </SceneBoundary>
-            ) : plan}
-            {/* Overlays: the layout's state at the start, the view switch at the end. */}
-            <p className="pointer-events-none absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-xs font-medium text-ink-soft shadow-sm ring-1 ring-line backdrop-blur">
-              <span aria-hidden className={cn("size-1.5 rounded-full", dirty ? "bg-gold-600" : "bg-sage-700")} />{status}
-            </p>
-            {webgl && (
-              <div role="group" aria-label={copy.view} className="absolute end-3 top-3 flex gap-1 rounded-full bg-white/85 p-1 shadow-sm ring-1 ring-line backdrop-blur">
-                <Button size="sm" variant={view === "3d" ? "default" : "ghost"} aria-pressed={view === "3d"} onClick={() => setView("3d")}><Rotate3d aria-hidden />{copy.view3d}</Button>
-                <Button size="sm" variant={view === "plan" ? "default" : "ghost"} aria-pressed={view === "plan"} onClick={() => setView("plan")}><LayoutGrid aria-hidden />{copy.plan}</Button>
-              </div>
-            )}
-            {webgl === false && <p className="absolute inset-x-3 bottom-3 rounded-xl bg-white/90 px-3 py-2 text-xs text-ink-muted">{copy.noWebgl}</p>}
+    <div className="space-y-4">
+      <p className="max-w-2xl text-sm leading-relaxed text-ink-muted">{copy.lead}</p>
+      <Card className="flex min-w-0 flex-col overflow-hidden p-0 sm:p-0">
+        <div className="relative h-[min(60vh,32rem)] min-h-72 w-full bg-gradient-to-b from-teal-50/80 via-white/60 to-sage-50/70">
+          {webgl === null ? <div className="size-full animate-pulse bg-canvas" /> : webgl ? (
+            <SceneBoundary fallback={plan}>
+              <RoomScene config={scene.room} appearance={sceneAppearance(scene, evening)} hotspots={marked} selected={sceneSelected} onSelect={setSelected} />
+            </SceneBoundary>
+          ) : plan}
+          <div role="group" aria-label={copy.tab} className="absolute end-3 top-3 flex gap-1 rounded-full bg-white/85 p-1 shadow-sm ring-1 ring-line backdrop-blur">
+            <Button size="sm" variant={evening ? "ghost" : "default"} aria-pressed={!evening} onClick={() => setEvening(false)}>{copy.day}</Button>
+            <Button size="sm" variant={evening ? "default" : "ghost"} aria-pressed={evening} onClick={() => setEvening(true)}>{copy.evening}</Button>
           </div>
-          <RoomStats room={room} className="border-t border-line/70" />
-        </Card>
-
-        <RoomControls room={room} selected={selected} onSelect={setSelected} onChange={update} />
-      </div>
-
-      <section aria-label={copy.presets}>
-        <h3 className="mb-2.5 text-sm ">{copy.presets}</h3>
-        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-5">
-          {ROOM_PRESETS.map((p) => (
-            <button key={p.id} type="button" aria-pressed={presetId === p.id} onClick={() => { setRoom(p.config); setPresetId(p.id); }}
-              className={cn("lm-inset relative flex w-60 shrink-0 snap-start flex-col justify-start px-4 py-3.5 text-start sm:w-auto",
-                presetId === p.id && "border-teal-600 bg-white shadow-[0_14px_28px_-20px_rgb(36_107_112/0.45)]")}>
-              <span className="flex items-center gap-2">
-                <span aria-hidden className="size-3 shrink-0 rounded-full ring-1 ring-black/5" style={{ background: kelvinToHex(p.config.light.temperature) }} />
-                <span className="text-sm ">{copy.preset[p.id].name}</span>
-                {presetId === p.id && <Check aria-hidden className="ms-auto size-4 text-teal-700" />}
-              </span>
-              <span className="mt-1 block text-xs leading-snug text-ink-muted">{copy.preset[p.id].description}</span>
-            </button>
-          ))}
+          {evening && <EveningSound />}
         </div>
+      </Card>
+
+      {active && (
+        <Card tone="calm">
+          <h3 className="text-sm ">{pickLocalized(active.hotspot.title, lang)}</h3>
+          <p className="mt-1 text-sm">{pickLocalized(active.hotspot.reason, lang)}</p>
+          {active.hotspot.count !== null && <p className="mt-2 text-xs text-ink-muted">{copy.noteDays(active.hotspot.count)}</p>}
+        </Card>
+      )}
+
+      <section aria-label={copy.points} className="space-y-2">
+        <h3 className="text-sm ">{copy.points}</h3>
+        {points.length === 0 ? <p className="text-xs text-ink-muted">{copy.noPoints}</p> : (
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {points.map((p) => (
+              <li key={p.key}>
+                <button type="button" aria-pressed={selected === p.key} onClick={() => setSelected(p.key)}
+                  className={cn("lm-inset w-full px-4 py-3 text-start text-sm", selected === p.key && "border-teal-600 bg-white")}>
+                  {pickLocalized(p.hotspot.title, lang)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
+      <p className="text-xs text-ink-muted">{copy.notice}</p>
     </div>
   );
 }
 
-/** Size, light and pieces of a room, read at a glance (the editor's footer and the dashboard card). */
+/** Soft brown noise for the evening view. Mounted only in evening mode, so switching back to Day stops and closes it. */
+function EveningSound() {
+  const { t } = useFamilyCopy();
+  const { supported, playing, toggle, volume, setVolume } = useBrownNoise();
+  if (!supported) return null;
+  return (
+    <div className="absolute bottom-3 start-3 flex items-center gap-2 rounded-full bg-white/85 p-1.5 pe-4 shadow-sm ring-1 ring-line backdrop-blur">
+      <Button size="sm" aria-pressed={playing} onClick={toggle}>
+        {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+        {playing ? t.sound.pause : t.sound.play}
+      </Button>
+      <label className="flex items-center gap-2 text-xs text-ink-soft">
+        <span>{t.sound.volume}</span>
+        <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => setVolume(Number(e.target.value))} className="w-24 accent-teal-700" />
+      </label>
+    </div>
+  );
+}
+
+/** Size, light and pieces of a room, read at a glance (the dashboard card). */
 function RoomStats({ room, className }: { room: RoomConfig; className?: string }) {
   const { t } = useFamilyCopy();
   const shown = ROOM_ITEMS.filter((k) => room.items[k].visible).length;
@@ -184,8 +159,8 @@ function RoomStats({ room, className }: { room: RoomConfig; className?: string }
 }
 
 /**
- * The room on the child's dashboard: the saved layout (or the starting one), live in 3D and turning slowly, with its
- * numbers and the way into the planner. Read-only: arranging happens in the Room tab.
+ * The room on the child's dashboard: the suggested room, live in 3D and turning slowly, with its
+ * numbers and the way into the room tab. Read-only.
  */
 export function RoomPreviewCard({ childId, onOpen, className }: { childId: string; onOpen: () => void; className?: string }) {
   const { t } = useFamilyCopy();
@@ -204,112 +179,27 @@ export function RoomPreviewCard({ childId, onOpen, className }: { childId: strin
   );
 }
 
-/** The saved room (or the starting one) live in 3D, turning slowly, with its numbers underneath. Shared by the dashboards. */
+/** The suggested room live in 3D, turning slowly, with its numbers underneath. Shared by the dashboards. */
 export function RoomLive({ childId, onOpen, className }: { childId: string; onOpen: () => void; className?: string }) {
   const { t } = useFamilyCopy();
-  const saved = useLoad(() => familyApi.room(childId).then((r) => r.data), [childId]);
+  const recs = useLoad(() => familyApi.recommendations(childId), [childId]);
   const webgl = useWebGL();
-  const room = saved.data ? toRoom(saved.data.config) : DEFAULT_ROOM;
+  const scene = recs.data?.data.roomScene;
+  if (recs.loading) return <div className={cn("animate-pulse bg-teal-50/40", className)} aria-busy aria-label={t.loading} />;
+  if (!scene) return <div className={cn("p-5", className)}><LoadError error={recs.error} retry={recs.reload} /></div>;
+  const room = scene.room;
   const plan = <RoomPlan2D room={room} selected={null} onSelect={onOpen} />;
-  const status = saved.data?.presetId ? t.room.preset[saved.data.presetId].name : saved.data ? t.room.savedLayout : t.overview.room.notSaved;
-  // Refused (permission withdrawn) or unreachable: the card simply has no room to show.
-  if (saved.error) return null;
   return (
     <>
       <div className={cn("relative bg-gradient-to-b from-teal-50/70 via-white/50 to-sage-50/70", className)}>
         <div className="absolute inset-0">
-          {saved.loading || webgl === null ? <div className="size-full animate-pulse bg-teal-50/40" aria-busy aria-label={t.loading} />
-            : webgl ? <SceneBoundary fallback={plan}><RoomScene config={room} preview /></SceneBoundary> : plan}
+          {webgl === null ? <div className="size-full animate-pulse bg-teal-50/40" aria-busy aria-label={t.loading} />
+            : webgl ? <SceneBoundary fallback={plan}><RoomScene config={room} appearance={sceneAppearance(scene, false)} preview /></SceneBoundary> : plan}
         </div>
-        <p className="pointer-events-none absolute start-3 top-3 rounded-full bg-white/85 px-3 py-1.5 text-xs font-medium text-ink-soft shadow-sm ring-1 ring-line backdrop-blur">{status}</p>
+        <p className="pointer-events-none absolute start-3 top-3 rounded-full bg-white/85 px-3 py-1.5 text-xs font-medium text-ink-soft shadow-sm ring-1 ring-line backdrop-blur">{t.suggest.tab}</p>
       </div>
       <RoomStats room={room} className="border-t border-line/70" />
     </>
-  );
-}
-
-function Range({ label, value, min, max, step, onChange, format }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; format?: (v: number) => string }) {
-  return (
-    <label className="block">
-      <span className="flex justify-between text-xs font-medium text-ink-soft"><span>{label}</span><span dir="ltr" className="tabular-nums text-ink-muted">{format ? format(value) : value}</span></span>
-      <input type="range" dir="ltr" className="mt-1.5 w-full accent-teal-600" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
-    </label>
-  );
-}
-
-function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
-  return (
-    <div>
-      <p className="mb-1.5 text-xs font-medium text-ink-soft">{label}</p>
-      <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-canvas p-1">
-        {options.map((o) => (
-          <button key={o.id} type="button" role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)}
-            className={cn("rounded-full px-2 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-teal-500", value === o.id ? "bg-white text-teal-800 shadow-sm" : "text-ink-muted")}>{o.label}</button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function RoomControls({ room, selected, onSelect, onChange }: { room: RoomConfig; selected: RoomItemKey | null; onSelect: (k: RoomItemKey) => void; onChange: (r: RoomConfig) => void }) {
-  const { t } = useFamilyCopy();
-  const copy = t.room;
-  const item = selected ? room.items[selected] : null;
-  const half = selected ? halfExtent(selected, room.items[selected].rotation) : null;
-  const m = (v: number) => `${v.toFixed(2)} m`;
-  const walls = (["calm", "neutral", "warm"] as const).map((id) => ({ id, label: copy.wall[id] }));
-  const modes = (["soft", "work", "night"] as const).map((id) => ({ id, label: copy.light[id] }));
-  const tab = "flex-1 gap-1.5 rounded-full px-3 py-2 text-xs  text-ink-muted data-[state=active]:bg-white data-[state=active]:text-teal-800 data-[state=active]:shadow-sm [&_svg]:size-3.5";
-  return (
-    <Card className="min-w-0 p-4 sm:p-5">
-      <Tabs defaultValue="furniture">
-        <TabsList className="flex h-auto w-full rounded-full bg-teal-50/80 p-1 ring-1 ring-teal-100/70">
-          <TabsTrigger value="room" className={tab}><Ruler aria-hidden />{copy.room}</TabsTrigger>
-          <TabsTrigger value="furniture" className={tab}><Sofa aria-hidden />{copy.furniture}</TabsTrigger>
-          <TabsTrigger value="light" className={tab}><Lightbulb aria-hidden />{t.overview.room.light}</TabsTrigger>
-        </TabsList>
-      <TabsContent value="room" className="mt-5 space-y-5">
-        <Range label={copy.width} value={room.width} min={ROOM_LIMITS.minSize} max={ROOM_LIMITS.maxSize} step={0.1} format={m} onChange={(width) => onChange(clampRoom({ ...room, width }))} />
-        <Range label={copy.depth} value={room.depth} min={ROOM_LIMITS.minSize} max={ROOM_LIMITS.maxSize} step={0.1} format={m} onChange={(depth) => onChange(clampRoom({ ...room, depth }))} />
-        <Segmented<WallTone> label={copy.walls} value={room.wallTone} options={walls} onChange={(wallTone) => onChange({ ...room, wallTone })} />
-        <label className="flex items-center justify-between text-sm">{copy.decor}
-          <input type="checkbox" className="size-4 accent-teal-600" checked={room.decor} onChange={(e) => onChange({ ...room, decor: e.target.checked })} />
-        </label>
-      </TabsContent>
-
-      <TabsContent value="furniture" className="mt-5 space-y-5">
-        <div role="radiogroup" aria-label={copy.pieceToArrange} className="flex flex-wrap gap-1.5">
-          {ROOM_ITEMS.map((k) => (
-            <Button key={k} size="sm" role="radio" aria-checked={selected === k} variant={selected === k ? "default" : "outline"} onClick={() => onSelect(k)}>{copy.item[k]}</Button>
-          ))}
-        </div>
-        {selected && item && half ? (
-          <>
-            <Range label={copy.leftRight} value={item.x} min={-room.width / 2 + half.x} max={room.width / 2 - half.x} step={0.05} format={m} onChange={(x) => onChange(moveItem(room, selected, { x }))} />
-            <Range label={copy.backFront} value={item.z} min={-room.depth / 2 + half.z} max={room.depth / 2 - half.z} step={0.05} format={m} onChange={(z) => onChange(moveItem(room, selected, { z }))} />
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" onClick={() => onChange(rotateItem(room, selected))}><RotateCw aria-hidden />{copy.rotate(item.rotation)}</Button>
-              <Button size="sm" variant="ghost" onClick={() => onChange(moveItem(room, selected, { visible: !item.visible }))} aria-pressed={!item.visible}>
-                {item.visible ? <><EyeOff aria-hidden />{copy.hide}</> : <><Eye aria-hidden />{copy.show}</>}
-              </Button>
-            </div>
-          </>
-        ) : <p className="text-xs text-ink-muted">{copy.selectPiece}</p>}
-      </TabsContent>
-
-      <TabsContent value="light" className="mt-5 space-y-5">
-        <p className="text-xs text-ink-muted">{copy.lighting}</p>
-        <Segmented<LightMode> label={copy.mode} value={room.light.mode} options={modes} onChange={(mode) => onChange({ ...room, light: { ...room.light, mode } })} />
-        <Range label={copy.intensity} value={room.light.intensity} min={ROOM_LIMITS.minIntensity} max={ROOM_LIMITS.maxIntensity} step={0.05} format={(v) => `${Math.round(v * 100)} %`} onChange={(intensity) => onChange({ ...room, light: { ...room.light, intensity } })} />
-        <Range label={copy.temperature} value={room.light.temperature} min={ROOM_LIMITS.minKelvin} max={ROOM_LIMITS.maxKelvin} step={100} format={(v) => `${v} K`} onChange={(temperature) => onChange({ ...room, light: { ...room.light, temperature } })} />
-        <div aria-hidden className="h-2 rounded-full" style={{ background: `linear-gradient(90deg, ${kelvinToHex(ROOM_LIMITS.minKelvin)}, ${kelvinToHex(4300)}, ${kelvinToHex(ROOM_LIMITS.maxKelvin)})` }} />
-        <label className="flex items-center justify-between text-sm">{copy.ceiling}
-          <input type="checkbox" className="size-4 accent-teal-600" checked={room.light.ceiling} onChange={(e) => onChange({ ...room, light: { ...room.light, ceiling: e.target.checked } })} />
-        </label>
-        <p className="text-xs text-ink-muted">{copy.lampHint}</p>
-      </TabsContent>
-      </Tabs>
-    </Card>
   );
 }
 

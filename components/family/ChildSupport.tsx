@@ -2,101 +2,41 @@
 
 import { useState } from "react";
 import { Phone, Plus, Trash2 } from "lucide-react";
-import { familyApi, type FamilyContext, type SafetyContact, type SafetyPlan } from "@/lib/family/api";
-import { errorKind } from "@/lib/family/logic";
+import { familyApi, type SafetyContact, type SafetyPlan, type SupportItem } from "@/lib/family/api";
+import { errorKind, groupByProtocol, isHttpsUrl, pickLocalized } from "@/lib/family/logic";
 import { Card, inputClass, LoadError, Notice, PrimaryButton, SecondaryButton, useFamilyCopy, useLoad } from "./FamilyShell";
+import { WhySuggested } from "./WhySuggested";
 
 type GuidanceItem = { id: string; topic: string; title: string; summary: string; points: string[] };
+type RecsResponse = Awaited<ReturnType<typeof familyApi.recommendations>>;
 
-// ---------------------------------------------------------------- guidance: what is known, by provenance
-export function ChildGuidance({ childId }: { childId: string }) {
-  const { t } = useFamilyCopy();
-  const context = useLoad(() => familyApi.context(childId).then((r) => r.data), [childId]);
-  const articles = useLoad(() => familyApi.guidance(childId), [childId]);
-  if (context.error) return <LoadError error={context.error} retry={context.reload} />;
-  if (!context.data) return <p className="text-sm text-ink-muted">{t.loading}</p>;
-  const c = context.data;
-  const items = (articles.data?.data ?? []) as GuidanceItem[];
-  const awaiting = articles.data?.meta.awaitingClinicalReview ?? 0;
-
-  return (
-    <div className="space-y-4">
-      <header>
-        <h2 className="text-lg ">{t.guidance.title}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t.guidance.lead}</p>
-      </header>
-
-      {c.escalate && <Card tone="danger"><Notice kind="error">{t.guidance.escalate}</Notice></Card>}
-      {!c.sufficiency.enough && <Card tone="warn"><Notice kind="info">{t.guidance.insufficient}</Notice></Card>}
-
-      <div className="grid gap-4 md:grid-cols-3">
-        <SourceCard title={t.guidance.clinician}>
-          <p className="text-sm">{c.sources.CLINICIAN_PROVIDED_CONTEXT.track ? `${t.overview.carePath}: ${c.sources.CLINICIAN_PROVIDED_CONTEXT.track}` : t.overview.noCarePath}</p>
-        </SourceCard>
-        <SourceCard title={t.guidance.parent}>
-          <ParentSource source={c.sources.PARENT_REPORTED_OBSERVATION} />
-        </SourceCard>
-        <SourceCard title={t.guidance.child}>
-          {c.sources.CHILD_SELF_REPORT.shared
-            ? <p className="text-sm">{t.guidance.daysRecorded(c.sources.CHILD_SELF_REPORT.days)}</p>
-            : <p className="text-sm text-ink-muted">{t.guidance.notShared}</p>}
-        </SourceCard>
-      </div>
-
-      {c.contradictions.length > 0 && (
-        <Card tone="warn">
-          <h3 className="text-sm ">{t.guidance.disagree}</h3>
-          <ul className="mt-2 space-y-1 text-sm">
-            {c.contradictions.map((x) => (
-              <li key={`${x.date}-${x.field}`}>
-                {x.date} · {t.checkin.fields[x.field as keyof typeof t.checkin.fields] ?? x.field}: {t.checkin.yours} {x.parent} / {t.checkin.childOwn} {x.child}
-              </li>
-            ))}
-          </ul>
-        </Card>
+// ---------------------------------------------------------------- suggestions for this child
+/** Activities and resources suggested for this child; they change as observations are recorded. */
+export function ChildSuggestions({ childId }: { childId: string }) {
+  const { t, lang } = useFamilyCopy();
+  const res = useLoad(() => familyApi.recommendations(childId), [childId]);
+  if (res.error) return <LoadError error={res.error} retry={res.reload} />;
+  if (!res.data) return <p className="text-sm text-ink-muted">{t.loading}</p>;
+  const { data: { activities, resources }, meta } = res.data;
+  const dir = lang === "ar" ? "rtl" : undefined;
+  const empty = meta.awaitingClinicalReview > 0 ? t.resources.reviewing : t.method.none;
+  const block = (title: string, items: SupportItem[]) => (
+    <Card className="h-full">
+      <h3 className="text-sm ">{title}</h3>
+      {items.length === 0 ? <p className="mt-2 text-sm text-ink-muted">{empty}</p> : (
+        <ul className="mt-3 space-y-3">
+          {items.slice(0, 4).map((i) => (
+            <li key={i.id} className="rounded-xl bg-canvas p-3">
+              {isHttpsUrl(i.url) ? <a href={i.url} target="_blank" rel="noopener noreferrer" dir={dir} className="text-teal-800 underline-offset-4 hover:underline">{pickLocalized(i.title, lang)}</a> : <p dir={dir}>{pickLocalized(i.title, lang)}</p>}
+              <p dir={dir} className="mt-1 text-sm">{pickLocalized(i.summary, lang)}</p>
+              <WhySuggested reasons={i.reasons} />
+            </li>
+          ))}
+        </ul>
       )}
-
-      <Card>
-        <h3 className="text-sm ">{t.guidance.articles}</h3>
-        {items.length > 0 ? (
-          <ul className="mt-3 space-y-3">
-            {items.map((a) => (
-              <li key={a.id} className="rounded-xl bg-canvas p-3">
-                <p className="text-xs text-ink-muted">{a.topic}</p>
-                <p className="">{a.title}</p>
-                <p className="mt-1 text-sm">{a.summary}</p>
-                <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">{a.points.map((p) => <li key={p}>{p}</li>)}</ul>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="mt-2 text-sm text-ink-muted">{t.guidance.awaiting(awaiting)}</p>}
-      </Card>
-
-      <details className="rounded-2xl border border-line bg-white p-4 text-sm">
-        <summary className="cursor-pointer ">{t.guidance.rules}</summary>
-        <ul className="mt-2 list-disc space-y-1 ps-5">{c.rules.map((r) => <li key={r}>{t.guidance.rule[r] ?? r}</li>)}</ul>
-      </details>
-    </div>
+    </Card>
   );
-}
-
-function SourceCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return <Card><h3 className="mb-2 text-xs  uppercase tracking-wide text-ink-muted">{title}</h3>{children}</Card>;
-}
-
-function ParentSource({ source }: { source: FamilyContext["sources"]["PARENT_REPORTED_OBSERVATION"] }) {
-  const { t } = useFamilyCopy();
-  return (
-    <div className="space-y-2 text-sm">
-      <p>{t.guidance.daysRecorded(source.days)}</p>
-      {source.recurringDifficulties.length > 0 ? (
-        <div>
-          <p className="text-xs text-ink-muted">{t.guidance.recurring}</p>
-          <p>{source.recurringDifficulties.map((d) => `${t.difficulty[d.label] ?? d.label} (${d.days})`).join(", ")}</p>
-        </div>
-      ) : <p className="text-ink-muted">{t.guidance.noDifficulty}</p>}
-    </div>
-  );
+  return <div className="grid gap-4 md:grid-cols-2">{block(t.method.activities, activities)}{block(t.method.resources, resources)}</div>;
 }
 
 // ---------------------------------------------------------------- resources (clinically approved, for the clinician's track)
@@ -106,6 +46,7 @@ export function ChildResources({ childId }: { childId: string }) {
   if (res.error) return <LoadError error={res.error} retry={res.reload} />;
   if (!res.data) return <p className="text-sm text-ink-muted">{t.loading}</p>;
   const { data, meta } = res.data;
+  const dir = lang === "ar" ? "rtl" : undefined;
   return (
     <div className="space-y-4">
       <header>
@@ -113,22 +54,31 @@ export function ChildResources({ childId }: { childId: string }) {
         <p className="mt-1 text-sm text-ink-muted">{t.resources.lead}</p>
       </header>
       {data.length === 0 ? (
-        <Card><p className="text-sm text-ink-muted">{meta.track ? t.resources.empty : t.resources.noTrack}</p></Card>
+        <Card><p className="text-sm text-ink-muted">{meta.awaitingClinicalReview > 0 ? t.resources.reviewing : t.resources.empty}</p></Card>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {data.map((r) => {
-            const title = lang === "ar" && r.titleAr ? r.titleAr : r.title;
-            return (
-              <li key={r.id}>
-                <Card className="h-full">
-                  {r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer" className=" text-teal-800 underline-offset-4 hover:underline">{title}</a> : <p className="">{title}</p>}
-                  {r.summary && <p className="mt-1 text-sm">{r.summary}</p>}
-                  <p className="mt-2 text-xs text-ink-muted">{[r.sourceOrg, r.readingTimeMinutes ? `${r.readingTimeMinutes} min` : null].filter(Boolean).join(" · ")}</p>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {meta.degraded && <p role="status" className="text-xs text-ink-muted">{t.resources.degraded}</p>}
+          {groupByProtocol(data).map((group) => (
+            <section key={group.protocol} className="space-y-3">
+              <h3 className="text-sm ">{t.resources.protocol[group.protocol]}</h3>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {group.items.map((r) => {
+                  const title = pickLocalized(r.title, lang);
+                  return (
+                    <li key={r.id}>
+                      <Card className="h-full">
+                        {t.resources.format[r.format] && <span className="inline-flex rounded-full bg-canvas px-2 py-0.5 text-xs text-ink-muted ring-1 ring-line">{t.resources.format[r.format]}</span>}
+                        {isHttpsUrl(r.url) ? <a href={r.url} target="_blank" rel="noopener noreferrer" dir={dir} className="mt-2 block text-teal-800 underline-offset-4 hover:underline">{title}</a> : <p dir={dir} className="mt-2">{title}</p>}
+                        {r.summary.en || r.summary.ar ? <p dir={dir} className="mt-1 text-sm">{pickLocalized(r.summary, lang)}</p> : null}
+                        <WhySuggested reasons={r.reasons} />
+                      </Card>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </>
       )}
     </div>
   );

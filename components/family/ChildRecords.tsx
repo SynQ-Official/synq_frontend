@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { familyApi, type FamilyNote, type ObsField, type Observation } from "@/lib/family/api";
-import { emptyCheckinForm, errorKind, fromObservation, isEmptyCheckin, toCheckinInput, type CheckinForm } from "@/lib/family/logic";
+import { dayLabel, emptyCheckinForm, errorKind, fromObservation, groupByDay, isEmptyCheckin, SCALE_EMOJI, scaleEmoji, toCheckinInput, type CheckinForm } from "@/lib/family/logic";
 import { cn } from "@/lib/utils";
 import { Card, inputClass, LoadError, Notice, PrimaryButton, SecondaryButton, useFamilyCopy, useLoad } from "./FamilyShell";
 
-const SCALES: ObsField[] = ["mood", "energy", "focus", "sleepQuality", "transitions"];
+const SCALES = ["mood", "energy", "focus", "sleepQuality", "transitions"] as const;
+const CHILD_NOTE_MAX = 6000;
+const CHILD_PROMPT_ICONS = ["✨", "🌧️", "💬"];
 const DIFFICULTIES = ["transitions", "sleep", "focus", "conflict", "school", "routine", "mood-change", "unusual-experiences", "other"];
 const BEHAVIORS = ["calm", "restless", "withdrawn", "irritable", "tearful", "outburst", "hard-to-wake", "unusual-ideas", "other"];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -80,18 +82,23 @@ function CheckinFormCard({ childId, saved, onSaved }: { childId: string; saved?:
           <fieldset key={field} className="space-y-2">
             <legend className="text-sm font-medium">{t.checkin.fields[field]}</legend>
             <div className="flex flex-wrap items-center gap-2">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button key={n} type="button" aria-pressed={form[field].value === n} onClick={() => setField(field, { value: n })}
-                  className={cn("size-11 rounded-full border text-sm ", form[field].value === n ? "border-teal-700 bg-teal-700 text-white" : "border-line-strong bg-white")}>
-                  {n}
-                </button>
-              ))}
+              {[1, 2, 3, 4, 5].map((n) => {
+                const on = form[field].value === n;
+                return (
+                  <button key={n} type="button" aria-pressed={on} aria-label={`${t.checkin.fields[field]}: ${n} — ${t.checkin.levels[n - 1]}`} onClick={() => setField(field, { value: n })}
+                    className={cn("flex size-14 flex-col items-center justify-center gap-0.5 rounded-2xl transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500",
+                      on ? "bg-teal-50 ring-2 ring-teal-600" : "bg-white ring-1 ring-line hover:ring-teal-200")}>
+                    <span aria-hidden className={cn("text-2xl transition-transform motion-reduce:transition-none", on && "scale-110")}>{SCALE_EMOJI[field][n - 1]}</span>
+                    <span aria-hidden className="text-[0.6875rem] tabular-nums text-ink-muted">{n}</span>
+                  </button>
+                );
+              })}
               <button type="button" aria-pressed={form[field].value === null} onClick={() => setField(field, { value: null })}
                 className={cn("min-h-11 rounded-full border px-3 text-sm", form[field].value === null ? "border-ink bg-ink text-white" : "border-line-strong bg-white")}>
                 {t.checkin.unknown}
               </button>
             </div>
-            <p className="text-xs text-ink-muted">1 = {t.checkin.scaleLow} · 5 = {t.checkin.scaleHigh}</p>
+            <p className="text-xs text-ink-muted">{form[field].value === null ? `1 = ${t.checkin.scaleLow} · 5 = ${t.checkin.scaleHigh}` : t.checkin.levels[form[field].value! - 1]}</p>
             {form[field].value !== null && <SourcePicker value={form[field].source} onChange={(source) => setField(field, { source })} />}
           </fieldset>
         ))}
@@ -137,7 +144,10 @@ function HistoryList({ parent, child, lang }: { parent: Observation[]; child: { 
   const { t } = useFamilyCopy();
   const days = [...new Set([...parent.map((p) => p.date.slice(0, 10)), ...(child ?? []).map((c) => c.date.slice(0, 10))])].sort().reverse();
   if (!days.length) return <p className="mt-2 text-sm text-ink-muted">{t.overview.none}</p>;
-  const value = (v: number | null) => (v === null ? t.checkin.unknown : String(v));
+  const value = (field: ObsField, v: number | null) => {
+    const emoji = scaleEmoji(field, v);
+    return <>{emoji && <span aria-hidden>{emoji} </span>}{v === null ? t.checkin.unknown : String(v)}</>;
+  };
   return (
     <ul className="mt-3 divide-y divide-line">
       {days.map((d) => {
@@ -146,8 +156,8 @@ function HistoryList({ parent, child, lang }: { parent: Observation[]; child: { 
         return (
           <li key={d} className="py-3 text-sm">
             <p className="">{new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === "ar" ? "ar" : "en", { weekday: "short", day: "numeric", month: "short" })}</p>
-            {p && <p className="mt-1"><span className="me-2 rounded bg-teal-50 px-1.5 py-0.5 text-xs text-teal-800">{t.checkin.yours}</span>{t.checkin.fields.mood} {value(p.mood)} · {t.checkin.fields.energy} {value(p.energy)} · {t.checkin.fields.focus} {value(p.focus)} · {t.checkin.fields.sleepHours} {value(p.sleepHours)}</p>}
-            {c && <p className="mt-1"><span className="me-2 rounded bg-gold-50 px-1.5 py-0.5 text-xs text-gold-700">{t.checkin.childOwn}</span>{t.checkin.fields.mood} {c.mood} · {t.checkin.fields.energy} {c.energy} · {t.checkin.fields.focus} {c.focus} · {t.checkin.fields.sleepHours} {c.sleepHours}</p>}
+            {p && <p className="mt-1"><span className="me-2 rounded bg-teal-50 px-1.5 py-0.5 text-xs text-teal-800">{t.checkin.yours}</span>{t.checkin.fields.mood} {value("mood", p.mood)} · {t.checkin.fields.energy} {value("energy", p.energy)} · {t.checkin.fields.focus} {value("focus", p.focus)} · {t.checkin.fields.sleepHours} {value("sleepHours", p.sleepHours)}</p>}
+            {c && <p className="mt-1"><span className="me-2 rounded bg-gold-50 px-1.5 py-0.5 text-xs text-gold-700">{t.checkin.childOwn}</span>{t.checkin.fields.mood} {value("mood", c.mood)} · {t.checkin.fields.energy} {value("energy", c.energy)} · {t.checkin.fields.focus} {value("focus", c.focus)} · {t.checkin.fields.sleepHours} {value("sleepHours", c.sleepHours)}</p>}
           </li>
         );
       })}
@@ -163,6 +173,11 @@ export function ChildJournal({ childId }: { childId: string }) {
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<FamilyNote | null>(null);
   const [error, setError] = useState("");
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const addPrompt = (starter: string) => {
+    setText((s) => (s.trim() ? `${s.trimEnd()}\n${starter}` : starter));
+    fieldRef.current?.focus();
+  };
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
@@ -185,32 +200,64 @@ export function ChildJournal({ childId }: { childId: string }) {
         <form onSubmit={save} className="space-y-3">
           <h2 className="text-base ">{t.journal.title}</h2>
           <p className="text-sm text-ink-muted">{t.journal.lead}</p>
-          <textarea className={inputClass} rows={4} maxLength={6000} placeholder={t.journal.placeholder} value={text} onChange={(e) => setText(e.target.value)} />
+          <PromptChips prompts={t.journal.prompts} icons={CHILD_PROMPT_ICONS} onPick={addPrompt} />
+          <textarea ref={fieldRef} className={inputClass} rows={4} maxLength={CHILD_NOTE_MAX} placeholder={t.journal.placeholder} value={text} onChange={(e) => setText(e.target.value)} />
           {error && <Notice kind="error">{error}</Notice>}
-          <PrimaryButton type="submit" disabled={busy || !text.trim()}>{t.journal.save}</PrimaryButton>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <PrimaryButton type="submit" disabled={busy || !text.trim()}>{t.journal.save}</PrimaryButton>
+            <p className="ms-auto text-xs tabular-nums text-ink-muted">{text.length} / {CHILD_NOTE_MAX}</p>
+          </div>
         </form>
       </Card>
       {last?.crisis && <CrisisBanner note={last} />}
       {notes.error ? <LoadError error={notes.error} retry={notes.reload} /> : null}
       {notes.data?.length === 0 && <p className="text-sm text-ink-muted">{t.journal.empty}</p>}
-      <ul className="space-y-3">
-        {notes.data?.map((n) => (
-          <li key={n.id}>
-            <Card>
-              <p className="text-xs text-ink-muted">{new Date(n.createdAt).toLocaleString(lang === "ar" ? "ar" : "en")}</p>
-              <h3 className="mt-2 text-xs  uppercase tracking-wide text-ink-muted">{t.journal.youWrote}</h3>
-              <p className="mt-1 whitespace-pre-wrap text-sm">{n.reported.content}</p>
-              <div className="mt-3 rounded-xl bg-canvas p-3 text-sm">
-                <h4 className="text-xs  text-ink-muted">{t.journal.aiReading}</h4>
-                {n.analysisStatus === "PENDING" && <p className="mt-1 text-ink-muted">{t.journal.pending}</p>}
-                {n.analysisStatus === "FAILED" && <p className="mt-1 text-ink-muted">{t.journal.failed}</p>}
-                {n.aiReading && <p className="mt-1">{t.journal.themes}: {n.aiReading.themes.length ? n.aiReading.themes.join(", ") : "—"}</p>}
-              </div>
-              {n.crisis && <CrisisBanner note={n} compact />}
-            </Card>
-          </li>
-        ))}
-      </ul>
+      {!!notes.data?.length && (
+        <ol className="ms-3 border-s border-line">
+          {groupByDay(notes.data).map((group) => (
+            <Fragment key={group.day}>
+              <li className="ps-6 pt-2 text-sm font-medium">{dayLabel(group.items[0].createdAt, lang)}</li>
+              {group.items.map((n) => (
+                <li key={n.id} className="relative ps-6 pb-3">
+                  <span aria-hidden className="absolute start-0 top-4 size-3 -translate-x-1/2 rounded-full bg-teal-600 ring-4 ring-white rtl:translate-x-1/2" />
+                  <div className="rounded-2xl bg-white p-4 ring-1 ring-line">
+                    <p className="text-xs text-ink-muted">{new Date(n.createdAt).toLocaleTimeString(lang === "ar" ? "ar" : "en", { hour: "2-digit", minute: "2-digit" })}</p>
+                    <p className="mt-2 whitespace-pre-wrap text-sm">{n.reported.content}</p>
+                    <div className="mt-3 space-y-2 border-t border-line pt-3">
+                      <p className="text-xs text-ink-muted">{t.journal.aiReading}</p>
+                      {n.analysisStatus === "PENDING" && <p className="text-xs text-ink-muted">{t.journal.pending}</p>}
+                      {n.analysisStatus === "FAILED" && <p className="text-xs text-ink-muted">{t.journal.failed}</p>}
+                      {n.aiReading && (
+                        <div className="space-y-1.5">
+                          <p className="text-xs text-ink-muted">{t.journal.themes}</p>
+                          {n.aiReading.themes.length ? (
+                            <ul className="flex flex-wrap gap-1.5">{n.aiReading.themes.map((theme) => <li key={theme} className="rounded-full bg-canvas px-2.5 py-1 text-xs">{theme}</li>)}</ul>
+                          ) : <p className="text-xs text-ink-muted">—</p>}
+                        </div>
+                      )}
+                    </div>
+                    {n.crisis && <CrisisBanner note={n} compact />}
+                  </div>
+                </li>
+              ))}
+            </Fragment>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+/** Starter-sentence chips for the journal textarea. Shared with the parent's private journal. */
+export function PromptChips({ prompts, icons, onPick }: { prompts: { label: string; starter: string }[]; icons: string[]; onPick: (starter: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {prompts.map((p, i) => (
+        <button key={p.label} type="button" onClick={() => onPick(p.starter)}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm ring-1 ring-line transition hover:ring-teal-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500">
+          <span aria-hidden>{icons[i]}</span>{p.label}
+        </button>
+      ))}
     </div>
   );
 }

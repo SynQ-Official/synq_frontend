@@ -5,16 +5,17 @@ import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, BedDouble, BookOpen, CalendarCheck, Compass, HeartPulse, LayoutDashboard, Library, ShieldCheck, Stethoscope, TrendingUp, TriangleAlert, type LucideIcon } from "lucide-react";
 import { familyApi, type Overview } from "@/lib/family/api";
-import { visibleTabs, type FamilyTab } from "@/lib/family/logic";
+import { scaleEmoji, visibleTabs, type FamilyTab } from "@/lib/family/logic";
 import { EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { ChildCheckin, ChildJournal, ChildProgress } from "./ChildRecords";
-import { ChildGuidance, ChildResources, ChildSafety } from "./ChildSupport";
+import { ChildResources, ChildSafety, ChildSuggestions } from "./ChildSupport";
 import { ChildRoom, RoomPreviewCard } from "./ChildRoom";
+import { ClinicalSummaryPrint } from "./ClinicalSummaryPrint";
 import { Card, LoadError, PrimaryButton, useFamilyCopy, useLoad } from "./FamilyShell";
 
 const TAB_ICON: Record<FamilyTab, LucideIcon> = {
-  overview: LayoutDashboard, checkin: HeartPulse, journal: BookOpen, guidance: Compass, progress: TrendingUp, resources: Library, room: BedDouble, safety: ShieldCheck,
+  overview: LayoutDashboard, checkin: HeartPulse, journal: BookOpen, progress: TrendingUp, resources: Library, room: BedDouble, safety: ShieldCheck,
 };
 
 /** One dashboard cell that settles a beat after the one before it (still under reduced motion: the shell sets MotionConfig). */
@@ -70,10 +71,15 @@ export function ChildSpace({ childId }: { childId: string }) {
         </ul>
       </nav>
 
-      {tab === "overview" && <OverviewPanel data={data} childId={childId} tabs={tabs} go={go} />}
+      {data.access.permissions.canViewReports && (
+        <div className="flex justify-end">
+          <ClinicalSummaryPrint childId={childId} firstName={data.child.firstName} />
+        </div>
+      )}
+
+      {tab === "overview" &&<OverviewPanel data={data} childId={childId} tabs={tabs} go={go} />}
       {tab === "checkin" && <ChildCheckin childId={childId} onSaved={overview.reload} />}
       {tab === "journal" && <ChildJournal childId={childId} />}
-      {tab === "guidance" && <ChildGuidance childId={childId} />}
       {tab === "progress" && <ChildProgress childId={childId} />}
       {tab === "resources" && <ChildResources childId={childId} />}
       {tab === "room" && <ChildRoom childId={childId} />}
@@ -188,7 +194,10 @@ function OverviewPanel({ data, childId, tabs, go }: { data: Overview; childId: s
               {(["mood", "energy", "focus", "sleepHours"] as const).map((f) => (
                 <div key={f} className="lm-inset p-3">
                   <dt className="text-xs text-ink-muted">{t.checkin.fields[f]}</dt>
-                  <dd className="mt-1 text-lg  tabular-nums">{data.lastCheckin![f] ?? t.checkin.unknown}</dd>
+                  <dd className="mt-1 text-lg  tabular-nums">
+                    {scaleEmoji(f, data.lastCheckin![f]) && <span aria-hidden className="me-1.5 text-xl">{scaleEmoji(f, data.lastCheckin![f])}</span>}
+                    {data.lastCheckin![f] ?? t.checkin.unknown}
+                  </dd>
                   {data.lastCheckin![f] !== null && <dd className="text-xs text-ink-muted">{t.source[data.lastCheckin!.sources[f] ?? "OBSERVED"]}</dd>}
                 </div>
               ))}
@@ -201,6 +210,12 @@ function OverviewPanel({ data, childId, tabs, go }: { data: Overview; childId: s
           )}
         </Card>
       </Cell>
+
+      {tabs.includes("resources") && (
+        <Cell index={2} className="order-last lg:col-span-3">
+          <ChildSuggestions childId={childId} />
+        </Cell>
+      )}
 
       <Cell index={5}>
         <Card className="h-full">
