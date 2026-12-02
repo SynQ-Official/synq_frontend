@@ -95,7 +95,8 @@ export function HeaderShell({ children, position = "sticky", surface = "edge", s
     return (
       <motion.header
         dir={direction}
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: "-30%" }}
+        // Visible in the server HTML: the entrance is CSS (header-enter), so the header never waits for hydration.
+        initial={false}
         animate={reduce ? { opacity: 1 } : { opacity: hidden ? 0 : 1, y: hidden ? "-130%" : "0%" }}
         transition={{ duration: hidden ? 0.35 : 0.5, ease: EASE_OUT }}
         onFocusCapture={() => setFocusInside(true)}
@@ -103,7 +104,7 @@ export function HeaderShell({ children, position = "sticky", surface = "edge", s
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusInside(false);
         }}
         className={cn(
-          "pointer-events-none z-50 w-full px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 sm:pt-4",
+          "header-enter pointer-events-none z-50 w-full px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 sm:pt-4",
           position === "fixed" && "fixed inset-x-0 top-0",
           position === "sticky" && "sticky top-0",
           position === "static" && "relative",

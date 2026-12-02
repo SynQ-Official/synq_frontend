@@ -30,15 +30,25 @@ export type AccessCopy = {
     title: string;
     body: string;
     noPatientData: string;
-    fields: { name: string; role: string; clinic: string; country: string; city: string; email: string; phone: string; optional: string; message: string };
-    roles: readonly string[];
-    countries: { AE: string; TN: string };
-    choose: string;
-    consent: string;
-    submit: string;
-    pendingEmail: string;
-    sent: string;
-    subject: string;
+    /** The primary action: opens the clinician app's sign-up (its address comes from NEXT_PUBLIC_PSY_URL). */
+    signUp: string;
+    /** Screen-reader cue for the sign-up link, which opens in a new tab. */
+    opensNewTab: string;
+    form: {
+      labels: Record<"fullName" | "email" | "clinicName" | "country" | "phone" | "message", string>;
+      countryPlaceholder: string;
+      countries: Record<"AE" | "TN", string>;
+      errors: Record<"fullName" | "email" | "clinicName" | "country" | "phone", string>;
+      submit: string;
+      sending: string;
+      /** Followed by the privacy link. */
+      privacy: string;
+      privacyLink: string;
+      sentTitle: string;
+      /** Followed by the e-mail address the applicant typed. */
+      sentBody: string;
+      failures: Record<"rateLimited" | "rejected" | "unavailable", string>;
+    };
     /** The panel beside the form (same shape as the patient auth panel), written for clinics. */
     brand: { eyebrow: string; titleA: string; titleB: string; body: string; points: readonly string[]; quote: string };
   };
@@ -83,24 +93,47 @@ const en: AccessCopy = {
     seoDescription: "Licensed clinicians in the UAE and Tunisia can apply to use SynQ with their patients. The SynQ team reviews every application and replies by e-mail.",
     eyebrow: "For clinicians",
     title: "Apply as a clinician",
-    body: "For licensed clinicians in the UAE and Tunisia. Send your details: the SynQ team checks every application and replies by e-mail. Your workspace opens only once it is approved.",
+    body: "For licensed clinicians and clinics in the UAE and Tunisia. Send us your details and the SynQ team will reply by e-mail. Every licence is verified before a clinician can see patients.",
     noPatientData: "Please don't include any patient information.",
-    fields: { name: "Full name", role: "Role", clinic: "Clinic", country: "Country", city: "City", email: "Work e-mail", phone: "Phone", optional: "optional", message: "Message" },
-    roles: ["Psychiatrist", "Psychologist", "Therapist", "Nurse", "Clinic manager", "Other"],
-    countries: { AE: "United Arab Emirates", TN: "Tunisia" },
-    choose: "Choose…",
-    consent: "I agree to be contacted by SynQ about this request.",
-    submit: "Send request",
-    pendingEmail: "Clinic contact e-mail",
-    sent: "Your e-mail app is opening with your request. Send it from there.",
-    subject: "Clinic access request",
+    opensNewTab: "(opens in a new tab)",
+    signUp: "Create your clinician account",
+    form: {
+      labels: {
+        fullName: "Full name",
+        email: "Work e-mail",
+        clinicName: "Clinic or practice",
+        country: "Country",
+        phone: "Phone (optional)",
+        message: "Message (optional)",
+      },
+      countryPlaceholder: "Choose a country",
+      countries: { AE: "United Arab Emirates", TN: "Tunisia" },
+      errors: {
+        fullName: "Enter your full name.",
+        email: "Enter a valid e-mail address.",
+        clinicName: "Enter the name of your clinic or practice.",
+        country: "Choose a country.",
+        phone: "Enter a valid phone number, or leave it empty.",
+      },
+      submit: "Send my request",
+      sending: "Sending…",
+      privacy: "We use these details only to review your request and reply to you.",
+      privacyLink: "Privacy policy",
+      sentTitle: "Your request is with the SynQ team",
+      sentBody: "We will reply to",
+      failures: {
+        rateLimited: "Too many requests from this connection. Please wait a few minutes and try again.",
+        rejected: "Some details were not accepted. Check the fields and try again.",
+        unavailable: "We could not confirm that your request was sent. Check your connection and try again.",
+      },
+    },
     brand: {
       eyebrow: "For clinicians",
       titleA: "Follow patients",
       titleB: "between visits.",
-      body: "A web workspace for licensed clinicians: patients choose you, you accept who you can follow, and you see only what each one chose to share, plus safety alerts with the evidence behind them.",
+      body: "Clinical Hub, for licensed clinicians: patients choose you, you accept who you can follow, and you see only what each one chose to share, plus safety alerts with the evidence behind them.",
       points: ["Every application reviewed by the SynQ team", "Shared data only, plus safety alerts", "SynQ never diagnoses: you decide"],
-      quote: "No workspace opens before the SynQ team has reviewed it.",
+      quote: "No account opens in Clinical Hub before the SynQ team has reviewed it.",
     },
   },
 };
@@ -144,24 +177,47 @@ const ar: AccessCopy = {
     seoDescription: "يمكن للمختصين المرخّصين في الإمارات وتونس التقدّم لاستخدام SynQ مع مرضاهم. يراجع فريق SynQ كل طلب ويرد بالبريد الإلكتروني.",
     eyebrow: "للمختصين",
     title: "قدّم طلب انضمام كمختص",
-    body: "للمختصين المرخّصين في الإمارات وتونس. أرسل بياناتك: يتحقق فريق SynQ من كل طلب ويرد عليك بالبريد الإلكتروني. ولا تُفتح مساحة عملك إلا بعد الموافقة.",
+    body: "للمختصين المرخّصين والعيادات في الإمارات وتونس. أرسل بياناتك وسيرد عليك فريق SynQ بالبريد الإلكتروني. يُتحقق من كل ترخيص قبل أن يتمكن المختص من رؤية المرضى.",
     noPatientData: "يرجى عدم ذكر أي معلومات عن المرضى.",
-    fields: { name: "الاسم الكامل", role: "الدور", clinic: "العيادة", country: "البلد", city: "المدينة", email: "بريد العمل", phone: "الهاتف", optional: "اختياري", message: "الرسالة" },
-    roles: ["طبيب نفسي", "أخصائي نفسي", "معالج", "ممرض", "مدير عيادة", "غير ذلك"],
-    countries: { AE: "الإمارات العربية المتحدة", TN: "تونس" },
-    choose: "اختر…",
-    consent: "أوافق على أن تتواصل معي SynQ بشأن هذا الطلب.",
-    submit: "إرسال الطلب",
-    pendingEmail: "بريد التواصل مع العيادات",
-    sent: "يفتح تطبيق البريد الآن بطلبك. أرسله من هناك.",
-    subject: "طلب انضمام عيادة",
+    opensNewTab: "(يُفتح في نافذة جديدة)",
+    signUp: "أنشئ حساب المختص",
+    form: {
+      labels: {
+        fullName: "الاسم الكامل",
+        email: "البريد الإلكتروني المهني",
+        clinicName: "العيادة أو المركز",
+        country: "البلد",
+        phone: "الهاتف (اختياري)",
+        message: "رسالة (اختياري)",
+      },
+      countryPlaceholder: "اختر البلد",
+      countries: { AE: "الإمارات العربية المتحدة", TN: "تونس" },
+      errors: {
+        fullName: "أدخل اسمك الكامل.",
+        email: "أدخل عنوان بريد إلكتروني صحيحاً.",
+        clinicName: "أدخل اسم العيادة أو المركز.",
+        country: "اختر البلد.",
+        phone: "أدخل رقم هاتف صحيحاً، أو اترك الحقل فارغاً.",
+      },
+      submit: "أرسل طلبي",
+      sending: "جارٍ الإرسال…",
+      privacy: "نستخدم هذه البيانات فقط لمراجعة طلبك والرد عليك.",
+      privacyLink: "سياسة الخصوصية",
+      sentTitle: "وصل طلبك إلى فريق SynQ",
+      sentBody: "سنرد على",
+      failures: {
+        rateLimited: "طلبات كثيرة من هذا الاتصال. انتظر بضع دقائق ثم أعد المحاولة.",
+        rejected: "لم تُقبل بعض البيانات. راجع الحقول ثم أعد المحاولة.",
+        unavailable: "تعذّر التأكد من إرسال طلبك. تحقق من اتصالك ثم أعد المحاولة.",
+      },
+    },
     brand: {
       eyebrow: "للمختصين",
       titleA: "تابع مرضاك",
       titleB: "بين الزيارات.",
-      body: "مساحة عمل على الويب للمختصين المرخّصين: يختارك المرضى، وتقبل من تستطيع متابعته، ولا ترى إلا ما اختار كل منهم مشاركته، مع تنبيهات السلامة وأدلتها.",
+      body: "المركز السريري للمختصين المرخّصين: يختارك المرضى، وتقبل من تستطيع متابعته، ولا ترى إلا ما اختار كل منهم مشاركته، مع تنبيهات السلامة وأدلتها.",
       points: ["كل طلب يراجعه فريق SynQ", "البيانات المُشارَكة فقط، مع تنبيهات السلامة", "لا تشخّص SynQ أبداً: القرار لك"],
-      quote: "لا تُفتح أي مساحة عمل قبل أن يراجعها فريق SynQ.",
+      quote: "لا يُفتح أي حساب في المركز السريري قبل أن يراجعه فريق SynQ.",
     },
   },
 };

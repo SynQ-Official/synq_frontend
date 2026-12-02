@@ -1,6 +1,6 @@
 "use client";
 
-import type { RoomConfig, RoomPresetId, SavedRoom } from "@/lib/parent-pack/types";
+import type { RoomConfig, RoomItemKey } from "@/lib/parent-pack/types";
 import { familyRequest } from "./session";
 
 /** Mirrors `synq_backend/src/modules/family` (parent portal). The server is the only judge of status and permissions. */
@@ -36,7 +36,8 @@ export interface Observation {
   id: string;
   date: string;
   mood: number | null; energy: number | null; focus: number | null; sleepHours: number | null; sleepQuality: number | null; transitions: number | null;
-  difficulties: string[]; behaviors: string[]; medication: string | null;
+  difficulties: string[]; behaviors: string[]; medication: MedicationAnswer | null;
+  crisisIntensity?: number | null;
   sources: Partial<Record<ObsField, Source>>;
   respondent: "PARENT";
   updatedAt?: string;
@@ -98,11 +99,72 @@ export interface Report {
 
 export interface SafetyContact { name: string; relation?: string; phone: string; role: "trusted" | "professional" | "emergency" }
 export interface SafetyPlan { contacts: SafetyContact[]; emergencyNumber: string | null; warningSigns: string[]; communication: string | null; agreedActions: string[]; reviewedWithProfessional: boolean; updatedAt?: string }
-export interface Resource { id: string; title: string; titleAr: string | null; summary: string | null; url: string | null; sourceOrg: string | null; readingTimeMinutes: number | null }
-export interface ParentProfile { id: string; email: string; firstName: string; lastName: string; phoneNumber: string | null; language: "EN" | "AR" }
+export interface ParentProfile { id: string; email: string; firstName: string; lastName: string; phoneNumber: string | null; language: "EN" | "AR"; /** False while the address is unconfirmed. Absent on older answers. */ isEmailVerified?: boolean }
 export interface Consent { id: string; purpose: string; version: string; grantedAt: string; withdrawnAt: string | null; childId: string | null; childFirstName: string | null }
 
-export type CheckinInput = Partial<Record<ObsField, number | null>> & { date?: string; difficulties?: string[]; behaviors?: string[]; sources?: Partial<Record<ObsField, Source>> };
+export type CheckinInput = Partial<Record<ObsField, number | null>> & { date?: string; difficulties?: string[]; behaviors?: string[]; medication?: MedicationAnswer | null; sources?: Partial<Record<ObsField, Source>> };
+
+// ---------- Parent wellbeing, personal journal, support (the parent's own space, outside any child)
+export type StrainBand = "UNKNOWN" | "OK" | "WATCH" | "FATIGUED" | "EXHAUSTED";
+export interface StrainView { band: StrainBand; reasons: string[]; date: string }
+export type ParentDifficulty = "sleep" | "time" | "work" | "isolation" | "conflict" | "worry" | "health" | "other";
+export interface WellbeingDay { id?: string; date: string; fatigue: number; stress: number; load: number; needsRest: boolean; difficulties: ParentDifficulty[] }
+export interface WellbeingInput { date?: string; fatigue: number; stress: number; load: number; needsRest?: boolean; difficulties?: ParentDifficulty[] }
+export interface ParentNote {
+  id: string; content: string; createdAt: string; analysisStatus: "PENDING" | "COMPLETED" | "FAILED";
+  reading: { sentiment: string | null; emotions: string[]; notice: "AUTOMATED_READING_NOT_CLINICAL" } | null;
+}
+export interface UrgentSupport { level: "URGENT"; emergencyResources: string[] }
+export type MethodApplied = "DONE" | "PARTLY" | "NOT_TODAY";
+export interface MethodLog { resourceId: string; date: string; applied: MethodApplied }
+export interface Localized { en: string; ar: string }
+export type SupportKind = "action" | "video" | "activity" | "room" | "resource";
+export type SupportFormat = "ACTION" | "VIDEO" | "ACTIVITY" | "ROOM" | "DOCUMENT" | "LINK" | "SCRIPT";
+
+// ---------- Evening journal, SOS, clinical report, sounds
+export type MedicationAnswer = "AS_PLANNED" | "PARTLY" | "MISSED" | "REFUSED" | "NOT_APPLICABLE";
+export interface EveningInput { date: string; sleepQuality: number | null; medication: MedicationAnswer | null; crisisIntensity: number | null; sleepHours?: number; note?: string }
+export interface SosKit {
+  childId: string; firstName: string | null; emergencyNumber: string | null; emergencyResources: string[];
+  plan: SafetyPlan | null; scripts: SupportItem[]; canAlert: boolean; notice: Localized;
+}
+export interface SosAlertResult { careTeamAlerted: boolean; delivery: string; emergencyResources: string[]; notice: Localized }
+export interface Ambience { id: string; category: string; label: Localized; url: string }
+export interface ClinicalReportData {
+  from: string; to: string; generatedAt: string;
+  summary: {
+    periodDays: number;
+    adherence: { percent: number | null; taken: number; daysReported: number };
+    crisis: { days: number; daysReported: number };
+    sosCount: number;
+    sleep: { averageHours: number | null; hoursDays: number; averageQuality: number | null; qualityDays: number };
+  };
+  series: { date: string; sleepHours: number | null; sleepQuality: number | null; crisisIntensity: number | null; sosCount: number }[];
+  criticalEvents: { date: string; crisisIntensity: number | null; sos: { openedAt: string; durationSec: number | null; alerted: boolean }[]; notes: string[] }[];
+  caregiver: { shared: boolean; latest: { date: string; band: StrainBand } | null; days: { date: string; band: StrainBand }[] };
+}
+/** Why a suggestion is shown. Tags use the clinician-approved vocabulary (e.g. `sleep`, `low-effort`). */
+export type SupportReason = { code: "difficulty"; tag: string; count: number | null } | { code: "parent_strain" } | { code: "low_effort" } | { code: "method_hard_to_apply" };
+export interface SupportItem { id: string; kind: SupportKind; format: SupportFormat; title: Localized; summary: Localized; url: string | null; condition: "ADHD" | "BIPOLAR" | "PSYCHOSIS" | null; reasons: SupportReason[] }
+export interface ResourcesResponse { data: SupportItem[]; meta: { degraded: boolean; preview: boolean; awaitingClinicalReview: number; track: string | null } }
+
+// ---------- Child room suggestions (the rule engine's output; a suggestion, never clinical)
+export type RoomModule = "calm_corner" | "desk_facing_wall" | "closed_storage" | "acoustic_rug" | "warm_lamp" | "bed_away_from_door";
+export type RoomReasonCode = "focus_difficulty_high" | "school_difficulty_high" | "sleep_difficulty_high" | "transitions_difficulty_high" | "conflict_difficulty_high" | "mood_change_noted" | "unusual_experiences_noted" | "condition_default";
+export interface LightPreset { intensity: number; temperature: number; color: string }
+export interface Hotspot { title: Localized; reason: Localized; reasonCode: RoomReasonCode; count: number | null }
+export interface SceneObject { id: RoomItemKey | "rug"; module: RoomModule | null; visible: boolean; position: [number, number, number]; rotation: [number, number, number]; hotspot: Hotspot | null }
+export interface RoomSceneConfig {
+  styleId: "low_stimulation_focus" | "sleep_wind_down" | "predictable_calm" | "balanced";
+  palette: "calm_earth" | "cool_sage" | "soft_neutral";
+  ruleVersion: string;
+  notice: "SUGGESTION_NOT_CLINICAL";
+  environment: { wallColor: string; floorColor: string; decor: boolean; lightingDay: LightPreset; lightingNight: LightPreset; hotspots: Array<Hotspot & { target: "lighting" | "clutter" }> };
+  room: RoomConfig;
+  objects: SceneObject[];
+}
+export interface Recommendations { room: SupportItem[]; activities: SupportItem[]; resources: SupportItem[]; roomScene: RoomSceneConfig | null; tonight?: { code: "CALM_EVENING" | "SLEEP_WIND_DOWN" } | null }
+export interface Sharing { shareWellbeingWithClinician: boolean; grantedAt: string | null }
 
 const child = (id: string) => `/parent/children/${encodeURIComponent(id)}`;
 type One<T> = { data: T };
@@ -111,6 +173,12 @@ export const familyApi = {
   me: () => familyRequest<One<ParentProfile>>("GET", "/parent/me"),
   updateMe: (input: { firstName?: string; lastName?: string; phone?: string | null; lang?: "en" | "ar" }) => familyRequest<One<ParentProfile>>("PATCH", "/parent/me", input),
   consents: () => familyRequest<One<Consent[]>>("GET", "/parent/consents"),
+  /** Closes and anonymises the parent account. Needs the current password; a wrong one answers 400 `INVALID_PASSWORD`. Throttled server-side. */
+  deleteAccount: (password: string) => familyRequest<{ deleted: true }>("DELETE", "/parent/me", { password }),
+  /** Public (the token is the proof); the parent API client is used so the one parent transport carries it. */
+  verifyEmail: (token: string) => familyRequest<unknown>("POST", "/parent/auth/verify-email", { token }),
+  /** Parent session required: answers `{ sent: true }`, `{ alreadyVerified: true }`, or 429 when throttled. */
+  resendVerification: () => familyRequest<unknown>("POST", "/parent/auth/verify-email/resend", {}),
 
   children: () => familyRequest<One<ChildLink[]>>("GET", "/parent/children"),
   addChild: (input: { firstName: string; birthDate: string; relationship: Relationship; isLegalRepresentative: boolean; verificationNote?: string }) =>
@@ -136,11 +204,30 @@ export const familyApi = {
   report: (id: string, from?: string, to?: string) => familyRequest<One<Report>>("GET", `${child(id)}/report`, undefined, { from, to }),
   context: (id: string) => familyRequest<One<FamilyContext>>("GET", `${child(id)}/context`),
   guidance: (id: string) => familyRequest<{ data: unknown[]; meta: { published: number; awaitingClinicalReview: number; track: string } }>("GET", `${child(id)}/guidance`),
-  resources: (id: string) => familyRequest<{ data: Resource[]; meta: { track: string | null; reason?: string } }>("GET", `${child(id)}/resources`),
-  // Room planner: `GET|PUT|DELETE /parent/children/:childId/room` (needs canViewResources; the API clamps every value).
-  room: (id: string) => familyRequest<One<SavedRoom | null>>("GET", `${child(id)}/room`),
-  saveRoom: (id: string, config: RoomConfig, presetId: RoomPresetId | null) => familyRequest<One<SavedRoom>>("PUT", `${child(id)}/room`, { config, presetId }),
-  resetRoom: (id: string) => familyRequest<{ success: boolean }>("DELETE", `${child(id)}/room`),
+  resources: (id: string) => familyRequest<ResourcesResponse>("GET", `${child(id)}/resources`),
   safetyPlan: (id: string) => familyRequest<{ data: SafetyPlan | null; emergencyResources: string[] }>("GET", `${child(id)}/safety-plan`),
   saveSafetyPlan: (id: string, plan: SafetyPlan) => familyRequest<One<SafetyPlan>>("PUT", `${child(id)}/safety-plan`, plan),
+
+  saveEvening: (id: string, input: EveningInput) => familyRequest<{ data: Observation; note: FamilyNote | null }>("PUT", `${child(id)}/evening`, input),
+  sosKit: (id: string) => familyRequest<One<SosKit>>("GET", `${child(id)}/sos/kit`),
+  sosOpen: (id: string, input: { id: string; openedAt: string; date: string }) => familyRequest<unknown>("POST", `${child(id)}/sos`, input),
+  sosClose: (id: string, eventId: string, closedAt: string) => familyRequest<unknown>("PATCH", `${child(id)}/sos/${encodeURIComponent(eventId)}`, { closedAt }),
+  sosAlert: (id: string, eventId: string) => familyRequest<One<SosAlertResult>>("POST", `${child(id)}/sos/${encodeURIComponent(eventId)}/alert`),
+  clinicalReport: (id: string, from: string, to: string) => familyRequest<One<ClinicalReportData>>("GET", `${child(id)}/clinical-report`, undefined, { from, to }),
+  ambiences: (id: string) => familyRequest<{ data: Ambience[] }>("GET", `${child(id)}/ambiences`),
+
+  wellbeing: (days = 30) => familyRequest<{ data: WellbeingDay[] }>("GET", "/parent/wellbeing", undefined, { days }),
+  saveWellbeing: (input: WellbeingInput) => familyRequest<One<WellbeingDay>>("PUT", "/parent/wellbeing", input),
+  /** The note text is private: it goes to this call only. An URGENT `support` answer must be shown at once. */
+  writeSelfNote: (content: string) => familyRequest<{ data: ParentNote; support: UrgentSupport | null }>("POST", "/parent/journal", { content }),
+  selfNotes: (page = 1) => familyRequest<{ data: ParentNote[]; meta: { total: number; page: number; totalPages?: number } }>("GET", "/parent/journal", undefined, { page, limit: 20 }),
+  removeSelfNote: (noteId: string) => familyRequest<{ success: boolean }>("DELETE", `/parent/journal/${encodeURIComponent(noteId)}`),
+  logMethod: (id: string, resourceId: string, applied: MethodApplied, date?: string) =>
+    familyRequest<One<MethodLog>>("PUT", `${child(id)}/methods/${encodeURIComponent(resourceId)}`, { applied, ...(date ? { date } : {}) }),
+  methods: (id: string, from?: string, to?: string) =>
+    familyRequest<{ data: MethodLog[]; meta: { from: string; to: string; adherence: Record<string, { done: number; partly: number; notToday: number }> } }>("GET", `${child(id)}/methods`, undefined, { from, to }),
+  support: () => familyRequest<{ data: { strain: StrainView | null; items: SupportItem[] }; meta: { degraded: boolean; preview: boolean; awaitingClinicalReview: number } }>("GET", "/parent/support"),
+  recommendations: (id: string) => familyRequest<{ data: Recommendations; meta: { degraded: boolean; preview: boolean; ruleVersion: string | null; awaitingClinicalReview: number } }>("GET", `${child(id)}/recommendations`),
+  sharing: (id: string) => familyRequest<One<Sharing>>("GET", `${child(id)}/sharing`),
+  setSharing: (id: string, share: boolean) => familyRequest<One<Sharing>>("PUT", `${child(id)}/sharing`, { shareWellbeingWithClinician: share }),
 };

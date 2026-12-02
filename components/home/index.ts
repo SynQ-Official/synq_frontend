@@ -1,5 +1,6 @@
 export { CTASection } from "./CTASection";
 export { HealthcareSection } from "./HealthcareSection";
+export { HowSection } from "./HowSection";
 export { WhatSection } from "./WhatSection";
 export { Footer as FooterSection } from "./Footer";
 export { TeamSection } from "./TeamSection";

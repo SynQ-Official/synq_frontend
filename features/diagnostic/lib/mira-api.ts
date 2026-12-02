@@ -41,7 +41,7 @@ export const miraResultSchema: Schema<MiraAssessmentResult> = z.object({
   overlapping_with_mood_episodes: z.array(z.string()).optional(),
   other_signals: list(z.string()),
   missing_information: list(z.string()),
-  feature_labels: z.record(z.string()).optional(),
+  feature_labels: z.record(z.string(), z.string()).optional(),
   safety: safetySchema,
   recommended_test: z.string().nullish(),
   orientation_label: optionalText,

@@ -1,34 +1,38 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, BedDouble, BookOpen, CalendarCheck, Compass, HeartPulse, LayoutDashboard, Library, ShieldCheck, Stethoscope, TrendingUp, TriangleAlert, type LucideIcon } from "lucide-react";
+import { ArrowRight, BedDouble, ClipboardList, FileText, Headphones, History, ShieldCheck, Sparkles, TrendingUp, TriangleAlert, type LucideIcon } from "lucide-react";
 import { familyApi, type Overview } from "@/lib/family/api";
-import { visibleTabs, type FamilyTab } from "@/lib/family/logic";
+import { protectionGestures, visibleTabs, type FamilyTab } from "@/lib/family/logic";
 import { EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { ChildCheckin, ChildJournal, ChildProgress } from "./ChildRecords";
-import { ChildGuidance, ChildResources, ChildSafety } from "./ChildSupport";
-import { ChildRoom, RoomPreviewCard } from "./ChildRoom";
-import { Card, LoadError, PrimaryButton, useFamilyCopy, useLoad } from "./FamilyShell";
+import { CareToday, ChildHistory, ChildProgress, RecentNotes } from "./ChildRecords";
+import { ChildResources, ChildSafety, ChildSuggestions } from "./ChildSupport";
+import { ChildRoom } from "./ChildRoom";
+import { ClinicalReport } from "./ClinicalReport";
+import { Card, ChildCircle, GestureList, IconTile, LoadError, SectionHeading, skeletonClass, SubTabs, useFamilyCopy, useLoad } from "./ui";
+import { SmartAudio, TonightCard } from "./ParentFlow";
 
-const TAB_ICON: Record<FamilyTab, LucideIcon> = {
-  overview: LayoutDashboard, checkin: HeartPulse, journal: BookOpen, guidance: Compass, progress: TrendingUp, resources: Library, room: BedDouble, safety: ShieldCheck,
-};
+const TAB_ICON: Record<FamilyTab, LucideIcon> = { today: ClipboardList, space: BedDouble, progress: TrendingUp, crisis: ShieldCheck };
 
-/** One dashboard cell that settles a beat after the one before it (still under reduced motion: the shell sets MotionConfig). */
+/** Where each address of the former tabs leads now (bookmarks and links keep working). */
+const FORMER: Record<string, FamilyTab> = { overview: "today", checkin: "today", journal: "today", evening: "today", resources: "space", room: "space", safety: "crisis" };
+
+/** A block that settles a beat after the one before it (still under reduced motion: the shell sets MotionConfig). */
 function Cell({ index, className, children }: { index: number; className?: string; children: ReactNode }) {
   return (
-    <motion.div className={cn("min-w-0", className)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.05 + index * 0.06 }}>
+    <motion.div className={cn("min-w-0", className)} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.05 + index * 0.05 }}>
       {children}
     </motion.div>
   );
 }
 
 /**
- * One child's space. Everything comes from the server for THIS child id (checked against the parent session on every
- * call): switching child reloads everything, so nothing of one child can show under another.
+ * One child's space: the care of the day on one page, then the room and resources, progress and the crisis plan. The
+ * overview of the child lives on the family overview, so nothing is shown twice. Everything comes from the server for
+ * THIS child id (checked against the parent session on every call): switching child reloads everything.
  */
 export function ChildSpace({ childId }: { childId: string }) {
   const { t } = useFamilyCopy();
@@ -37,203 +41,178 @@ export function ChildSpace({ childId }: { childId: string }) {
   const params = useSearchParams();
   const overview = useLoad(() => familyApi.overview(childId).then((r) => r.data), [childId]);
   const siblings = useLoad(() => familyApi.children().then((r) => r.data.filter((c) => c.status === "ACTIVE")), []);
+  const [notesVersion, setNotesVersion] = useState(0);
 
   if (overview.error) return <LoadError error={overview.error} retry={overview.reload} />;
   if (!overview.data) return <SpaceSkeleton label={t.loading} />;
   const data = overview.data;
   const tabs = visibleTabs(data.access.permissions);
-  const asked = params.get("tab") as FamilyTab | null;
-  const tab: FamilyTab = asked && tabs.includes(asked) ? asked : "overview";
+  const raw = params.get("tab") ?? "today";
+  const asked = (FORMER[raw] ?? raw) as FamilyTab;
+  const tab: FamilyTab = tabs.includes(asked) ? asked : "today";
   const go = (next: FamilyTab) => router.replace(`${pathname}?tab=${next}`, { scroll: false });
+  const goView = (view: string) => router.replace(`${pathname}?tab=${tab}&view=${view}`, { scroll: false });
+  const { canCheckin, canJournal, canViewResources } = data.access.permissions;
+  const allowNoise = data.child.track === "ADHD";
 
   return (
-    <div className="space-y-5 lg:space-y-6">
+    <div className="space-y-6 lg:space-y-7">
       <ChildHeader data={data} childId={childId} siblings={siblings.data ?? []} onSwitch={(id) => router.push(`/family/children/${id}`)} />
 
-      <nav className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label={data.child.firstName ?? ""}>
-        <ul className="lm-glass flex w-max min-w-full gap-1 rounded-full p-1.5">
+      {/* The four parts of the child's space stay within reach while scrolling a long page. */}
+      <nav aria-label={data.child.firstName ?? t.nav.spaces} className="sticky top-0 z-20 -mx-4 overflow-x-auto bg-[#f8fbfb]/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <ul className="fam-card flex w-max min-w-full gap-1 p-1.5 sm:min-w-0">
           {tabs.map((key) => {
             const Icon = TAB_ICON[key];
             const active = tab === key;
             return (
-              <li key={key} className="relative">
+              <li key={key} className="flex-1">
                 <button type="button" onClick={() => go(key)} aria-current={active ? "page" : undefined}
-                  className={cn("relative inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500",
-                    active ? "text-white" : "text-ink-soft hover:bg-white/80 hover:text-teal-800")}>
-                  {active && <motion.span layoutId="family-tab-pill" aria-hidden className="absolute inset-0 rounded-full bg-teal-700 shadow-brand" transition={{ duration: 0.45, ease: EASE_OUT }} />}
-                  <Icon aria-hidden className="relative size-4 shrink-0" />
-                  <span className="relative whitespace-nowrap">{t.tabs[key]}</span>
+                  className={cn("inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500",
+                    active ? "bg-teal-700 text-white shadow-sm" : "text-ink-soft hover:bg-teal-50 hover:text-ink")}>
+                  <Icon aria-hidden className="size-4 shrink-0" />{t.tabs[key]}
                 </button>
               </li>
             );
           })}
         </ul>
       </nav>
-
-      {tab === "overview" && <OverviewPanel data={data} childId={childId} tabs={tabs} go={go} />}
-      {tab === "checkin" && <ChildCheckin childId={childId} onSaved={overview.reload} />}
-      {tab === "journal" && <ChildJournal childId={childId} />}
-      {tab === "guidance" && <ChildGuidance childId={childId} />}
-      {tab === "progress" && <ChildProgress childId={childId} />}
-      {tab === "resources" && <ChildResources childId={childId} />}
-      {tab === "room" && <ChildRoom childId={childId} />}
-      {tab === "safety" && <ChildSafety childId={childId} />}
-    </div>
-  );
-}
-
-/** The child at a glance: who, their care path, their clinician, and the switch to a sibling. */
-function ChildHeader({ data, childId, siblings, onSwitch }: { data: Overview; childId: string; siblings: { childId: string; firstName: string | null }[]; onSwitch: (id: string) => void }) {
-  const { t } = useFamilyCopy();
-  const chip = "inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white/75 px-3 text-xs font-medium text-ink-soft ring-1 ring-line";
-  return (
-    <section className="lm-welcome p-5 sm:p-7">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          <span aria-hidden className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-300 to-teal-700 text-xl  text-white shadow-brand sm:size-16">
-            {(data.child.firstName?.trim()[0] ?? "·").toUpperCase()}
-          </span>
-          <div className="min-w-0">
-            <h1 className="truncate text-title  tracking-[-0.02em]" dir="auto">{data.child.firstName}</h1>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {data.child.age !== null && <li className={chip}>{t.overview.ageYears(data.child.age)}</li>}
-              <li className={chip}><Compass aria-hidden className="size-3.5 text-teal-700" />{data.child.track ? `${t.overview.carePath}: ${data.child.track}` : t.overview.noCarePath}</li>
-              {data.clinician && <li className={chip}><Stethoscope aria-hidden className="size-3.5 text-teal-700" />{t.overview.clinician}: {data.clinician.name}</li>}
-            </ul>
+      {tab === "today" && (
+        <div className="space-y-6">
+          {data.attention.length > 0 && <Cell index={0}><AttentionCard data={data} tabs={tabs} go={go} /></Cell>}
+          <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
+            <Cell index={1} className="lg:col-span-8">
+              <div className="mb-4"><SectionHeading title={t.care.title} lead={t.care.lead} /></div>
+              <CareToday childId={childId} canCheckin={canCheckin} canJournal={canJournal} onSaved={() => { overview.reload(); setNotesVersion((n) => n + 1); }} />
+            </Cell>
+            <div className="grid min-w-0 gap-5 lg:col-span-4 lg:gap-6">
+              {canViewResources && <Cell index={2}><TonightCard childId={childId} version={data.lastCheckin?.updatedAt} /></Cell>}
+              {canJournal && <Cell index={3}><RecentNotes childId={childId} version={notesVersion} /></Cell>}
+            </div>
           </div>
         </div>
-        {siblings.length > 1 && (
-          <label className="text-sm">
-            <span className="sr-only">{t.nav.spaces}</span>
-            <select className="min-h-11 rounded-full border border-line-strong bg-white/90 px-4 text-sm font-medium" value={childId} onChange={(e) => onSwitch(e.target.value)}>
-              {siblings.map((c) => <option key={c.childId} value={c.childId}>{c.firstName}</option>)}
-            </select>
-          </label>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function OverviewPanel({ data, childId, tabs, go }: { data: Overview; childId: string; tabs: FamilyTab[]; go: (tab: FamilyTab) => void }) {
-  const { t, lang } = useFamilyCopy();
-  const date = (iso: string) => new Date(iso).toLocaleDateString(lang === "ar" ? "ar" : "en", { day: "numeric", month: "short" });
-  const crisis = data.attention.find((a) => a.code === "CRISIS_NOTE_OPEN");
-  const room = tabs.includes("room");
-  const next = data.nextStep === "RECORD_TODAY" ? { text: t.overview.nextRecord, tab: "checkin" as const, icon: HeartPulse }
-    : data.nextStep === "WRITE_FIRST_NOTE" ? { text: t.overview.nextNote, tab: "journal" as const, icon: BookOpen } : null;
-
-  return (
-    <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
-      {data.attention.length > 0 && (
-        <Cell index={0} className="lg:col-span-3">
-          <Card tone={crisis ? "danger" : "warn"} className="flex items-start gap-3 sm:items-center">
-            <span aria-hidden className={cn("inline-flex size-10 shrink-0 items-center justify-center rounded-xl", crisis ? "bg-rose-100 text-rose-700" : "bg-gold-100 text-gold-700")}><TriangleAlert className="size-5" /></span>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-sm ">{t.overview.attention}</h2>
-              <ul className="mt-0.5 space-y-0.5 text-sm">
-                {data.attention.map((a) => (
-                  <li key={a.code}>
-                    {a.code === "CRISIS_NOTE_OPEN" ? t.overview.crisisOpen(a.data?.careTeamAlerted === true) : a.code === "SAFETY_PLAN_NO_EMERGENCY_NUMBER" ? t.overview.noEmergencyNumber : a.code}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {!crisis && tabs.includes("safety") && data.attention.some((a) => a.code === "SAFETY_PLAN_NO_EMERGENCY_NUMBER") && (
-              <button type="button" onClick={() => go("safety")} className="hidden shrink-0 items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-sm  text-gold-700 ring-1 ring-gold-100 hover:bg-white sm:inline-flex">
-                {t.tabs.safety}<ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-              </button>
-            )}
-          </Card>
-        </Cell>
       )}
-
-      {room && (
-        <Cell index={1} className="lg:col-span-2 lg:row-span-2">
-          <RoomPreviewCard childId={childId} onOpen={() => go("room")} className="h-full min-h-[30rem]" />
-        </Cell>
-      )}
-
-      <Cell index={2} className={cn(!room && "lg:col-span-2")}>
-        <Card tone="calm" className="flex h-full flex-col">
-          <h2 className="text-sm  text-ink-soft">{t.overview.next}</h2>
-          {next ? (
-            <>
-              <p className="mt-3 flex items-center gap-3 text-lg  leading-snug">
-                <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-teal-700 shadow-sm"><next.icon className="size-5" /></span>
-                {next.text}
-              </p>
-              <PrimaryButton className="mt-5 self-start" onClick={() => go(next.tab)}>{t.tabs[next.tab]}<ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" /></PrimaryButton>
-            </>
-          ) : <p className="mt-3 text-sm text-ink-muted">{t.overview.nextNone}</p>}
-        </Card>
-      </Cell>
-
-      <Cell index={3}>
-        <Card className="h-full">
-          <h2 className="flex items-center gap-2 text-sm "><CalendarCheck aria-hidden className="size-4 text-teal-700" />{t.overview.last7}</h2>
-          <p className="mt-3 text-[clamp(2rem,1.4rem+1.6vw,2.75rem)]  leading-none tracking-[-0.03em] tabular-nums text-teal-800">{data.last7Days.checkins}<span className="ms-1 text-base font-medium text-ink-subtle">/ 7</span></p>
-          {data.childLastSelfCheckin && <p className="mt-4 text-sm text-ink-muted">{t.overview.childAnswered}: <span className="font-medium text-ink">{date(data.childLastSelfCheckin)}</span></p>}
-        </Card>
-      </Cell>
-
-      <Cell index={4} className="lg:col-span-2">
-        <Card className="h-full">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-sm "><HeartPulse aria-hidden className="size-4 text-teal-700" />{t.overview.lastCheckin}</h2>
-            {data.lastCheckin && <span className="text-xs text-ink-muted">{date(data.lastCheckin.date)}</span>}
-          </div>
-          {data.lastCheckin ? (
-            <dl className="mt-4 grid grid-cols-2 gap-2.5 text-sm sm:grid-cols-4">
-              {(["mood", "energy", "focus", "sleepHours"] as const).map((f) => (
-                <div key={f} className="lm-inset p-3">
-                  <dt className="text-xs text-ink-muted">{t.checkin.fields[f]}</dt>
-                  <dd className="mt-1 text-lg  tabular-nums">{data.lastCheckin![f] ?? t.checkin.unknown}</dd>
-                  {data.lastCheckin![f] !== null && <dd className="text-xs text-ink-muted">{t.source[data.lastCheckin!.sources[f] ?? "OBSERVED"]}</dd>}
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <div className="lm-inset mt-4 flex flex-wrap items-center justify-between gap-3 p-4">
-              <p className="text-sm text-ink-muted">{t.overview.none}</p>
-              {tabs.includes("checkin") && <button type="button" onClick={() => go("checkin")} className="text-sm  text-teal-700 underline-offset-4 hover:underline">{t.checkin.title}</button>}
-            </div>
-          )}
-        </Card>
-      </Cell>
-
-      <Cell index={5}>
-        <Card className="h-full">
-          <h2 className="flex items-center gap-2 text-sm "><BookOpen aria-hidden className="size-4 text-teal-700" />{t.overview.recentNotes}</h2>
-          {data.recentNotes.length ? (
-            <ul className="mt-3 space-y-2 text-sm">
-              {data.recentNotes.map((n) => (
-                <li key={n.id} className="lm-inset flex items-baseline gap-3 px-3 py-2.5">
-                  <span className="shrink-0 text-xs tabular-nums text-ink-muted">{date(n.createdAt)}</span>
-                  <span className="min-w-0 truncate" dir="auto">{n.title ?? "—"}</span>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="mt-3 text-sm text-ink-muted">{t.journal.empty}</p>}
-          {tabs.includes("journal") && (
-            <button type="button" onClick={() => go("journal")} className="mt-4 inline-flex items-center gap-1.5 text-sm  text-teal-700 underline-offset-4 hover:underline">
-              {t.tabs.journal}<ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-            </button>
-          )}
-        </Card>
-      </Cell>
+      {tab === "space" && <SpaceViews childId={childId} allowNoise={allowNoise} view={params.get("view")} onView={goView} />}
+      {tab === "progress" && <ProgressViews childId={childId} firstName={data.child.firstName} canCheckin={canCheckin} view={params.get("view")} onView={goView} />}
+      {tab === "crisis" && <ChildSafety childId={childId} />}
     </div>
   );
 }
 
+type ViewProps = { childId: string; view: string | null; onView: (view: string) => void };
+
+/** Space and resources, one subject at a time: the room, the ideas and documents, the quiet moments. */
+function SpaceViews({ childId, allowNoise, view, onView }: ViewProps & { allowNoise: boolean }) {
+  const { t } = useFamilyCopy();
+  const items = [
+    { key: "room", label: t.views.room, icon: BedDouble },
+    { key: "ideas", label: t.views.ideas, icon: Sparkles },
+    { key: "calm", label: t.views.calm, icon: Headphones },
+  ];
+  const current = items.find((i) => i.key === view)?.key ?? "room";
+  return (
+    <div className="space-y-5">
+      <SubTabs label={t.tabs.space} items={items} value={current} onChange={onView} />
+      {current === "room" && <ChildRoom childId={childId} allowNoise={allowNoise} />}
+      {current === "ideas" && <><ChildSuggestions childId={childId} /><ChildResources childId={childId} /></>}
+      {current === "calm" && (
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <TonightCard childId={childId} />
+          <SmartAudio childId={childId} allowNoise={allowNoise} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Looking back, one subject at a time: the trends, the days one week at a time, the report for the visit. */
+function ProgressViews({ childId, firstName, canCheckin, view, onView }: ViewProps & { firstName: string | null; canCheckin: boolean }) {
+  const { t } = useFamilyCopy();
+  const items = [
+    { key: "trends", label: t.views.trends, icon: TrendingUp },
+    ...(canCheckin ? [{ key: "days", label: t.care.history, icon: History }] : []),
+    { key: "report", label: t.report.title, icon: FileText },
+  ];
+  const current = items.find((i) => i.key === view)?.key ?? "trends";
+  return (
+    <div className="space-y-5">
+      <SubTabs label={t.tabs.progress} items={items} value={current} onChange={onView} />
+      {current === "trends" && <ChildProgress childId={childId} />}
+      {current === "days" && <ChildHistory childId={childId} />}
+      {current === "report" && <ClinicalReport childId={childId} firstName={firstName} />}
+    </div>
+  );
+}
+
+/** Who the child is and what looks after them now: their circle, care path, clinician, and the gestures still open. */
+function ChildHeader({ data, childId, siblings, onSwitch }: { data: Overview; childId: string; siblings: { childId: string; firstName: string | null }[]; onSwitch: (id: string) => void }) {
+  const { t } = useFamilyCopy();
+  const gestures = protectionGestures(data);
+  const done = gestures.filter((g) => g.done).length;
+  const meta = [
+    data.child.age !== null ? t.overview.ageYears(data.child.age) : null,
+    data.child.track ? `${t.overview.carePath}: ${data.child.track}` : t.overview.noCarePath,
+    data.clinician ? `${t.overview.clinician}: ${data.clinician.name}` : null,
+  ].filter(Boolean);
+  return (
+    <header className="fam-band grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-center">
+      <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+        <ChildCircle name={data.child.firstName} gestures={gestures} size={88} />
+        <div className="min-w-0">
+          <h1 className="break-words text-[clamp(1.75rem,1.2rem+1.6vw,2.5rem)] font-medium leading-[1.1] tracking-[-0.025em] text-ink rtl:tracking-normal" dir="auto">{data.child.firstName}</h1>
+          <p className="mt-1.5 text-sm text-ink-muted">{meta.join(" · ")}</p>
+          {siblings.length > 1 && (
+            <label className="mt-3 block text-sm">
+              <span className="sr-only">{t.nav.spaces}</span>
+              <select className="min-h-11 rounded-full border border-line-strong bg-white px-4 text-sm font-medium" value={childId} onChange={(e) => onSwitch(e.target.value)}>
+                {siblings.map((c) => <option key={c.childId} value={c.childId}>{c.firstName}</option>)}
+              </select>
+            </label>
+          )}
+        </div>
+      </div>
+      {gestures.length > 0 && (
+        <div className="min-w-0 rounded-2xl border border-line bg-white/80 p-3">
+          <h2 className="px-1 text-sm font-medium text-ink">{done === gestures.length ? t.gestures.all : t.gestures.count(done, gestures.length)}</h2>
+          <div className="mt-2"><GestureList gestures={gestures} href={(g) => `/family/children/${childId}?tab=${g.tab}`} /></div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+/** What needs the parent's attention, first: an open crisis note, or a safety plan without an emergency number. */
+export function AttentionCard({ data, tabs, go, name }: { data: Overview; tabs: FamilyTab[]; go?: (tab: FamilyTab) => void; name?: string | null }) {
+  const { t } = useFamilyCopy();
+  const crisis = data.attention.find((a) => a.code === "CRISIS_NOTE_OPEN");
+  const canFix = !crisis && !!go && tabs.includes("crisis") && data.attention.some((a) => a.code === "SAFETY_PLAN_NO_EMERGENCY_NUMBER");
+  return (
+    <Card tone={crisis ? "danger" : "warn"} className="flex flex-wrap items-start gap-3 sm:flex-nowrap sm:items-center">
+      <IconTile icon={TriangleAlert} tone={crisis ? "rose" : "amber"} className="bg-white" />
+      <div className="min-w-0 flex-1">
+        <h2 className="text-sm font-semibold text-ink">{t.overview.attention}{name ? <> · <span dir="auto">{name}</span></> : null}</h2>
+        <ul className="mt-0.5 space-y-0.5 text-sm text-ink-soft">
+          {data.attention.map((a) => (
+            <li key={a.code}>{a.code === "CRISIS_NOTE_OPEN" ? t.overview.crisisOpen(a.data?.careTeamAlerted === true) : a.code === "SAFETY_PLAN_NO_EMERGENCY_NUMBER" ? t.overview.noEmergencyNumber : a.code}</li>
+          ))}
+        </ul>
+      </div>
+      {canFix && (
+        <button type="button" onClick={() => go!("crisis")} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-medium text-gold-700 shadow-sm hover:bg-gold-50">
+          {t.tabs.crisis}<ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+        </button>
+      )}
+    </Card>
+  );
+}
 function SpaceSkeleton({ label }: { label: string }) {
   return (
-    <div className="space-y-5" aria-busy aria-label={label}>
-      <div className="lm-glass h-32 animate-pulse" />
-      <div className="lm-glass h-14 animate-pulse rounded-full" />
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="lm-glass h-[30rem] animate-pulse lg:col-span-2" />
-        <div className="space-y-5"><div className="lm-glass h-56 animate-pulse" /><div className="lm-glass h-56 animate-pulse" /></div>
+    <div className="space-y-6" aria-busy aria-label={label}>
+      <div className="flex items-center gap-4"><div className={cn(skeletonClass, "size-16 rounded-full")} /><div className="space-y-2"><div className={cn(skeletonClass, "h-4 w-24")} /><div className={cn(skeletonClass, "h-9 w-48")} /></div></div>
+      <div className={cn(skeletonClass, "h-14 w-full max-w-xl rounded-full")} />
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className={cn(skeletonClass, "h-[36rem] lg:col-span-8")} />
+        <div className="space-y-6 lg:col-span-4"><div className={cn(skeletonClass, "h-44")} /><div className={cn(skeletonClass, "h-64")} /></div>
       </div>
     </div>
   );

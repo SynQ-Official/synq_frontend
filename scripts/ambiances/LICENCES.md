@@ -15,6 +15,7 @@ Reproductibles à l'identique : `synq_frontend/scripts/ambiances/generate-noise.
 |---|---|---|---|---|
 | `generated/noise-pink.m4a`, `generated/noise-pink.opus` | Bruit rose, boucle de 90 s | SynQ | Généré (ffmpeg `anoisesrc color=pink`) | Création SynQ, aucun tiers |
 | `generated/noise-white.m4a`, `generated/noise-white.opus` | Bruit blanc, boucle de 90 s | SynQ | Généré (ffmpeg `anoisesrc color=white`) | Création SynQ, aucun tiers |
+| `generated/noise-brown.m4a`, `generated/noise-brown.opus` | Bruit brun, boucle de 90 s | SynQ | Généré (ffmpeg `anoisesrc color=brown`) | Création SynQ, aucun tiers |
 
 Ces bruits ne sont proposés qu'à la track TDAH. Jamais à la track psychose.
 

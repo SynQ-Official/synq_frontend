@@ -35,7 +35,7 @@ function ActivePill() {
 }
 
 /**
- * Public header: the Companions menu (Mira, Lumina, Clinician Workspace), care paths, privacy and support, then "Need help now" and one way in.
+ * Public header: the Companions menu (Mira, Lumina, Clinical Hub), care paths, privacy and support, then "Need help now" and one way in.
  * Part of the page at the top, a quiet surface on scroll.
  */
 export function MarketingHeader() {

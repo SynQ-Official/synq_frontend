@@ -107,7 +107,7 @@ export const CTASection = () => {
                             ))}
                         </ul>
                         <Link
-                            href={ROUTES.support}
+                            href={ROUTES.clinicAccess}
                             className="group inline-flex w-fit items-center gap-3 rounded-md text-[0.9375rem] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300"
                         >
                             <span className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-white/5 transition-[transform,background-color] duration-300 group-hover:scale-110 group-hover:bg-white/15">

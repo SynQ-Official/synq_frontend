@@ -1,7 +1,9 @@
 export type Lang = "en" | "ar";
 
 /** Shared by the client (localStorage + cookie) and the server (root layout) so SSR renders the right language. */
-export const LANGUAGE_STORAGE_KEY = "vitamind-language";
+export const LANGUAGE_STORAGE_KEY = "synq-language";
+// legacy: read until 2026-12-22, then remove (a browser that has not run the key migration yet)
+export const LEGACY_LANGUAGE_STORAGE_KEY = "vitamind-language";
 
 export function normalizeLanguage(value: string | null | undefined): Lang {
   return value === "ar" ? "ar" : "en";
@@ -22,16 +24,16 @@ export const LANGS: {
 
 const arabicHomeLanding = {
   nav: { home: "الرئيسية", features: "الميزات", process: "كيف نعمل", getStarted: "ابدأ الآن", menu: "فتح القائمة", close: "إغلاق القائمة" },
-  hero: { titleA: "رعاية تستمر", titleB: "بين المواعيد.", subtitle: "للأشخاص المصابين بفرط الحركة وتشتت الانتباه أو الاضطراب ثنائي القطب أو الذهان. ميرا ترافق خطوتك الأولى، ولومينا تحفظ أيامك، وأنت تقرر ما يراه مختصك.", audiences: { clinicians: "للمختصين", parents: "للأهل", adults: "للبالغين" }, discover: "اكتشف المزيد", preview: "معاينة مباشرة", dashboard: ["لوحة التحكم", "التحليلات", "الدعم", "المذكرات", "الإعدادات"], stats: ["مؤشر العافية", "التتابع", "الجلسات"], scoreChange: "+4.2٪", days: "أيام", thisMonth: "هذا الشهر", baseline: "نطاقك المعتاد", last30: "آخر 30 يوماً", stable: "مستقر", insight: "بين موعدين", pattern: "لا يضيع شيء مهم", encrypted: "خاص في التصميم — أنت تختار ما يُشارَك" },
-  cta: { eyebrow: "ابدأ خطوتك اليوم", titleA: "هل أنت مستعد", titleB: "للخطوة التالية؟", body: "أنشئ حسابك وابدأ مع ميرا. واربط حسابك بمختصك متى اخترت.", primary: "ابدأ الآن", demo: "المختصون: قدّموا طلب انضمام", benefits: ["التوجيه ضمن حسابك", "أنت تقرر ما يُشارَك"] },
+  hero: { titleA: "رعاية تستمر", titleB: "بين المواعيد.", subtitle: "لمن يعيشون مع اضطراب فرط الحركة وتشتت الانتباه أو الاضطراب ثنائي القطب أو الذهان. ميرا ترشدك في خطوتك الأولى، ولومينا تحفظ فحصك اليومي ومفكرتك، وأنت من يقرّر ما يراه مختصك.", audiences: { clinicians: "المركز السريري", parents: "للأهل", adults: "للبالغين" }, discover: "اكتشف المزيد", preview: "معاينة مباشرة", dashboard: ["لوحة التحكم", "التحليلات", "الدعم", "المذكرات", "الإعدادات"], stats: ["مؤشر العافية", "التتابع", "الجلسات"], scoreChange: "+4.2٪", days: "أيام", thisMonth: "هذا الشهر", baseline: "نطاقك المعتاد", last30: "آخر 30 يوماً", stable: "مستقر", insight: "بين موعدين", pattern: "لا يضيع شيء مهم", encrypted: "خاص في التصميم — أنت تختار ما يُشارَك" },
+  cta: { eyebrow: "البداية مع ميرا", titleA: "هل أنت مستعد", titleB: "للخطوة التالية؟", body: "أنشئ حسابك وابدأ التوجيه، واربطه بمختصك متى شئت.", primary: "ابدأ الآن", demo: "للمختصين: قدّموا طلب انضمام", benefits: ["التوجيه مشمول في حسابك", "أنت من يقرّر ما يُشارَك"] },
   footer: {
     product: "المنتج",
     company: "المساعدة",
     legal: "قانوني",
-    links: ["ميرا · التوجيه", "لومينا · التسجيل اليومي", "مسارات الرعاية", "للمختصين"],
-    companyLinks: ["الدعم", "تسجيل الدخول", "إنشاء حساب", "المختصون: قدّموا طلباً"],
+    links: ["ميرا", "لومينا", "مسارات الرعاية", "المركز السريري"],
+    companyLinks: ["الدعم", "تسجيل الدخول", "إنشاء حساب", "طلب انضمام للعيادات"],
     legalLinks: ["سياسة الخصوصية", "شروط الاستخدام"],
-    tagline: "دعم بين المواعيد، والقرار يبقى بيد مختصك.",
+    tagline: "دعم متواصل بين المواعيد، ويبقى القرار بيد مختصك.",
     rights: "جميع الحقوق محفوظة.",
   },
 } as const;
@@ -85,14 +87,14 @@ const baseCopy = {
             tagline: "Check-in, journal and goals — your days, kept in one private place.",
           },
           psy: {
-            name: "Clinician Workspace",
+            name: "Clinical Hub",
             role: "For licensed clinicians",
             status: "For clinicians",
             description:
-              "The workspace where a licensed clinician follows the patients who choose to share: requests, alerts, assessments, sessions, notes and monthly reports, in one place.",
+              "Where a licensed clinician follows the patients who choose to share: requests, alerts, assessments, sessions, notes and monthly reports, in one place.",
             impact: "It supports clinical judgment; it never replaces it. Every decision stays with the clinician.",
             meta: "Clinicians · Consent-based",
-            cta: "Open the workspace",
+            cta: "Open Clinical Hub",
             tagline: "Follow your patients between sessions, with what they choose to share.",
           },
         },
@@ -122,8 +124,8 @@ const baseCopy = {
       hero: {
         titleA: "Care that continues",
         titleB: "between appointments.",
-        subtitle: "For people living with ADHD, bipolar disorder or psychosis. Mira guides your first step, Lumina keeps your days, and you decide what your clinician sees.",
-        audiences: { clinicians: "For clinicians", parents: "For parents", adults: "For adults" },
+        subtitle: "For people living with ADHD, bipolar disorder or psychosis. Mira guides your first orientation, Lumina holds your daily check-ins and journal, and you decide what your clinician sees.",
+        audiences: { clinicians: "Clinical Hub", parents: "For parents", adults: "For adults" },
         discover: "Discover",
         preview: "Live preview",
         dashboard: ["Dashboard", "Analytics", "Therapy", "Journal", "Settings"],
@@ -138,13 +140,13 @@ const baseCopy = {
         pattern: "nothing important is lost",
         encrypted: "Private by design — you choose what is shared",
       },
-      cta: { eyebrow: "Start your next step today", titleA: "Ready to take", titleB: "the next step?", body: "Create your account and start with Mira. Connect your clinician whenever you choose.", primary: "Get started", demo: "Clinicians: apply for access", benefits: ["Orientation included with your account", "You decide what is shared"] },
+      cta: { eyebrow: "Begin with Mira", titleA: "Ready to take", titleB: "the next step?", body: "Create your account and start your orientation. Connect your clinician whenever you choose.", primary: "Get started", demo: "Clinicians: apply for access", benefits: ["Orientation included with your account", "You decide what is shared"] },
       footer: {
         product: "Product",
         company: "Help",
         legal: "Legal",
-        links: ["Mira · Orientation", "Lumina · Daily check-in", "Care paths", "For clinicians"],
-        companyLinks: ["Support", "Sign in", "Create account", "Clinicians: apply"],
+        links: ["Mira", "Lumina", "Care paths", "Clinical Hub"],
+        companyLinks: ["Support", "Sign in", "Create account", "Request clinic access"],
         legalLinks: ["Privacy Policy", "Terms of Use"],
         tagline: "Support between appointments, with your clinician still in charge.",
         rights: "All rights reserved.",
@@ -545,7 +547,7 @@ const baseCopy = {
       faqMore: "How we protect your information",
       faq: [
         { question: "Does SynQ diagnose or prescribe?", answer: "No. Mira offers an orientation that supports clinical assessment, and Lumina helps you track your days between consultations. Neither diagnoses, recommends treatment or prescribes medication: a licensed professional makes every clinical decision." },
-        { question: "Who can see my journal?", answer: "Only you, by default. Lumina's AI reads your entries to pick out themes and emotions; your clinician sees those themes in the monthly summary only if you switch sharing on. In Settings, you choose whether your clinician sees nothing, excerpts you pick, or the full text. Entries you mark private are never analysed or shared. You can change this at any time. SynQ never gives your family, employer or insurer access to your journal. If something you write suggests you may be in danger, your clinician is alerted. You agree to this when you join." },
+        { question: "Who can see my journal?", answer: "Only you, by default. Lumina's AI reads your entries to pick out themes and emotions; your clinician sees those themes in the monthly summary only if you switch sharing on. In Settings, you choose whether your clinician sees nothing, excerpts you pick, or the full text. Entries you mark private are never analysed or shared. Because they are not analysed, they cannot trigger a safety alert. You can change this at any time. SynQ never gives your family, employer or insurer access to your journal. If something you write suggests you may be in danger, a clinician you have connected is alerted. You agree to this when you join." },
         { question: "What happens in an urgent situation?", answer: "SynQ is not an emergency service. If you are in danger now, call {numbers}. When something you log or write suggests a serious risk, the app shows you emergency numbers and, if you have connected a clinician, alerts them{sla}.{cover}" },
       ],
     },
@@ -898,13 +900,13 @@ const arabicCopy = {
           tagline: "الفحص والمفكرة والأهداف — أيامك محفوظة في مكان خاص واحد.",
         },
         psy: {
-          name: "مساحة عمل المختص",
+          name: "المركز السريري",
           role: "للمختصين المرخّصين",
           status: "للمختصين",
-          description: "المساحة التي يتابع فيها المختص المرخّص مرضاه الذين يختارون المشاركة: الطلبات والتنبيهات والتقييمات والجلسات والملاحظات والتقارير الشهرية في مكان واحد.",
-          impact: "تدعم الحكم السريري ولا تحلّ محله. يبقى كل قرار بيد المختص.",
+          description: "حيث يتابع المختص المرخّص مرضاه الذين يختارون المشاركة: الطلبات والتنبيهات والتقييمات والجلسات والملاحظات والتقارير الشهرية في مكان واحد.",
+          impact: "يدعم الحكم السريري ولا يحلّ محله. يبقى كل قرار بيد المختص.",
           meta: "للمختصين · بموافقة المريض",
-          cta: "افتح مساحة العمل",
+          cta: "افتح المركز السريري",
           tagline: "تابع مرضاك بين الجلسات، بما يختارون مشاركته.",
         },
       },
@@ -1051,7 +1053,7 @@ const arabicCopy = {
     faqMore: "كيف نحمي معلوماتك",
     faq: [
       { question: "هل تشخّص SynQ أو تصف الأدوية؟", answer: "لا. تقدّم ميرا توجيهاً يدعم التقييم السريري، وتساعدك لومينا على متابعة أيامك بين المواعيد. لا أيٌّ منهما يشخّص أو يوصي بعلاج أو يصف دواءً: فمختص مرخَّص هو من يتخذ كل قرار سريري." },
-      { question: "من يقدر يطّلع على مفكرتي؟", answer: "أنت فقط، في الأساس. يقرأ الذكاء الاصطناعي في لومينا مدخلاتك ليستخرج المواضيع والمشاعر، ولا يرى مختصك هذه المواضيع في الملخص الشهري إلا إن فعّلت المشاركة. من الإعدادات تختار ما يراه مختصك: لا شيء، أو مقتطفات تختارها، أو النص كاملاً. المدخلات التي تجعلها خاصة لا تُحلَّل ولا تُشارَك أبداً. وتقدر تغيّر ذلك متى شئت. لا تمنح SynQ عائلتك أو جهة عملك أو شركة التأمين أي وصول إلى مفكرتك. إذا أشار ما تكتبه إلى أنك قد تكون في خطر، يصل تنبيه إلى مختصك. وتوافق على ذلك عند انضمامك." },
+      { question: "من يقدر يطّلع على مفكرتي؟", answer: "أنت فقط، في الأساس. يقرأ الذكاء الاصطناعي في لومينا مدخلاتك ليستخرج المواضيع والمشاعر، ولا يرى مختصك هذه المواضيع في الملخص الشهري إلا إن فعّلت المشاركة. من الإعدادات تختار ما يراه مختصك: لا شيء، أو مقتطفات تختارها، أو النص كاملاً. المدخلات التي تجعلها خاصة لا تُحلَّل ولا تُشارَك أبداً. ولأنها لا تُحلَّل، فلا يمكن أن تُطلق تنبيه سلامة. وتقدر تغيّر ذلك متى شئت. لا تمنح SynQ عائلتك أو جهة عملك أو شركة التأمين أي وصول إلى مفكرتك. إذا أشار ما تكتبه إلى أنك قد تكون في خطر، يصل تنبيه إلى مختصك إن كنت قد ربطت حسابك به. وتوافق على ذلك عند انضمامك." },
       { question: "ماذا يحدث في حالة عاجلة؟", answer: "SynQ ليست خدمة طوارئ. إذا كنت في خطر الآن، اتصل بـ {numbers}. عندما يشير ما تسجّله أو تكتبه إلى خطر جدي، يعرض لك التطبيق أرقام الطوارئ، وينبّه مختصك إن كنت قد ربطت حسابك به{sla}.{cover}" },
     ],
   },

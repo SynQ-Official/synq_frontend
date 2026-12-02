@@ -54,4 +54,5 @@ encode() {
 
 make_loop pink 11 12
 make_loop white 21 22
+make_loop brown 31 32
 ls -l "$OUT"

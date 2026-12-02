@@ -2,6 +2,7 @@
 
 import { useLanguage } from "@/contexts/LanguageContext";
 import { healthcareCopy } from "@/lib/i18n/healthcare";
+import { homeHowCopy } from "@/lib/i18n/homeHow";
 import { homeStoryCopy } from "@/lib/i18n/homeStory";
 import { teamCopy } from "@/lib/i18n/team";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ export function SectionRail() {
     const items = [
         { id: "home", label: copy.nav.home },
         { id: "what", label: story.what.rail },
+        { id: "how", label: homeHowCopy[language].how.rail },
         { id: "healthcare", label: healthcareCopy[language].rail },
         { id: "team", label: teamCopy[language].rail },
         { id: "cta", label: copy.nav.getStarted },

@@ -15,12 +15,15 @@ export function MoodPicker({
   labels,
   ariaLabel,
   size = "lg",
+  bordered = false,
 }: {
   value: number | null;
   onChange: (score: number) => void;
   labels: readonly string[];
   ariaLabel: string;
   size?: "md" | "lg";
+  /** Family portal: plain line borders and ink labels instead of the patient's level colours. */
+  bordered?: boolean;
 }) {
   const reduce = useReducedMotion();
   const selectedIndex = MOOD_LEVELS.findIndex((level) => level.score === value);
@@ -36,7 +39,7 @@ export function MoodPicker({
   }
 
   return (
-    <div role="radiogroup" aria-label={ariaLabel} onKeyDown={onKeyDown} className="grid grid-cols-5 gap-2 sm:gap-3" dir="ltr">
+    <div role="radiogroup" aria-label={ariaLabel} onKeyDown={onKeyDown} className="grid grid-cols-5 gap-1 sm:gap-3" dir="ltr">
       {MOOD_LEVELS.map((level, index) => {
         const active = level.score === value;
         return (
@@ -52,18 +55,18 @@ export function MoodPicker({
             animate={{ scale: active && !reduce ? 1.06 : 1 }}
             transition={{ type: "spring", stiffness: 380, damping: 24 }}
             className={cn(
-              "relative flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500",
+              "relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border px-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 sm:gap-1.5",
               size === "lg" ? "min-h-[5.75rem] py-3" : "min-h-20 py-2.5",
-              active ? "border-transparent" : "border-white/70 bg-white/55 hover:bg-white/80",
+              active ? "border-transparent" : bordered ? "border-line bg-white hover:bg-surface-muted" : "border-white/70 bg-white/55 hover:bg-white/80",
             )}
             style={
-              active
+              active && !bordered
                 ? { background: `linear-gradient(160deg, #fff, ${level.soft})`, boxShadow: `0 0 0 2px ${level.color}, 0 14px 28px -14px ${level.color}` }
-                : undefined
+                : active ? { boxShadow: "0 0 0 2px var(--color-teal-700)" } : undefined
             }
           >
             <MoodEmoji level={level} className={cn("transition-[filter,transform] duration-300", size === "lg" ? "text-[2.5rem]" : "text-[2rem]", active ? "scale-110" : "opacity-80 grayscale-[0.25]")} />
-            <span className={cn("max-w-full truncate px-0.5 text-[0.6875rem] font-medium leading-tight sm:text-xs", active ? "text-ink" : "text-muted-foreground")} style={active ? { color: level.color } : undefined}>
+            <span dir="auto" className={cn("max-w-full break-words px-0.5 text-center text-[0.6875rem] font-medium leading-tight sm:text-xs", active ? "text-ink" : "text-muted-foreground")} style={active && !bordered ? { color: level.color } : undefined}>
               {labels[index]}
             </span>
           </motion.button>

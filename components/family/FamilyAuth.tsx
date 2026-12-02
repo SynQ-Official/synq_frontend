@@ -8,8 +8,9 @@ import { FAMILY_TERMS_VERSION } from "@/lib/family/copy";
 import { errorKind } from "@/lib/family/logic";
 import { familyRegister } from "@/lib/family/session";
 import { AUTH_CARD, AUTH_TITLE } from "@/components/auth/AuthLayout";
+import { PasswordChecklist, passwordMeetsPolicy, passwordTooLong } from "@/components/auth/PasswordChecklist";
 import { cn } from "@/lib/utils";
-import { inputClass, Notice, PrimaryButton, useFamilyCopy } from "./FamilyShell";
+import { inputClass, Notice, PrimaryButton, useFamilyCopy } from "./ui";
 
 /**
  * Parent registration. Signing in is not here: the one canonical sign-in page is `/auth/signin?role=parent`
@@ -27,7 +28,8 @@ export function FamilyAuth() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (form.password.length < 8) return setError(t.auth.errors.password);
+    if (!passwordMeetsPolicy(form.password)) return setError(t.auth.errors.password);
+    if (passwordTooLong(form.password)) return setError(t.auth.errors.passwordTooLong);
     if (!form.terms) return setError(t.auth.errors.terms);
     setBusy(true);
     try {
@@ -43,17 +45,21 @@ export function FamilyAuth() {
 
   return (
     // The same card and display title as the patient sign-in: one auth system, two account types.
-    <div className={AUTH_CARD}>
+    <div className={cn(AUTH_CARD, "rounded-[var(--radius-card)] shadow-none")}>
       <h1 className={cn(AUTH_TITLE, "text-balance")}>{t.auth.registerTitle}</h1>
       <p className="mt-3 text-base leading-7 text-ink-soft">{t.auth.registerLead}</p>
       <div className="mt-7">
-        <form onSubmit={submit} className="space-y-4" noValidate>
+        <form onSubmit={submit} className="space-y-5" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm font-medium">{t.auth.firstName}<input required className={inputClass} value={form.firstName} onChange={set("firstName")} autoComplete="given-name" /></label>
             <label className="block text-sm font-medium">{t.auth.lastName}<input required className={inputClass} value={form.lastName} onChange={set("lastName")} autoComplete="family-name" /></label>
           </div>
           <label className="block text-sm font-medium">{t.auth.email}<input type="email" required dir="ltr" className={inputClass} value={form.email} onChange={set("email")} autoComplete="email" /></label>
-          <label className="block text-sm font-medium">{t.auth.password}<input type="password" required dir="ltr" className={inputClass} value={form.password} onChange={set("password")} autoComplete="new-password" /></label>
+          <div className="block text-sm font-medium">
+            <label htmlFor="family-register-password">{t.auth.password}</label>
+            <input id="family-register-password" type="password" required dir="ltr" className={inputClass} value={form.password} onChange={set("password")} autoComplete="new-password" aria-describedby="family-register-password-rules" />
+            <PasswordChecklist id="family-register-password-rules" value={form.password} copy={t.auth.passwordRules} />
+          </div>
           <label className="block text-sm font-medium">{t.auth.phone}<input type="tel" dir="ltr" className={inputClass} value={form.phone} onChange={set("phone")} autoComplete="tel" /></label>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-1 size-4" checked={form.terms} onChange={set("terms")} /> {t.auth.terms}

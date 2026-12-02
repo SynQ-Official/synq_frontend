@@ -2,6 +2,9 @@ import { BRAND } from "@/lib/config/brand";
 import { ROUTES } from "@/lib/config/routes";
 import { SITE } from "@/lib/config/site";
 import { agentPagesCopy } from "@/lib/i18n/agents";
+import { copy } from "@/lib/i18n/config";
+import { fillHelpAnswer } from "@/lib/i18n/help";
+import { homeHowCopy } from "@/lib/i18n/homeHow";
 import { legalUi } from "@/lib/i18n/legal";
 import { tracksCopy } from "@/lib/i18n/tracks";
 import { trustCopy } from "@/lib/i18n/trust";
@@ -11,6 +14,8 @@ export const dynamic = "force-static";
 
 const { mira, lumina, psy } = agentPagesCopy.en;
 const link = (title: string, path: string, note: string) => `- [${title}](${SITE.url}${path}): ${note}`;
+const { steps } = homeHowCopy.en.how;
+const faq = copy.en.support.faq.flatMap(({ question, answer }) => [`### ${question}`, "", fillHelpAnswer(answer, "en"), ""]);
 
 /** /llms.txt (llmstxt.org): a short, factual map of the public site for AI agents. English; the site itself is bilingual (en/ar). */
 export function GET() {
@@ -19,14 +24,21 @@ export function GET() {
     "",
     `> ${SITE.description}`,
     "",
-    `${BRAND.name} is not a diagnostic tool and not an emergency service: it supports, and never replaces, the judgment of a licensed clinician. Every page is available in English and Arabic (right-to-left), switched by the visitor's language setting on the same URL.`,
+    `${BRAND.name} is not a diagnostic tool and not an emergency service: it supports, and never replaces, the judgment of a licensed clinician. Public pages are in English at the root URL and in Arabic (right-to-left) under /ar; the family registration page has no separate Arabic URL.`,
     "",
     "## Products",
     "",
     link("Mira", ROUTES.mira, mira.seo.description),
     link("Lumina", ROUTES.lumina, lumina.seo.description),
-    link("Clinician Workspace", ROUTES.psy, psy.seo.description),
+    link("Clinical Hub", ROUTES.psy, psy.seo.description),
     "",
+    "## How it works",
+    "",
+    ...steps.map(([title, line], index) => `${index + 1}. ${title}: ${line}`),
+    "",
+    "## Frequently asked questions",
+    "",
+    ...faq,
     "## Conditions covered",
     "",
     link("Care paths", ROUTES.tracks, tracksCopy.en.seo.description),

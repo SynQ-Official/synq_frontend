@@ -3,7 +3,7 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { ROUTES, agentEntryHref } from "@/lib/config/routes";
-import { EASE_OUT, SPRING_SOFT, fadeUp, stagger } from "@/lib/motion";
+import { EASE_OUT, SPRING_SOFT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { LayoutGroup, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Stethoscope, UserRound, UsersRound, type LucideIcon } from "lucide-react";
@@ -110,8 +110,8 @@ export const Hero = () => {
     const { signedIn } = useAuthSession();
     const { lead, accent } = splitAccent(copy.titleB);
 
-    // The WebGL hills compile their shaders on the main thread: they wait until the headline has landed,
-    // so the big type never stutters while it rises.
+    // The WebGL hills compile their shaders on the main thread: they wait until the entrance has finished,
+    // so it never stutters.
     const [hillsReady, setHillsReady] = useState(false);
     useEffect(() => {
         const timer = window.setTimeout(() => setHillsReady(true), 1600);
@@ -149,9 +149,9 @@ export const Hero = () => {
                     className="flex flex-1 flex-col items-center justify-center px-4 pb-8 pt-32 text-center sm:px-6 sm:pt-36 lg:px-8"
                 >
                     <div className="w-full max-w-6xl">
-                        <h1 className={cn(DISPLAY_XL, "mx-auto text-balance text-ink rtl:text-[clamp(2.75rem,5.2vw+0.5rem,5.75rem)] rtl:font-medium rtl:leading-[1.2]")}>
+                        <h1 className={cn(DISPLAY_XL, "hero-enter mx-auto text-balance text-ink rtl:text-[clamp(2.75rem,5.2vw+0.5rem,5.75rem)] rtl:font-medium rtl:leading-[1.2]")}>
                             <span className="block">
-                                {/* The headline is the LCP element: painted with the server HTML, not after hydration. */}
+                                {/* The headline is the LCP element: it comes with the server HTML and never waits for hydration. */}
                                 <WordReveal instant>{copy.titleA}</WordReveal>
                             </span>
                             <span className="block">
@@ -166,22 +166,21 @@ export const Hero = () => {
                             </span>
                         </h1>
 
-                        <motion.div variants={stagger(0.1, 0.7)} initial="hidden" animate="show">
-                            <motion.p variants={fadeUp(0, 16)} className={cn(BODY, "mx-auto mt-8 max-w-[46ch] text-pretty text-ink-soft")}>
-                                {copy.subtitle}
-                            </motion.p>
+                        {/* CSS entrance (globals.css), so the headline, text and buttons arrive together from the first paint. */}
+                        <p className={cn(BODY, "hero-enter mx-auto mt-8 max-w-[46ch] text-pretty text-ink-soft [animation-delay:80ms]")}>
+                            {copy.subtitle}
+                        </p>
 
-                            <motion.div variants={fadeUp(0, 16)} className="mx-auto mt-10 w-full max-w-3xl">
-                                <AudienceChooser
-                                    items={[
-                                        { label: copy.audiences.clinicians, href: ROUTES.psy, Icon: Stethoscope },
-                                        // The public parent registration (the rest of /family is behind sign-in).
-                                        { label: copy.audiences.parents, href: ROUTES.familyRegister, Icon: UsersRound },
-                                        { label: copy.audiences.adults, href: agentEntryHref("mira", signedIn), Icon: UserRound },
-                                    ]}
-                                />
-                            </motion.div>
-                        </motion.div>
+                        <div className="hero-enter mx-auto mt-10 w-full max-w-3xl [animation-delay:160ms]">
+                            <AudienceChooser
+                                items={[
+                                    { label: copy.audiences.clinicians, href: ROUTES.psy, Icon: Stethoscope },
+                                    // The public parent registration (the rest of /family is behind sign-in).
+                                    { label: copy.audiences.parents, href: ROUTES.familyRegister, Icon: UsersRound },
+                                    { label: copy.audiences.adults, href: agentEntryHref("mira", signedIn), Icon: UserRound },
+                                ]}
+                            />
+                        </div>
                     </div>
                 </motion.div>
             </div>

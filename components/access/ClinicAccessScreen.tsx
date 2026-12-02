@@ -1,36 +1,81 @@
 "use client";
 
-import { Card } from "@/components/auth/PasswordResetScreens";
-import { PendingLegalField } from "@/components/legal/PendingLegalField";
+import { Alert, Card, LINK_CLASS, SubmitLabel } from "@/components/auth/PasswordResetScreens";
 import { FormField, IconInput } from "@/components/shared/FormField";
+import { LocaleLink as Link } from "@/components/shared/LocaleLink";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { CONTACT } from "@/lib/config/brand";
+import {
+  CLINIC_ACCESS_MAX,
+  clinicAccessApi,
+  invalidClinicAccessFields,
+  type ClinicAccessCheckedField,
+  type ClinicAccessField,
+  type ClinicAccessInput,
+} from "@/lib/api/clinic-access";
+import { ApiError } from "@/lib/api/client";
+import { PSY_APP_URL, ROUTES } from "@/lib/config/routes";
 import { accessCopy } from "@/lib/i18n/access";
-import { Building2, Mail, MapPin, Phone, ShieldAlert, Stethoscope, UserRound } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { Building2, CircleCheck, ExternalLink, Mail, Phone, ShieldAlert, Stethoscope, UserRound } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
-const CONTROL =
-  "w-full rounded-control border border-line-strong bg-white px-4 text-base text-ink shadow-xs outline-none transition-[border-color,box-shadow] hover:border-teal-300 focus:border-teal-500 focus:shadow-focus";
+const EMPTY: ClinicAccessInput = { fullName: "", email: "", clinicName: "", country: "", phone: "", message: "" };
+
+const TEXT_FIELDS = [
+  { name: "fullName", icon: UserRound, type: "text", autoComplete: "name", ltr: false, required: true },
+  { name: "email", icon: Mail, type: "email", autoComplete: "email", ltr: true, required: true },
+  { name: "clinicName", icon: Building2, type: "text", autoComplete: "organization", ltr: false, required: true },
+  { name: "phone", icon: Phone, type: "tel", autoComplete: "tel", ltr: true, required: false },
+] as const;
+
+const id = (field: ClinicAccessField) => `clinic-${field}`;
 
 /**
- * /clinic-access: a short request form for clinics and clinicians. There is no API for it, so it opens the visitor's own
- * e-mail app (mailto:) addressed to CONTACT.email; until that address exists, sending is disabled and says why.
- * Nothing typed here is stored or sent to analytics.
+ * /clinic-access: a clinic or clinician asks the SynQ team for access; the request lands in the back office. Once the
+ * clinician app's address is configured (NEXT_PUBLIC_PSY_URL), a link to its sign-up is offered as well.
  */
 export function ClinicAccessScreen() {
-  const { language } = useLanguage();
+  const { language, direction } = useLanguage();
   const copy = accessCopy[language].clinic;
+  const form = copy.form;
+  const signUpHref = PSY_APP_URL ? `${PSY_APP_URL}/signup` : null;
+  const [values, setValues] = useState(EMPTY);
+  const [invalid, setInvalid] = useState<ClinicAccessCheckedField[]>([]);
+  const [failure, setFailure] = useState<keyof typeof form.failures | null>(null);
+  const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
+  const sentRef = useRef<HTMLDivElement>(null);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  // The form is replaced by the confirmation: keep keyboard and screen-reader focus on it.
+  useEffect(() => {
+    if (sent) sentRef.current?.focus();
+  }, [sent]);
+
+  const set = (field: ClinicAccessField, value: string) => {
+    setValues((current) => ({ ...current, [field]: value }));
+    setInvalid((current) => current.filter((name) => name !== field));
+  };
+  const error = (field: ClinicAccessCheckedField) => (invalid.includes(field) ? form.errors[field] : null);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!CONTACT.email) return;
-    const form = new FormData(event.currentTarget);
-    const line = (key: keyof typeof copy.fields) => `${copy.fields[key]}: ${String(form.get(key) ?? "").trim()}`;
-    const body = [line("name"), line("role"), line("clinic"), line("country"), line("city"), line("email"), line("phone"), "", String(form.get("message") ?? "")].join("\n");
-    window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(copy.subject)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+    if (pending) return;
+    const wrong = invalidClinicAccessFields(values);
+    setInvalid(wrong);
+    setFailure(null);
+    if (wrong.length) return document.getElementById(id(wrong[0]))?.focus();
+    setPending(true);
+    try {
+      await clinicAccessApi.send(values, language === "ar" ? "AR" : "EN");
+      setSent(true);
+    } catch (caught) {
+      const status = caught instanceof ApiError ? caught.status : 0;
+      setFailure(status === 429 ? "rateLimited" : status === 400 ? "rejected" : "unavailable");
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -42,64 +87,96 @@ export function ClinicAccessScreen() {
       }
       title={copy.title}
     >
-      <p className="text-base leading-7 text-ink-soft">{copy.body}</p>
-      <p role="note" className="flex items-start gap-2.5 rounded-xl border border-gold-100 bg-gold-50 px-4 py-3 text-base font-medium leading-6 text-ink">
-        <ShieldAlert className="mt-0.5 size-4 shrink-0 text-gold-700" aria-hidden />
-        {copy.noPatientData}
-      </p>
-
-      <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
-        <FormField id="ca-name" label={copy.fields.name} compact>
-          <IconInput id="ca-name" name="name" icon={UserRound} autoComplete="name" required />
-        </FormField>
-        <FormField id="ca-role" label={copy.fields.role} compact>
-          <select id="ca-role" name="role" required defaultValue="" className={`${CONTROL} h-12`}>
-            <option value="" disabled>{copy.choose}</option>
-            {copy.roles.map((role) => (
-              <option key={role} value={role}>{role}</option>
-            ))}
-          </select>
-        </FormField>
-        <FormField id="ca-clinic" label={copy.fields.clinic} compact className="sm:col-span-2">
-          <IconInput id="ca-clinic" name="clinic" icon={Building2} autoComplete="organization" required />
-        </FormField>
-        <FormField id="ca-country" label={copy.fields.country} compact>
-          <select id="ca-country" name="country" required defaultValue="" className={`${CONTROL} h-12`}>
-            <option value="" disabled>{copy.choose}</option>
-            <option value={copy.countries.AE}>{copy.countries.AE}</option>
-            <option value={copy.countries.TN}>{copy.countries.TN}</option>
-          </select>
-        </FormField>
-        <FormField id="ca-city" label={copy.fields.city} compact>
-          <IconInput id="ca-city" name="city" icon={MapPin} autoComplete="address-level2" required />
-        </FormField>
-        <FormField id="ca-email" label={copy.fields.email} compact>
-          <IconInput id="ca-email" name="email" type="email" icon={Mail} dir="ltr" autoComplete="email" required />
-        </FormField>
-        <FormField id="ca-phone" label={`${copy.fields.phone} (${copy.fields.optional})`} compact>
-          <IconInput id="ca-phone" name="phone" type="tel" icon={Phone} dir="ltr" autoComplete="tel" />
-        </FormField>
-        <FormField id="ca-message" label={copy.fields.message} compact className="sm:col-span-2">
-          <textarea id="ca-message" name="message" required maxLength={2000} className={`${CONTROL} min-h-32 resize-y py-3 leading-6`} />
-        </FormField>
-
-        <label htmlFor="ca-consent" className="flex min-h-11 items-start gap-3 text-base leading-6 text-ink sm:col-span-2">
-          <input id="ca-consent" name="consent" type="checkbox" required className="mt-1 size-5 shrink-0 accent-teal-700" />
-          {copy.consent}
-        </label>
-
-        <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center">
-          <Button type="submit" size="lg" disabled={!CONTACT.email} className="min-h-12 w-full sm:w-auto">
-            {copy.submit}
-          </Button>
-          {CONTACT.email ? null : <PendingLegalField label={copy.pendingEmail} />}
+      {sent ? (
+        <div ref={sentRef} tabIndex={-1} role="status" className="flex items-start gap-3 rounded-xl border border-sage-100 bg-sage-50 px-4 py-4 outline-none">
+          <CircleCheck className="mt-0.5 size-5 shrink-0 text-sage-700" aria-hidden />
+          <div>
+            <p className="text-base font-medium leading-6 text-ink">{form.sentTitle}</p>
+            <p className="mt-1 text-base leading-7 text-ink-soft">
+              {form.sentBody} <bdi dir="ltr" className="break-all font-medium text-ink">{values.email.trim()}</bdi>
+            </p>
+          </div>
         </div>
-        {sent ? (
-          <p role="status" className="rounded-xl border border-sage-100 bg-sage-50 px-4 py-3 text-base font-medium text-sage-700 sm:col-span-2">
-            {copy.sent}
-          </p>
-        ) : null}
-      </form>
+      ) : (
+        <>
+          <p className="text-base leading-7 text-ink-soft">{copy.body}</p>
+          <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              {TEXT_FIELDS.map(({ name, icon, type, autoComplete, ltr, required }) => (
+                <FormField key={name} id={id(name)} label={form.labels[name]} error={error(name)}>
+                  <IconInput
+                    id={id(name)}
+                    name={name}
+                    icon={icon}
+                    type={type}
+                    dir={ltr ? "ltr" : undefined}
+                    autoComplete={autoComplete}
+                    required={required}
+                    maxLength={CLINIC_ACCESS_MAX[name]}
+                    value={values[name]}
+                    invalid={invalid.includes(name)}
+                    onChange={(event) => set(name, event.target.value)}
+                  />
+                </FormField>
+              ))}
+              <FormField id={id("country")} label={form.labels.country} error={error("country")} className="md:col-span-2">
+                <Select dir={direction} value={values.country} onValueChange={(value) => set("country", value)}>
+                  <SelectTrigger
+                    id={id("country")}
+                    aria-required
+                    aria-invalid={invalid.includes("country") || undefined}
+                    aria-describedby={invalid.includes("country") ? `${id("country")}-error` : undefined}
+                    className="h-12 rounded-control border-line-strong bg-white px-4 text-[0.9375rem] text-ink aria-[invalid=true]:border-rose"
+                  >
+                    <SelectValue placeholder={form.countryPlaceholder} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="AE">{form.countries.AE}</SelectItem>
+                    <SelectItem value="TN">{form.countries.TN}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormField>
+            </div>
+            <FormField id={id("message")} label={form.labels.message}>
+              <Textarea
+                id={id("message")}
+                name="message"
+                dir="auto"
+                rows={4}
+                maxLength={CLINIC_ACCESS_MAX.message}
+                value={values.message}
+                onChange={(event) => set("message", event.target.value)}
+                aria-describedby="clinic-no-patient-data"
+                className="rounded-control border-line-strong bg-white px-4 py-3 text-[0.9375rem] text-ink focus-visible:border-teal-500 focus-visible:ring-teal-500 md:text-[0.9375rem]"
+              />
+            </FormField>
+            <p id="clinic-no-patient-data" role="note" className="flex items-start gap-2.5 rounded-xl border border-gold-100 bg-gold-50 px-4 py-3 text-base font-medium leading-6 text-ink">
+              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-gold-700" aria-hidden />
+              {copy.noPatientData}
+            </p>
+            {failure && <Alert>{form.failures[failure]}</Alert>}
+            <Button type="submit" size="lg" disabled={pending} className="group min-h-12 w-full gap-2 sm:w-auto sm:self-start">
+              <SubmitLabel pending={pending} label={form.submit} busy={form.sending} />
+            </Button>
+            <p className="text-sm leading-6 text-ink-muted">
+              {form.privacy}{" "}
+              <Link href={ROUTES.privacy} className={LINK_CLASS}>
+                {form.privacyLink}
+              </Link>
+            </p>
+          </form>
+        </>
+      )}
+
+      {signUpHref && (
+        <Button asChild variant="outline" size="lg" className="min-h-12 w-full sm:w-auto sm:self-start">
+          <a href={signUpHref} target="_blank" rel="noopener noreferrer">
+            {copy.signUp}
+            <ExternalLink className="ms-2 inline size-4 shrink-0" aria-hidden />
+            <span className="sr-only"> {copy.opensNewTab}</span>
+          </a>
+        </Button>
+      )}
     </Card>
   );
 }

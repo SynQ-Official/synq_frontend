@@ -7,15 +7,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return homeMetadata(await requestLanguage());
 }
 
-const STRUCTURED_DATA = { "@context": "https://schema.org", "@graph": [ORGANIZATION_NODE, WEBSITE_NODE] };
+export default async function Page() {
+  const structuredData = { "@context": "https://schema.org", "@graph": [ORGANIZATION_NODE, WEBSITE_NODE] };
 
-export default function Page() {
   return (
     <>
       <script
         type="application/ld+json"
         // Static, server-built object: nothing user-controlled is serialised.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA).replace(/</g, "\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
       <HomeExperience />
     </>

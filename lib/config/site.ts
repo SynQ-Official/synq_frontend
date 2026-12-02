@@ -172,7 +172,7 @@ type SitemapRoute = { path: string; modified: string; priority: number; changeFr
  * that page copy, not on every deploy, or search engines learn to ignore it.
  */
 export const SITEMAP_ROUTES: ReadonlyArray<SitemapRoute> = [
-  { path: ROUTES.home, modified: "2026-11-21", priority: 1, changeFrequency: "weekly" },
+  { path: ROUTES.home, modified: "2026-12-02", priority: 1, changeFrequency: "weekly" },
   { path: ROUTES.mira, modified: "2026-11-21", priority: 0.8, changeFrequency: "monthly" },
   { path: ROUTES.lumina, modified: "2026-11-21", priority: 0.8, changeFrequency: "monthly" },
   { path: ROUTES.psy, modified: "2026-11-21", priority: 0.7, changeFrequency: "monthly" },

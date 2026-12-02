@@ -72,10 +72,10 @@ export const Footer = () => {
                 <motion.div variants={fadeUp(0, 8)} className="mt-8 flex flex-col items-center gap-4 border-t border-line-strong/70 pt-6 text-center md:flex-row md:justify-between md:text-start">
                     <div className="flex flex-col gap-1.5">
                         <p className="text-[0.875rem] text-ink-soft">
-                            © {new Date().getFullYear()} {BRAND.name}. {copy.rights}
+                            <bdi dir="ltr">© {new Date().getFullYear()} {BRAND.name}.</bdi> {copy.rights}
                         </p>
                         <p className="text-[0.8125rem] leading-5 text-ink-muted">
-                            {home.partners} {home.partnerBackedNames.join(" · ")}
+                            {home.partners} <bdi dir="ltr">{home.partnerBackedNames.join(" · ")}</bdi>
                         </p>
                     </div>
                     <LanguageSwitcher />

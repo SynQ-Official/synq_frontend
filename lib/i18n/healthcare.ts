@@ -26,11 +26,11 @@ const en: HealthcareCopy = {
   eyebrow: "For clinicians and health authorities",
   titleA: "AI guides and flags.",
   titleB: "The professional decides.",
-  intro: "Everything SynQ produces is built to be reviewed.",
+  intro: "SynQ reports and alerts are designed to be reviewed by a professional.",
   pillars: [
-    ["Clinicians stay in charge", "Weekly and monthly reports, each reviewed and acknowledged. Every diagnostic and treatment decision stays with the professional."],
-    ["Information under consent", "Patients choose what is shared, by category. Every access by clinicians and administrators is logged."],
-    ["Serious cases reach a person", "Safety checks run throughout. An urgent signal alerts the clinician with a response deadline, then escalates if unanswered."],
+    ["Clinicians stay in charge", "Weekly and monthly reports, each to be reviewed and acknowledged. Every diagnostic and treatment decision stays with the professional."],
+    ["Sharing by consent", "Patients choose what to share, category by category. Every access by clinicians and administrators is logged."],
+    ["Urgent cases reach a person", "Safety checks run on what you log. For a patient connected to a clinician, an urgent signal alerts that clinician. SynQ is not an emergency service."],
   ],
   link: "Read how we protect patient information",
 };
@@ -40,11 +40,11 @@ const ar: HealthcareCopy = {
   eyebrow: "للمختصين والجهات الصحية",
   titleA: "الذكاء الاصطناعي يوجّه وينبّه.",
   titleB: "والمختص هو من يقرّر.",
-  intro: "كل ما تنتجه SynQ مصمَّم ليُراجَع.",
+  intro: "تقارير SynQ وتنبيهاتها مصمَّمة ليراجعها مختص.",
   pillars: [
-    ["المختص هو المسؤول", "تقارير أسبوعية وشهرية يراجعها المختص ويؤكد استلامها. وكل قرار تشخيصي أو علاجي يبقى له."],
-    ["معلومات بموافقة المريض", "يختار المريض ما يُشارَك، حسب الفئة. ويُسجَّل كل وصول من المختصين والمسؤولين."],
-    ["الحالة الخطيرة تصل إلى إنسان", "فحوص الأمان تعمل طوال الوقت. الإشارة العاجلة تنبّه المختص بمهلة للاستجابة، ثم تُصعَّد إن لم يُجَب عنها."],
+    ["المختص صاحب القرار", "تقارير أسبوعية وشهرية مُعدّة ليراجعها المختص ويقرّ بالاطلاع عليها. ويبقى كل قرار تشخيصي أو علاجي بيده."],
+    ["المشاركة بموافقة المريض", "يختار المريض ما يشاركه، فئةً بفئة. ويُسجَّل كل اطّلاع من المختصين والمسؤولين."],
+    ["الحالة العاجلة تصل إلى إنسان", "فحوص السلامة تعمل على ما تسجّله. وللمريض المرتبط بمختص، تنبّه الإشارة العاجلة ذلك المختص. وSynQ ليست خدمة طوارئ."],
   ],
   link: "اقرأ كيف نحمي معلومات المرضى",
 };

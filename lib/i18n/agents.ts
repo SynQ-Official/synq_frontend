@@ -407,16 +407,16 @@ const en: AgentPagesCopy = {
   },
   psy: {
     seo: {
-      title: "Clinician workspace for ADHD, bipolar and psychosis care",
+      title: "Clinical Hub for ADHD, bipolar and psychosis care",
       description:
-        "A web workspace for licensed clinicians in the UAE and Tunisia: see only what each patient chose to share, plus safety alerts with their evidence. No diagnosis.",
+        "Clinical Hub for licensed clinicians in the UAE and Tunisia: see only what each patient chose to share, plus safety alerts with their evidence. No diagnosis.",
     },
     hero: {
-      eyebrow: "Clinician Workspace · Consent-based care",
+      eyebrow: "Clinical Hub · Consent-based care",
       titleA: "See what changed since the last visit,",
       titleB: "only what your patient chose to share.",
-      body: "A web workspace for licensed clinicians in the UAE and Tunisia. Patients choose you; you see only what each one shares, plus safety alerts with their evidence. The SynQ team reviews every application, and the decision always stays yours.",
-      primary: "Sign in to the workspace",
+      body: "A web hub for licensed clinicians in the UAE and Tunisia. Patients choose you; you see only what each one shares, plus safety alerts with their evidence. The SynQ team reviews every application, and the decision always stays yours.",
+      primary: "Sign in to Clinical Hub",
       secondary: "See how it works",
     },
     stats: [
@@ -425,7 +425,7 @@ const en: AgentPagesCopy = {
       ["1", "summary per patient a month"],
     ],
     role: {
-      eyebrow: "What the workspace holds",
+      eyebrow: "What Clinical Hub holds",
       titleA: "What you see,",
       titleB: "for each patient.",
       items: [
@@ -438,7 +438,7 @@ const en: AgentPagesCopy = {
       ],
     },
     flow: {
-      eyebrow: "A day in the workspace",
+      eyebrow: "A day in Clinical Hub",
       titleA: "From a new request to",
       titleB: "a note in the record.",
       stepLabel: "Step",
@@ -453,11 +453,11 @@ const en: AgentPagesCopy = {
       eyebrow: "Clear boundaries",
       titleA: "Support for judgment,",
       titleB: "never a substitute.",
-      doesTitle: "The workspace does",
+      doesTitle: "Clinical Hub does",
       does: ["Shows only what patients share", "Raises signals with their evidence", "Compares each patient with their own usual range", "Keeps your notes and annotations"],
-      doesNotTitle: "The workspace never",
+      doesNotTitle: "Clinical Hub never",
       doesNot: ["Diagnose", "Prescribe or advise treatment", "Replace a clinician's judgment", "Share data without consent"],
-      note: "The workspace is a clinical support interface, not an emergency service. In immediate danger, contact local emergency services.",
+      note: "Clinical Hub is a clinical support interface, not an emergency service. In immediate danger, contact local emergency services.",
     },
     handoff: { eyebrow: "What your patients use", title: "Meet Lumina.", body: "The daily check-in and journal your patients keep, and share with you only by choice.", cta: "Meet Lumina" },
     cta: {
@@ -465,7 +465,7 @@ const en: AgentPagesCopy = {
       titleA: "Apply",
       titleB: "as a clinician.",
       body: "For licensed clinicians in the UAE and Tunisia. Send your application: the SynQ team reviews it and replies by e-mail.",
-      primary: "Sign in to the workspace",
+      primary: "Sign in to Clinical Hub",
       benefits: ["Consent-based sharing", "Alerts with evidence", "Monthly reports"],
     },
     preview: {
@@ -818,17 +818,17 @@ const ar: AgentPagesCopy = {
   },
   psy: {
     seo: {
-      title: "مساحة عمل المختص لرعاية فرط الحركة وثنائي القطب والذهان",
+      title: "المركز السريري لرعاية فرط الحركة وثنائي القطب والذهان",
       description:
-        "مساحة عمل على الويب للمختصين المرخّصين في الإمارات وتونس: لا ترى إلا ما اختار كل مريض مشاركته، مع تنبيهات السلامة وأدلتها. ليست تشخيصاً أبداً.",
+        "المركز السريري للمختصين المرخّصين في الإمارات وتونس: لا ترى إلا ما اختار كل مريض مشاركته، مع تنبيهات السلامة وأدلتها. وليس تشخيصاً أبداً.",
     },
     hero: {
-      eyebrow: "مساحة عمل المختص · رعاية بالموافقة",
+      eyebrow: "المركز السريري · رعاية بالموافقة",
       titleA: "انظر ما تغيّر منذ الزيارة الأخيرة،",
       titleB: "فقط ما اختار مريضك مشاركته.",
-      body: "مساحة عمل على الويب للمختصين المرخّصين في الإمارات وتونس. يختارك المرضى، ولا ترى إلا ما يشاركه كل منهم، مع تنبيهات السلامة وأدلتها. يراجع فريق SynQ كل طلب انضمام، ويبقى القرار لك دائماً.",
-      primary: "سجّل الدخول إلى مساحة العمل",
-      secondary: "اكتشف كيف تعمل",
+      body: "منصة ويب للمختصين المرخّصين في الإمارات وتونس. يختارك المرضى، ولا ترى إلا ما يشاركه كل منهم، مع تنبيهات السلامة وأدلتها. يراجع فريق SynQ كل طلب انضمام، ويبقى القرار لك دائماً.",
+      primary: "سجّل الدخول إلى المركز السريري",
+      secondary: "اكتشف كيف يعمل",
     },
     stats: [
       ["3", "مسارات رعاية"],
@@ -836,7 +836,7 @@ const ar: AgentPagesCopy = {
       ["1", "ملخص لكل مريض شهرياً"],
     ],
     role: {
-      eyebrow: "ما تحمله مساحة العمل",
+      eyebrow: "ما يضمّه المركز السريري",
       titleA: "ما تراه",
       titleB: "لكل مريض.",
       items: [
@@ -849,7 +849,7 @@ const ar: AgentPagesCopy = {
       ],
     },
     flow: {
-      eyebrow: "يوم في مساحة العمل",
+      eyebrow: "يوم في المركز السريري",
       titleA: "من طلب جديد إلى",
       titleB: "ملاحظة في السجل.",
       stepLabel: "الخطوة",
@@ -864,11 +864,11 @@ const ar: AgentPagesCopy = {
       eyebrow: "حدود واضحة",
       titleA: "دعم للحكم السريري،",
       titleB: "لا بديل عنه.",
-      doesTitle: "ما تفعله مساحة العمل",
-      does: ["تعرض ما يشاركه المرضى فقط", "ترفع الإشارات مع أدلتها", "تقارن كل مريض بنطاقه المعتاد", "تحفظ ملاحظاتك وتعليقاتك"],
-      doesNotTitle: "ما لا تفعله مساحة العمل",
-      doesNot: ["لا تشخّص", "لا تصف دواءً ولا توصي بعلاج", "لا تحلّ محل حكم المختص", "لا تشارك بيانات دون موافقة"],
-      note: "مساحة العمل واجهة دعم سريري وليست خدمة طوارئ. في حال الخطر الفوري، تواصل مع خدمات الطوارئ المحلية.",
+      doesTitle: "ما يفعله المركز السريري",
+      does: ["يعرض ما يشاركه المرضى فقط", "يرفع الإشارات مع أدلتها", "يقارن كل مريض بنطاقه المعتاد", "يحفظ ملاحظاتك وتعليقاتك"],
+      doesNotTitle: "ما لا يفعله المركز السريري",
+      doesNot: ["لا يشخّص", "لا يصف دواءً ولا يوصي بعلاج", "لا يحلّ محل حكم المختص", "لا يشارك بيانات دون موافقة"],
+      note: "المركز السريري واجهة دعم سريري وليس خدمة طوارئ. في حال الخطر الفوري، تواصل مع خدمات الطوارئ المحلية.",
     },
     handoff: { eyebrow: "ما يستخدمه مرضاك", title: "تعرّف على لومينا.", body: "الفحص اليومي والمفكرة اللذان يحتفظ بهما مرضاك، ولا يشاركونهما معك إلا بالاختيار.", cta: "تعرّف على لومينا" },
     cta: {
@@ -876,7 +876,7 @@ const ar: AgentPagesCopy = {
       titleA: "قدّم طلبك",
       titleB: "كمختص.",
       body: "للمختصين المرخّصين في الإمارات وتونس. أرسل طلبك: يراجعه فريق SynQ ويرد عليك بالبريد الإلكتروني.",
-      primary: "سجّل الدخول إلى مساحة العمل",
+      primary: "سجّل الدخول إلى المركز السريري",
       benefits: ["مشاركة بموافقة المريض", "تنبيهات مع الأدلة", "تقارير شهرية"],
     },
     preview: {

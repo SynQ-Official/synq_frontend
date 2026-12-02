@@ -14,17 +14,22 @@ const WALL_T = 0.06;
  * The bedroom, drawn from three.js primitives only (no downloaded model, so nothing to license or fail to load). Units are
  * metres; the floor is centred on the origin. Clicking a piece selects it for the controls.
  */
-export default function RoomScene({ config, selected = null, onSelect = () => undefined, onReady, preview = false }: {
+export default function RoomScene({ config, selected = null, onSelect = () => undefined, onReady, preview = false, appearance, hotspots }: {
   config: RoomConfig;
   selected?: RoomItemKey | null;
   onSelect?: (key: RoomItemKey | null) => void;
   onReady?: () => void;
   /** Dashboard view: turns slowly on its own (never under reduced motion); no drag, zoom or pan, so touch still scrolls the page. */
   preview?: boolean;
+  /** Optional look override (suggested room): wall and floor colours, and the light's colour and intensity. */
+  appearance?: { wallColor: string; floorColor: string; light: { intensity: number; temperature: number; color: string } };
+  /** Optional markers over the pieces that have a point to look at. */
+  hotspots?: RoomItemKey[];
 }) {
-  const light = sceneLighting(config.light);
+  const base = sceneLighting(appearance ? { ...config.light, intensity: appearance.light.intensity, temperature: appearance.light.temperature } : config.light);
+  const light = appearance ? { ...base, color: appearance.light.color } : base;
   const { width: w, depth: d } = config;
-  const wall = WALL_COLORS[config.wallTone];
+  const wall = appearance?.wallColor ?? WALL_COLORS[config.wallTone];
   const lamp = config.items.lamp;
   const camera = useMemo(() => ({ position: [w * 0.3, 3.2, d * 1.45] as [number, number, number], fov: 45 }), [w, d]);
   const still = useReducedMotion();
@@ -39,7 +44,7 @@ export default function RoomScene({ config, selected = null, onSelect = () => un
       {/* floor and three walls (the fourth is left open for the camera) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[w, d]} />
-        <meshStandardMaterial color="#d9c9b2" roughness={0.9} />
+        <meshStandardMaterial color={appearance?.floorColor ?? "#d9c9b2"} roughness={0.9} />
       </mesh>
       <mesh position={[0, WALL_H / 2, -d / 2]} receiveShadow><boxGeometry args={[w, WALL_H, WALL_T]} /><meshStandardMaterial color={wall} /></mesh>
       <mesh position={[-w / 2, WALL_H / 2, 0]} receiveShadow><boxGeometry args={[WALL_T, WALL_H, d]} /><meshStandardMaterial color={wall} /></mesh>
@@ -82,6 +87,7 @@ export default function RoomScene({ config, selected = null, onSelect = () => un
       {lamp.visible && <pointLight position={[lamp.x, 1.4, lamp.z]} intensity={light.lamp} distance={5} decay={1.8} color={light.color} castShadow />}
 
       {config.decor && <Decor w={w} d={d} />}
+      {hotspots?.map((k) => <Marker key={k} k={k} config={config} onSelect={onSelect} />)}
 
       <ContactShadows position={[0, 0.005, 0]} opacity={0.35} scale={Math.max(w, d) * 1.4} blur={2.4} far={2.5} />
       <OrbitControls makeDefault target={[0, 0.6, 0]} enablePan={!preview} enableZoom={!preview} enableRotate={!preview} autoRotate={preview && !still} autoRotateSpeed={0.6} minDistance={2} maxDistance={10} maxPolarAngle={Math.PI / 2.15} />
@@ -107,6 +113,17 @@ function Piece({ k, config, selected, onSelect, children }: { k: RoomItemKey; co
         </mesh>
       )}
     </group>
+  );
+}
+
+function Marker({ k, config, onSelect }: { k: RoomItemKey; config: RoomConfig; onSelect: (key: RoomItemKey) => void }) {
+  const item = config.items[k];
+  if (!item.visible) return null;
+  return (
+    <mesh position={[item.x, FOOTPRINT[k].h + 0.3, item.z]} onClick={(e) => { e.stopPropagation(); onSelect(k); }}>
+      <sphereGeometry args={[0.07, 16, 12]} />
+      <meshStandardMaterial color="#e07a5f" emissive="#e07a5f" emissiveIntensity={0.5} />
+    </mesh>
   );
 }
 

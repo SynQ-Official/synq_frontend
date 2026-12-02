@@ -1631,6 +1631,35 @@ html.lenis body {
   scroll-margin-top: 6rem;
 }
 
+/* First paint of the hero and the marketing header: pure CSS, so nothing waits for JavaScript. `backwards` hands the
+   element back to its own styles afterwards (the header still hides on scroll). */
+/* In the components layer so an `[animation-delay:*]` utility on the element wins over the shorthand. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-enter {
+      animation: hero-enter 0.7s var(--ease-out-soft) backwards;
+    }
+
+    .header-enter {
+      animation: header-enter 0.5s var(--ease-out-soft) backwards;
+    }
+  }
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes header-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
 /* ===== SCROLLBARS ===== */
 * {
   scrollbar-color: rgb(91 144 145 / 0.35) transparent;
@@ -2751,4 +2780,32 @@ html[data-track="PSYCHOSIS"] .lm-rise {
 
 .range-teal:focus-visible::-moz-range-thumb {
   box-shadow: 0 0 0 6px rgb(91 144 145 / 0.35);
+}
+
+/* Clinical summary sheet only: the class is set on <html> while that sheet prints (components/family/ClinicalSummaryPrint.tsx). */
+@media print {
+  html.printing-clinical body > *:not([data-print-root]) {
+    display: none !important;
+  }
+  html.printing-clinical body * {
+    visibility: hidden;
+  }
+  html.printing-clinical [data-print-root],
+  html.printing-clinical [data-print-root] * {
+    visibility: visible;
+  }
+  html.printing-clinical [data-print-root] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: block !important;
+  }
+}
+
+/* PARENT PORTAL (/family): the same design system as the patient dashboard (canvas, rail, glass cards). */
+@media (max-width: 1023.98px) {
+  html[data-portal="family"] {
+    scroll-padding-top: 5rem;
+  }
 }

@@ -4,16 +4,19 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import Link from "next/link";
 import { CheckCheck, MessageCircleHeart, ShieldAlert } from "lucide-react";
 import { EmptyState, ErrorState, GlassCard, Skeleton } from "@/components/patient/ui/primitives";
+import { SupportCard } from "@/components/patient/ui/SupportCard";
 import { LogoSpinner } from "@/components/shared/LogoLoader";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useConsents, useConversation, useSendMessage } from "@/hooks/patient/useCare";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
+import { MIRA_STREAM_COPY } from "@/features/diagnostic/lib/stream-copy";
 import { ApiError } from "@/lib/api/client";
 import type { Consent, SecureMessage } from "@/lib/api/patient-types";
 import { fill } from "@/lib/i18n/patient";
 import { formatDay } from "@/lib/patient/format";
+import { bubbleKind } from "@/lib/patient/messages";
 import { cn } from "@/lib/utils";
 
 /** The API's own limit for one message. */
@@ -24,7 +27,24 @@ const clinicianName = (consent: Consent) => `${consent.clinician.firstName} ${co
 function Bubble({ message }: { message: SecureMessage }) {
   const copy = usePatientCopy().care.messages;
   const { language } = useLanguage();
-  const mine = message.senderRole === "PATIENT";
+  const kind = bubbleKind(message.senderRole);
+  const mine = kind === "mine";
+  const when = formatDay(message.createdAt, language, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  // From the platform, not from a person: a neutral, centred note that never carries the clinician's name.
+  if (kind === "system") {
+    return (
+      <li className="flex flex-col items-center gap-1">
+        <div dir="auto" className="max-w-[90%] whitespace-pre-wrap break-words rounded-2xl border border-dashed border-teal-200 bg-teal-50/60 px-4 py-2 text-center text-sm leading-relaxed text-ink-soft">
+          {message.content}
+        </div>
+        <p className="flex items-center gap-1.5 px-1 text-[0.6875rem] text-muted-foreground">
+          <span>{copy.system}</span>
+          <span aria-hidden>·</span>
+          <time dateTime={message.createdAt}>{when}</time>
+        </p>
+      </li>
+    );
+  }
   return (
     <li className={cn("flex flex-col gap-1", mine ? "items-end" : "items-start")}>
       <div
@@ -39,7 +59,7 @@ function Bubble({ message }: { message: SecureMessage }) {
       <p className="flex items-center gap-1.5 px-1 text-[0.6875rem] text-muted-foreground">
         <span>{mine ? copy.you : copy.clinician}</span>
         <span aria-hidden>·</span>
-        <time dateTime={message.createdAt}>{formatDay(message.createdAt, language, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time>
+        <time dateTime={message.createdAt}>{when}</time>
         {mine && message.readAt && (
           <span className="inline-flex items-center gap-1 text-sage-700">
             <CheckCheck className="size-3" aria-hidden />
@@ -64,7 +84,8 @@ export function MessagesPanel() {
   const [chosen, setChosen] = useState<string | null>(null);
   const assignmentId = open.find((consent) => consent.assignmentId === chosen)?.assignmentId ?? open[0]?.assignmentId ?? null;
   const conversation = useConversation(assignmentId);
-  const { send, sending } = useSendMessage();
+  const { send, sending, support, hideSupport } = useSendMessage();
+  const { language } = useLanguage();
   const [draft, setDraft] = useState("");
   const [problem, setProblem] = useState<"failed" | "closed" | null>(null);
   const thread = useRef<HTMLOListElement>(null);
@@ -138,6 +159,8 @@ export function MessagesPanel() {
           <strong className="">{copy.sosHint}</strong>
         </p>
       </div>
+
+      {support && <SupportCard resources={support} labels={MIRA_STREAM_COPY[language].support} onHide={hideSupport} />}
 
       {conversation.error && !conversation.data ? (
         <ErrorState message={copy.loadError} onRetry={() => void conversation.refresh()} />

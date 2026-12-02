@@ -6,7 +6,7 @@ import type { AuthTokens } from "./tokens";
  * Runtime checks for the payloads the app cannot do without (the session, the profile, Mira's result).
  * Each schema is typed against the app's own type, so the compiler keeps the two in step.
  */
-export type Schema<T> = z.ZodType<T, z.ZodTypeDef, unknown>;
+export type Schema<T> = z.ZodType<T>;
 
 const sessionUserSchema = z.object({ id: z.string(), nickname: z.string() });
 
@@ -16,7 +16,7 @@ export const authTokensSchema: Schema<AuthTokens> = z.object({
 });
 
 /**
- * Login answers one of three things: a session, a two-factor challenge (the patient app has no such flow), or, for an
+ * Login answers one of three things: a session, a two-factor challenge (a token for the code step), or, for an
  * account a clinician created, a short-lived token that can only be traded for a new password. That token is not a
  * session: it never reaches `saveTokens`.
  */
@@ -24,8 +24,12 @@ export const loginResponseSchema = z.object({
   access_token: z.string().min(1).optional(),
   user: sessionUserSchema.optional(),
   requires_2fa: z.boolean().optional(),
+  temp_token: z.string().min(1).optional(),
   requires_password_change: z.boolean().optional(),
   password_change_token: z.string().min(1).optional(),
+  /** An adult account whose consent is still missing: the token is traded at `/auth/login/adult-consent` (no session yet). */
+  requires_adult_consent: z.boolean().optional(),
+  adult_consent_token: z.string().min(1).optional(),
 });
 
 /** Accepting an invitation opens a session and says where the patient goes next (the clinician may have set the track). */
@@ -47,4 +51,5 @@ export const profileSchema: Schema<Profile> = z.object({
   trackAssignedByClinician: z.boolean().optional(),
   memberSince: z.string(),
   careTeam: z.object({ hasClinician: z.boolean(), count: z.number() }),
+  isEmailVerified: z.boolean().optional(),
 });

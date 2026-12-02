@@ -1,0 +1,81 @@
+/*
+ * SynQ Family design system: tokens and the few classes the parent portal owns. Everything is scoped to
+ * [data-portal="family"], so no other surface changes. Components live in components/family/ui.tsx.
+ *
+ *   ink      deep blue      titles and text
+ *   primary  teal           actions and the current place
+ *   sage     done           a gesture that is taken care of
+ *   gold     to do          a gentle invitation, never an alarm
+ *   rose     safety         crisis and emergency only
+ */
+html[data-portal="family"][data-surface],
+:root [data-portal="family"][data-surface] {
+  --fam-deep: #174766;
+  --fam-blue: #1f5c85;
+  --fam-sage: #5a9a80;
+  --fam-gold: #d9a441;
+  --fam-line: rgb(23 71 102 / 0.1);
+  --fam-shadow: 0 1px 2px rgb(23 71 102 / 0.05), 0 14px 32px -24px rgb(23 71 102 / 0.35);
+
+  --color-ink: #143a54;
+  --color-foreground: #143a54;
+  --color-card-foreground: #143a54;
+  --color-popover-foreground: #143a54;
+  --color-ink-soft: #33536a;
+  --color-ink-muted: #4c677a;
+  --color-muted-foreground: #4c677a;
+  --color-ink-subtle: #5c7486;
+  --color-line: var(--fam-line);
+  --color-border: var(--fam-line);
+  --color-line-strong: rgb(23 71 102 / 0.22);
+  --color-sage-700: #356b57;
+  --color-gold-700: #75540f;
+
+  --radius-card: 1.25rem;
+  --radius-panel: 1.5rem;
+}
+
+/* The page: calm morning light, still (nothing drifts behind data a parent reads). */
+.lm-canvas[data-portal="family"][data-surface] {
+  background: linear-gradient(180deg, #eef6f7 0, #f8fbfb 22rem, #f8fbfb 100%);
+}
+:root .lm-canvas[data-portal="family"][data-surface]::before,
+:root .lm-canvas[data-portal="family"][data-surface]::after {
+  content: none;
+}
+
+/* Surfaces: one card, one inner box. */
+.fam-card {
+  background: #fff;
+  border: 1px solid var(--fam-line, rgb(23 71 102 / 0.1));
+  border-radius: var(--radius-card);
+  box-shadow: var(--fam-shadow);
+}
+.fam-inset {
+  background: #f5f9fa;
+  border: 1px solid rgb(23 71 102 / 0.07);
+  border-radius: 1rem;
+}
+/* The opening band of a page: light, with the brand's three colours in the corners. */
+.fam-band {
+  background:
+    radial-gradient(28rem 16rem at 100% 0%, rgb(217 164 65 / 0.16), transparent 70%),
+    radial-gradient(30rem 18rem at 0% 100%, rgb(90 154 128 / 0.18), transparent 70%),
+    linear-gradient(135deg, #fff 30%, #eaf4f7);
+  border: 1px solid var(--fam-line, rgb(23 71 102 / 0.1));
+  border-radius: var(--radius-panel);
+  box-shadow: var(--fam-shadow);
+}
+[dir="rtl"] .fam-band {
+  background:
+    radial-gradient(28rem 16rem at 0% 0%, rgb(217 164 65 / 0.16), transparent 70%),
+    radial-gradient(30rem 18rem at 100% 100%, rgb(90 154 128 / 0.18), transparent 70%),
+    linear-gradient(225deg, #fff 30%, #eaf4f7);
+}
+
+/* Mobile: the thumb-reach tab bar leaves room under the last card and above focused fields. */
+@media (max-width: 1023.98px) {
+  html[data-portal="family"] {
+    scroll-padding-bottom: 6rem;
+  }
+}

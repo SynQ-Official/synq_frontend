@@ -1,104 +1,43 @@
 "use client";
 
 import { useState } from "react";
-import { Phone, Plus, Trash2 } from "lucide-react";
-import { familyApi, type FamilyContext, type SafetyContact, type SafetyPlan } from "@/lib/family/api";
-import { errorKind } from "@/lib/family/logic";
-import { Card, inputClass, LoadError, Notice, PrimaryButton, SecondaryButton, useFamilyCopy, useLoad } from "./FamilyShell";
+import { BookOpen, Phone, Plus, Siren, Sparkles, Trash2 } from "lucide-react";
+import { familyApi, type SafetyContact, type SafetyPlan, type SupportItem } from "@/lib/family/api";
+import { errorKind, groupByProtocol, isHttpsUrl, pickLocalized } from "@/lib/family/logic";
+import { Badge, Card, CardTitle, Empty, inputClass, LoadError, Notice, PrimaryButton, SecondaryButton, SectionHeading, useFamilyCopy, useLoad } from "./ui";
+import { WhySuggested } from "./WhySuggested";
 
 type GuidanceItem = { id: string; topic: string; title: string; summary: string; points: string[] };
+type RecsResponse = Awaited<ReturnType<typeof familyApi.recommendations>>;
 
-// ---------------------------------------------------------------- guidance: what is known, by provenance
-export function ChildGuidance({ childId }: { childId: string }) {
-  const { t } = useFamilyCopy();
-  const context = useLoad(() => familyApi.context(childId).then((r) => r.data), [childId]);
-  const articles = useLoad(() => familyApi.guidance(childId), [childId]);
-  if (context.error) return <LoadError error={context.error} retry={context.reload} />;
-  if (!context.data) return <p className="text-sm text-ink-muted">{t.loading}</p>;
-  const c = context.data;
-  const items = (articles.data?.data ?? []) as GuidanceItem[];
-  const awaiting = articles.data?.meta.awaitingClinicalReview ?? 0;
-
-  return (
-    <div className="space-y-4">
-      <header>
-        <h2 className="text-lg ">{t.guidance.title}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t.guidance.lead}</p>
-      </header>
-
-      {c.escalate && <Card tone="danger"><Notice kind="error">{t.guidance.escalate}</Notice></Card>}
-      {!c.sufficiency.enough && <Card tone="warn"><Notice kind="info">{t.guidance.insufficient}</Notice></Card>}
-
-      <div className="grid gap-4 md:grid-cols-3">
-        <SourceCard title={t.guidance.clinician}>
-          <p className="text-sm">{c.sources.CLINICIAN_PROVIDED_CONTEXT.track ? `${t.overview.carePath}: ${c.sources.CLINICIAN_PROVIDED_CONTEXT.track}` : t.overview.noCarePath}</p>
-        </SourceCard>
-        <SourceCard title={t.guidance.parent}>
-          <ParentSource source={c.sources.PARENT_REPORTED_OBSERVATION} />
-        </SourceCard>
-        <SourceCard title={t.guidance.child}>
-          {c.sources.CHILD_SELF_REPORT.shared
-            ? <p className="text-sm">{t.guidance.daysRecorded(c.sources.CHILD_SELF_REPORT.days)}</p>
-            : <p className="text-sm text-ink-muted">{t.guidance.notShared}</p>}
-        </SourceCard>
-      </div>
-
-      {c.contradictions.length > 0 && (
-        <Card tone="warn">
-          <h3 className="text-sm ">{t.guidance.disagree}</h3>
-          <ul className="mt-2 space-y-1 text-sm">
-            {c.contradictions.map((x) => (
-              <li key={`${x.date}-${x.field}`}>
-                {x.date} · {t.checkin.fields[x.field as keyof typeof t.checkin.fields] ?? x.field}: {t.checkin.yours} {x.parent} / {t.checkin.childOwn} {x.child}
-              </li>
-            ))}
-          </ul>
-        </Card>
+// ---------------------------------------------------------------- suggestions for this child
+/** Activities and resources suggested for this child; they change as observations are recorded. */
+export function ChildSuggestions({ childId }: { childId: string }) {
+  const { t, lang } = useFamilyCopy();
+  const res = useLoad(() => familyApi.recommendations(childId), [childId]);
+  if (res.error) return <LoadError error={res.error} retry={res.reload} />;
+  if (!res.data) return <p className="text-sm text-ink-muted">{t.loading}</p>;
+  const { data: { activities, resources }, meta } = res.data;
+  const dir = lang === "ar" ? "rtl" : undefined;
+  const empty = meta.awaitingClinicalReview > 0 ? t.resources.reviewing : t.method.none;
+  const block = (title: string, icon: typeof Sparkles, items: SupportItem[]) => (
+    <Card className="h-full">
+      <CardTitle icon={icon} title={title} />
+      {items.length === 0 ? <Empty icon={icon}>{empty}</Empty> : (
+        <ul className="space-y-2.5">
+          {items.slice(0, 4).map((i) => (
+            <li key={i.id} className="fam-inset p-3.5">
+              {isHttpsUrl(i.url) ? <a href={i.url} target="_blank" rel="noopener noreferrer" dir={dir} className="text-sm font-medium text-teal-800 underline-offset-4 hover:underline">{pickLocalized(i.title, lang)}</a> : <p dir={dir} className="text-sm font-medium">{pickLocalized(i.title, lang)}</p>}
+              <p dir={dir} className="mt-1 text-sm leading-relaxed text-ink-soft">{pickLocalized(i.summary, lang)}</p>
+              <WhySuggested reasons={i.reasons} />
+            </li>
+          ))}
+        </ul>
       )}
-
-      <Card>
-        <h3 className="text-sm ">{t.guidance.articles}</h3>
-        {items.length > 0 ? (
-          <ul className="mt-3 space-y-3">
-            {items.map((a) => (
-              <li key={a.id} className="rounded-xl bg-canvas p-3">
-                <p className="text-xs text-ink-muted">{a.topic}</p>
-                <p className="">{a.title}</p>
-                <p className="mt-1 text-sm">{a.summary}</p>
-                <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">{a.points.map((p) => <li key={p}>{p}</li>)}</ul>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="mt-2 text-sm text-ink-muted">{t.guidance.awaiting(awaiting)}</p>}
-      </Card>
-
-      <details className="rounded-2xl border border-line bg-white p-4 text-sm">
-        <summary className="cursor-pointer ">{t.guidance.rules}</summary>
-        <ul className="mt-2 list-disc space-y-1 ps-5">{c.rules.map((r) => <li key={r}>{t.guidance.rule[r] ?? r}</li>)}</ul>
-      </details>
-    </div>
+    </Card>
   );
+  return <div className="grid gap-4 md:grid-cols-2">{block(t.method.activities, Sparkles, activities)}{block(t.method.resources, BookOpen, resources)}</div>;
 }
-
-function SourceCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return <Card><h3 className="mb-2 text-xs  uppercase tracking-wide text-ink-muted">{title}</h3>{children}</Card>;
-}
-
-function ParentSource({ source }: { source: FamilyContext["sources"]["PARENT_REPORTED_OBSERVATION"] }) {
-  const { t } = useFamilyCopy();
-  return (
-    <div className="space-y-2 text-sm">
-      <p>{t.guidance.daysRecorded(source.days)}</p>
-      {source.recurringDifficulties.length > 0 ? (
-        <div>
-          <p className="text-xs text-ink-muted">{t.guidance.recurring}</p>
-          <p>{source.recurringDifficulties.map((d) => `${t.difficulty[d.label] ?? d.label} (${d.days})`).join(", ")}</p>
-        </div>
-      ) : <p className="text-ink-muted">{t.guidance.noDifficulty}</p>}
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------- resources (clinically approved, for the clinician's track)
 export function ChildResources({ childId }: { childId: string }) {
   const { t, lang } = useFamilyCopy();
@@ -106,29 +45,36 @@ export function ChildResources({ childId }: { childId: string }) {
   if (res.error) return <LoadError error={res.error} retry={res.reload} />;
   if (!res.data) return <p className="text-sm text-ink-muted">{t.loading}</p>;
   const { data, meta } = res.data;
+  const dir = lang === "ar" ? "rtl" : undefined;
   return (
     <div className="space-y-4">
-      <header>
-        <h2 className="text-lg ">{t.resources.title}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t.resources.lead}</p>
-      </header>
+      <SectionHeading title={t.resources.title} lead={t.resources.lead} />
       {data.length === 0 ? (
-        <Card><p className="text-sm text-ink-muted">{meta.track ? t.resources.empty : t.resources.noTrack}</p></Card>
+        <Empty icon={BookOpen}>{meta.awaitingClinicalReview > 0 ? t.resources.reviewing : t.resources.empty}</Empty>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {data.map((r) => {
-            const title = lang === "ar" && r.titleAr ? r.titleAr : r.title;
-            return (
-              <li key={r.id}>
-                <Card className="h-full">
-                  {r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer" className=" text-teal-800 underline-offset-4 hover:underline">{title}</a> : <p className="">{title}</p>}
-                  {r.summary && <p className="mt-1 text-sm">{r.summary}</p>}
-                  <p className="mt-2 text-xs text-ink-muted">{[r.sourceOrg, r.readingTimeMinutes ? `${r.readingTimeMinutes} min` : null].filter(Boolean).join(" · ")}</p>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {meta.degraded && <p role="status" className="text-xs text-ink-muted">{t.resources.degraded}</p>}
+          {groupByProtocol(data).map((group) => (
+            <section key={group.protocol} className="space-y-3">
+              <h3 className="text-sm font-semibold">{t.resources.protocol[group.protocol]}</h3>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {group.items.map((r) => {
+                  const title = pickLocalized(r.title, lang);
+                  return (
+                    <li key={r.id}>
+                      <Card className="h-full">
+                        {t.resources.format[r.format] && <Badge>{t.resources.format[r.format]}</Badge>}
+                        {isHttpsUrl(r.url) ? <a href={r.url} target="_blank" rel="noopener noreferrer" dir={dir} className="mt-2 block text-teal-800 underline-offset-4 hover:underline">{title}</a> : <p dir={dir} className="mt-2">{title}</p>}
+                        {r.summary.en || r.summary.ar ? <p dir={dir} className="mt-1 text-sm">{pickLocalized(r.summary, lang)}</p> : null}
+                        <WhySuggested reasons={r.reasons} />
+                      </Card>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </>
       )}
     </div>
   );
@@ -146,10 +92,7 @@ export function ChildSafety({ childId }: { childId: string }) {
   const plan = res.data.data ?? emptyPlan();
   return (
     <div className="space-y-4">
-      <header>
-        <h2 className="text-lg ">{t.safety.title}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t.safety.lead}</p>
-      </header>
+      <SectionHeading title={t.safety.title} lead={t.safety.lead} />
       <EmergencyPanel plan={plan} clinic={res.data.emergencyResources} />
       {/* key: the form restarts from what the server saved */}
       <SafetyForm key={plan.updatedAt ?? "new"} childId={childId} initial={plan} onSaved={res.reload} />
@@ -165,28 +108,31 @@ function EmergencyPanel({ plan, clinic }: { plan: SafetyPlan; clinic: string[] }
   ];
   return (
     <Card tone="danger">
-      <p className="text-sm ">{t.journal.emergency}</p>
+      <CardTitle icon={Siren} tone="rose" title={t.journal.emergency} />
       {numbers.length ? (
-        <ul className="mt-2 flex flex-wrap gap-2">
+        <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
           {numbers.map((n) => (
             <li key={`${n.label}-${n.phone}`}>
-              <a href={`tel:${n.phone.replace(/[^\d+]/g, "")}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm  ring-1 ring-rose-100">
-                <Phone className="size-4" aria-hidden /> {n.label}: <span dir="ltr">{n.phone}</span>
+              <a href={`tel:${n.phone.replace(/[^\d+]/g, "")}`} className="flex min-h-16 items-center gap-3 rounded-2xl border border-rose-100 bg-white p-3 transition-colors hover:border-rose-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500">
+                <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-rose-700 text-white"><Phone className="size-4" /></span>
+                <span className="min-w-0">
+                  <span className="block text-xs text-ink-muted">{n.label}</span>
+                  <span dir="ltr" className="block text-lg font-semibold tabular-nums text-ink">{n.phone}</span>
+                </span>
               </a>
             </li>
           ))}
         </ul>
-      ) : <p className="mt-1 text-sm">{t.overview.noEmergencyNumber}</p>}
+      ) : <p className="text-sm">{t.overview.noEmergencyNumber}</p>}
       {clinic.length > 0 && (
-        <div className="mt-3 text-sm">
-          <p className="text-xs ">{t.safety.clinic}</p>
+        <div className="mt-4 text-sm">
+          <p className="text-xs font-medium">{t.safety.clinic}</p>
           <ul className="mt-1 space-y-0.5">{clinic.map((c) => <li key={c}>{c}</li>)}</ul>
         </div>
       )}
     </Card>
   );
 }
-
 function SafetyForm({ childId, initial, onSaved }: { childId: string; initial: SafetyPlan; onSaved: () => void }) {
   const { t } = useFamilyCopy();
   const [plan, setPlan] = useState(initial);
@@ -223,13 +169,13 @@ function SafetyForm({ childId, initial, onSaved }: { childId: string; initial: S
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">{t.safety.contacts}</legend>
           {plan.contacts.map((c, i) => (
-            <div key={i} className="grid gap-2 rounded-xl bg-canvas p-3 sm:grid-cols-[1fr_1fr_auto_auto]">
+            <div key={i} className="fam-inset grid gap-2 p-3 sm:grid-cols-[1fr_1fr_auto_auto]">
               <input aria-label={t.safety.name} placeholder={t.safety.name} className={inputClass} value={c.name} onChange={(e) => setContact(i, { name: e.target.value })} />
               <input aria-label={t.safety.phone} placeholder={t.safety.phone} className={inputClass} dir="ltr" inputMode="tel" value={c.phone} onChange={(e) => setContact(i, { phone: e.target.value })} />
               <select aria-label={t.safety.contacts} className={inputClass} value={c.role} onChange={(e) => setContact(i, { role: e.target.value as SafetyContact["role"] })}>
                 {(["trusted", "professional", "emergency"] as const).map((r) => <option key={r} value={r}>{t.safety.role[r]}</option>)}
               </select>
-              <button type="button" aria-label={t.checkin.remove} onClick={() => setPlan({ ...plan, contacts: plan.contacts.filter((_, j) => j !== i) })} className="inline-flex min-h-11 items-center justify-center rounded-full px-3 text-rose-700 hover:bg-white">
+              <button type="button" aria-label={t.checkin.remove} onClick={() => setPlan({ ...plan, contacts: plan.contacts.filter((_, j) => j !== i) })} className="inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-rose-700 hover:bg-rose-50">
                 <Trash2 className="size-4" aria-hidden />
               </button>
             </div>
@@ -239,14 +185,16 @@ function SafetyForm({ childId, initial, onSaved }: { childId: string; initial: S
           </SecondaryButton>
         </fieldset>
 
-        <label className="block text-sm font-medium">
-          {t.safety.signs}
-          <textarea rows={3} className={inputClass} value={signs} onChange={(e) => setSigns(e.target.value)} />
-        </label>
-        <label className="block text-sm font-medium">
-          {t.safety.actions}
-          <textarea rows={3} className={inputClass} value={actions} onChange={(e) => setActions(e.target.value)} />
-        </label>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <label className="block text-sm font-medium">
+            {t.safety.signs}
+            <textarea rows={3} className={inputClass} value={signs} onChange={(e) => setSigns(e.target.value)} />
+          </label>
+          <label className="block text-sm font-medium">
+            {t.safety.actions}
+            <textarea rows={3} className={inputClass} value={actions} onChange={(e) => setActions(e.target.value)} />
+          </label>
+        </div>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" className="size-5 accent-teal-700" checked={plan.reviewedWithProfessional} onChange={(e) => setPlan({ ...plan, reviewedWithProfessional: e.target.checked })} />
           {t.safety.reviewed}
