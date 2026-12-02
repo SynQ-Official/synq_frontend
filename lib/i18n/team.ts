@@ -23,7 +23,7 @@ const en: TeamCopy = {
   eyebrow: "The people behind SynQ",
   titleA: "Built by a small team,",
   titleB: "close to the care.",
-  intro: "The founders who lead SynQ's product, technology and operations.",
+  intro: "SynQ's two founders lead its product, technology and operations.",
   members: [
     { name: "Chedi Ouerghi", role: "CTO & Co-founder" },
     { name: "Roua Bellasoued", role: "CEO & Co-founder" },
@@ -32,10 +32,10 @@ const en: TeamCopy = {
 
 const ar: TeamCopy = {
   rail: "الفريق",
-  eyebrow: "الفريق وراء SynQ",
+  eyebrow: "من يقف خلف SynQ",
   titleA: "فريق صغير،",
   titleB: "قريب من الرعاية.",
-  intro: "المؤسسون الذين يقودون منتج SynQ وتقنيتها وعملياتها.",
+  intro: "مؤسِّسا SynQ يقودان المنتج والتقنية والعمليات.",
   members: [
     { name: "Chedi Ouerghi", role: "مدير التقنية ومؤسس مشارك" },
     { name: "Roua Bellasoued", role: "الرئيس التنفيذي ومؤسسة مشاركة" },

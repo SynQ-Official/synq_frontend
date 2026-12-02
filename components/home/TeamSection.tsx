@@ -25,7 +25,7 @@ export const TeamSection = () => {
   const copy = teamCopy[language];
 
   return (
-    <HomeSection id="team" labelledBy="team-title">
+    <HomeSection id="team" labelledBy="team-title" tone="tint">
       <SectionHeader variant="editorial" id="team-title" layout="split" eyebrow={copy.eyebrow} titleA={copy.titleA} titleB={copy.titleB} intro={copy.intro} />
 
       <div className="relative mt-12 md:mt-16">

@@ -24,7 +24,7 @@ export const HealthcareSection = () => {
   const copy = healthcareCopy[language];
 
   return (
-    <HomeSection id="healthcare" labelledBy="healthcare-title" tone="tint">
+    <HomeSection id="healthcare" labelledBy="healthcare-title" tone="base">
       <SectionHeader variant="editorial" id="healthcare-title" layout="split" eyebrow={copy.eyebrow} titleA={copy.titleA} titleB={copy.titleB} intro={copy.intro} />
 
       <motion.ul variants={stagger(0.12, 0.1)} initial="hidden" whileInView="show" viewport={REVEAL_VIEWPORT} className="mt-12 grid grid-cols-1 gap-10 md:mt-16 md:grid-cols-3 md:gap-8 lg:gap-12">

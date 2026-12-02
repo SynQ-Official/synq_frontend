@@ -8,7 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useLanguageTransition } from "@/hooks/useLanguageTransition";
 import { homeSerif } from "@/components/home/fonts";
 import { cn } from "@/lib/utils";
-import { CTASection, FooterSection, Header, HealthcareSection, HeroSection, TeamSection, WhatSection } from "@/components/home";
+import { CTASection, FooterSection, Header, HealthcareSection, HeroSection, HowSection, TeamSection, WhatSection } from "@/components/home";
 
 /** The home page. No loading screen and no intro overlay: the server HTML is the first paint (no 00% screen, no layout jump). */
 export function HomeExperience() {
@@ -26,6 +26,7 @@ export function HomeExperience() {
           <HeroSection />
           <PartnerStrip />
           <WhatSection />
+          <HowSection />
           <HealthcareSection />
           <TeamSection />
           <CTASection />

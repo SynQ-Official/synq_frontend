@@ -85,9 +85,11 @@ const CLINICAL_CLAUSES = {
 export function fillHelpAnswer(text: string, language: Lang): string {
   const copy = helpCopy[language];
   const or = language === "ar" ? " أو " : " or ";
+  // Arabic: isolate each number (LRI…PDI) so digit groups such as "800 725462" cannot reorder inside right-to-left text.
+  const isolate = (display: string) => (language === "ar" ? `\u2066${display}\u2069` : display);
   const numbers = COUNTRY_ORDER[language]
     .flatMap((country) => EMERGENCY_LINES.filter((line) => line.country === country && line.inBanner))
-    .map((line) => `${line.display} (${line.region ? copy.regions[line.region] : copy.countries[line.country]}, ${copy.bannerService[line.labelKey]})`);
+    .map((line) => `${isolate(line.display)} (${line.region ? copy.regions[line.region] : copy.countries[line.country]}, ${copy.bannerService[line.labelKey]})`);
   const list = numbers.length > 1 ? `${numbers.slice(0, -1).join(", ")}${or}${numbers[numbers.length - 1]}` : numbers.join("");
   const clauses = CLINICAL_CLAUSES[language];
   return text
