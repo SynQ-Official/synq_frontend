@@ -73,6 +73,17 @@ export async function POST(request: Request, context: { params: Promise<{ action
       const { res, payload } = await call(`/parent/auth/${action}`, input, request);
       if (!res.ok) return json(payload ?? { message: "Request failed" }, res.status);
       const issued = split(payload);
+      if (issued) return json(issued.body, 200, issued.cookie);
+      // A two-factor challenge carries no session: only its short-lived token goes back to the page.
+      const challenge = unwrapEnvelope(payload) as { requires_2fa?: boolean; temp_token?: string } | null;
+      if (action === "login" && challenge?.requires_2fa && challenge.temp_token) return json({ requires_2fa: true, temp_token: challenge.temp_token }, 200);
+      return json({ message: "The SynQ API answered without a session." }, 502);
+    }
+    if (action === "login-2fa") {
+      const input = await request.json().catch(() => ({}));
+      const { res, payload } = await call("/parent/auth/login/2fa", input, request);
+      if (!res.ok) return json(payload ?? { message: "Request failed" }, res.status);
+      const issued = split(payload);
       return issued ? json(issued.body, 200, issued.cookie) : json({ message: "The SynQ API answered without a session." }, 502);
     }
     if (action === "refresh") {

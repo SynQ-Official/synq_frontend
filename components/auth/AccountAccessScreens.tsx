@@ -164,9 +164,14 @@ export function ChangePasswordScreen() {
     }
     setPending(true);
     try {
-      await authApi.completePasswordChange(password, confirmation);
+      const outcome = await authApi.completePasswordChange(password, confirmation);
       setPassword("");
       setConfirmation("");
+      if (outcome === "two_factor_required") {
+        // The sign-in page completes the second factor.
+        router.replace(ROUTES.signIn);
+        return;
+      }
       prefetchPatientHome();
       // The dashboard's gate sends the patient on from there (welcome, or Mira when no track is set yet).
       router.replace(ROUTES.dashboard);
@@ -256,7 +261,11 @@ export function AdultConsentScreen() {
     setProblem(null);
     setPending(true);
     try {
-      await authApi.acceptAdultConsent();
+      if ((await authApi.acceptAdultConsent()) === "two_factor_required") {
+        // The sign-in page completes the second factor.
+        router.replace(ROUTES.signIn);
+        return;
+      }
       prefetchPatientHome();
       // The dashboard's gate sends the patient on from there (welcome, or Mira when no track is set yet).
       router.replace(ROUTES.dashboard);

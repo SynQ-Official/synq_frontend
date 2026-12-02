@@ -16,7 +16,7 @@ export const authTokensSchema: Schema<AuthTokens> = z.object({
 });
 
 /**
- * Login answers one of three things: a session, a two-factor challenge (the patient app has no such flow), or, for an
+ * Login answers one of three things: a session, a two-factor challenge (a token for the code step), or, for an
  * account a clinician created, a short-lived token that can only be traded for a new password. That token is not a
  * session: it never reaches `saveTokens`.
  */
@@ -24,6 +24,7 @@ export const loginResponseSchema = z.object({
   access_token: z.string().min(1).optional(),
   user: sessionUserSchema.optional(),
   requires_2fa: z.boolean().optional(),
+  temp_token: z.string().min(1).optional(),
   requires_password_change: z.boolean().optional(),
   password_change_token: z.string().min(1).optional(),
   /** An adult account whose consent is still missing: the token is traded at `/auth/login/adult-consent` (no session yet). */

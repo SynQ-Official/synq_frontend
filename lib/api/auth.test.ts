@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { authApi, cancelPasswordChange, hasPendingPasswordChange } from "./auth";
+import { authApi, cancelPasswordChange, hasPendingPasswordChange, hasPendingTwoFactor } from "./auth";
 import { ApiError } from "./errors";
 import { clearTokens, getAccessToken, isAuthenticated } from "./tokens";
 
@@ -40,11 +40,23 @@ describe("sign-in of a clinician-created account", () => {
     expect(hasPendingPasswordChange()).toBe(false);
   });
 
-  it("refuses a two-factor challenge: the patient app has no such flow", async () => {
+  it("holds a two-factor challenge without a session, then signs in with a valid code", async () => {
     fetchMock.mockResolvedValueOnce(reply({ requires_2fa: true, temp_token: "t" }));
-    await expect(authApi.login("ana@example.com", "pw")).rejects.toThrow("This account cannot sign in here.");
+    await expect(authApi.login("ana@example.com", "pw")).resolves.toBe("two_factor_required");
     expect(isAuthenticated()).toBe(false);
-    expect(hasPendingPasswordChange()).toBe(false);
+    expect(hasPendingTwoFactor()).toBe(true);
+
+    fetchMock.mockResolvedValueOnce(reply({ message: "Invalid TOTP token" }, 401));
+    await expect(authApi.completeTwoFactor("000000")).rejects.toMatchObject({ status: 401 });
+    expect(hasPendingTwoFactor()).toBe(true);
+
+    fetchMock.mockResolvedValueOnce(reply(session));
+    await expect(authApi.completeTwoFactor(" 123456 ")).resolves.toBe("signed_in");
+    expect(fetchMock.mock.calls[2][0]).toBe("/api/session/login-2fa");
+    expect(bodyOf(2)).toEqual({ temp_token: "t", token: "123456" });
+    expect(getAccessToken()).toBe("access-1");
+    expect(hasPendingTwoFactor()).toBe(false);
+    await expect(authApi.completeTwoFactor("123456")).rejects.toMatchObject({ code: "TWO_FACTOR_EXPIRED" });
   });
 
   it("passes the API's own refusal on (an expired temporary password is a 401 with its code)", async () => {

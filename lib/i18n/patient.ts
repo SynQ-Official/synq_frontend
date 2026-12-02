@@ -461,6 +461,7 @@ const en = {
     privacy: {
       title: "Privacy & care team", body: "Choose what each clinician can see. Changes apply immediately and are logged.",
       empty: "You're not connected to a care team. Everything you write stays private to you.",
+      connect: "Connect a clinician",
       clinician: "{name}", pending: "Waiting for your approval", categories: { mood: "Mood", sleep: "Sleep", medication: "Medication", exercises: "Exercises", ambiences: "Comfort sounds", diagnostics: "Orientation results" },
       journal: "Journal sharing", journalOptions: { NONE: "Nothing", FLAGGED_EXCERPTS: "Passages I choose", FULL: "Everything not marked private" },
       accept: "Accept and start sharing", saveError: "We couldn't update that choice.",
@@ -1182,6 +1183,7 @@ const ar: PatientCopy = {
     privacy: {
       title: "الخصوصية وفريق الرعاية", body: "اختر ما يمكن لكل معالج رؤيته. تُطبَّق التغييرات فورًا وتُسجَّل.",
       empty: "لستَ مرتبطًا بفريق رعاية. كل ما تكتبه يبقى خاصًا بك.",
+      connect: "ربط مختص",
       clinician: "{name}", pending: "بانتظار موافقتك", categories: { mood: "المزاج", sleep: "النوم", medication: "الدواء", exercises: "التمارين", ambiences: "أصوات الراحة", diagnostics: "نتائج التوجيه" },
       journal: "مشاركة المفكرة", journalOptions: { NONE: "لا شيء", FLAGGED_EXCERPTS: "مقاطع أختارها", FULL: "كل ما لم أجعله خاصًا" },
       accept: "قبول وبدء المشاركة", saveError: "تعذّر تحديث هذا الخيار.",

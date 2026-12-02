@@ -31,7 +31,7 @@ function sameOrigin(request: Request) {
  * (Redis/edge KV) if the app runs on several instances.
  */
 const WINDOW_MS = 5 * 60_000;
-const LIMITS: Record<string, number> = { login: 10, register: 10, refresh: 60, "change-password": 10, "accept-invitation": 10, "adult-consent": 10 };
+const LIMITS: Record<string, number> = { "login-2fa": 10, login: 10, register: 10, refresh: 60, "change-password": 10, "accept-invitation": 10, "adult-consent": 10 };
 const hits = new Map<string, { count: number; resetAt: number }>();
 
 function retryAfter(request: Request, action: string): number {
@@ -90,6 +90,15 @@ export async function POST(request: Request, context: { params: Promise<{ action
       return issued ? json(issued.body, 200, issued.cookie) : json(unwrap(payload) ?? {}, 200);
     }
 
+    // The second factor ends in a session (cookie split off), or in the adult consent still owed.
+    if (action === "login-2fa") {
+      const input = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const { res, payload } = await call(request, "/auth/login/2fa", input);
+      if (!res.ok) return json(payload ?? { message: "Request failed" }, res.status);
+      const issued = session(payload);
+      return issued ? json(issued.body, 200, issued.cookie) : json(unwrap(payload) ?? {}, 200);
+    }
+
     // These two end in a real session just like login does, so the refresh token is split off into the cookie here too.
     // (login of a clinician-created account answers a `password_change_token` instead of tokens: no cookie, no session.)
     if (action === "change-password" || action === "accept-invitation") {
@@ -97,8 +106,12 @@ export async function POST(request: Request, context: { params: Promise<{ action
       const { res, payload } = await call(request, action === "change-password" ? "/auth/login/change-password" : "/auth/invitations/accept", input);
       if (!res.ok) return json(payload ?? { message: "Request failed" }, res.status);
       const issued = session(payload);
+      if (issued) return json(issued.body, 200, issued.cookie);
+      // A changed password on an account with two-factor authentication owes the code first.
+      const challenge = unwrap(payload);
+      if (challenge?.requires_2fa) return json(challenge, 200);
       // A success that carries no session is a contract break, never a quiet success.
-      return issued ? json(issued.body, 200, issued.cookie) : json({ message: "The SynQ API answered without a session." }, 502);
+      return json({ message: "The SynQ API answered without a session." }, 502);
     }
 
     // Accepting an adult account's consent ends in a session too; a two-factor challenge (no session) goes back as is, like login.

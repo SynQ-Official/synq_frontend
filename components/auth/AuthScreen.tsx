@@ -1,8 +1,10 @@
 "use client";
 
 import { useLanguage } from "@/contexts/LanguageContext";
-import { authApi, cancelAdultConsent, cancelPasswordChange } from "@/lib/api/auth";
-import { ApiError } from "@/lib/api/client";
+import { authApi, cancelAdultConsent, cancelPasswordChange, cancelTwoFactor, hasPendingTwoFactor } from "@/lib/api/auth";
+import { TwoFactorStep } from "@/components/auth/TwoFactor";
+import { twoFactorError } from "@/lib/two-factor";
+import { ApiError, ensureSession } from "@/lib/api/client";
 import { useSessionState } from "@/hooks/useSessionState";
 import { clearTokens, hasValidSession } from "@/lib/api/tokens";
 import { AUTH_CARD, AUTH_TITLE, AuthLoading } from "@/components/auth/AuthLayout";
@@ -32,7 +34,7 @@ import { prefetchPatientHome } from "@/lib/patient/prefetch";
 import { cn } from "@/lib/utils";
 import { LogoSpinner } from "@/components/shared/LogoLoader";
 import { RoleSelector } from "@/components/auth/RoleSelector";
-import { ensureFamilySession, familySession, familySignIn } from "@/lib/family/session";
+import { ensureFamilySession, familyCompleteTwoFactor, familySession, familySignIn } from "@/lib/family/session";
 import { FAMILY_HOME, FAMILY_REGISTER, parseRole, roleDestination, roleHome, signInHref, type AuthRole } from "@/lib/config/auth-role";
 import { authRoleCopy } from "@/lib/i18n/authRole";
 
@@ -105,7 +107,13 @@ function VisibilityToggle({ show, toggle, label }: { show: boolean; toggle: () =
   );
 }
 
-export function AuthScreen({ mode }: { mode: AuthMode }) {
+const subscribeNothing = () => () => {};
+
+/**
+ * `sessionHinted`: the server saw a session hint cookie, so a signed-in visitor is likely and the form waits for the check.
+ * Without a hint the form renders at once and only its submit button waits for the check.
+ */
+export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; sessionHinted?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -116,10 +124,12 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
   // Birth date and country are sign-up only: the API refuses anyone under 18 and needs an ISO country code.
   const [birthDate, setBirthDate] = useState("");
   const [country, setCountry] = useState("");
+  // Browser-only values (today's date, the country list) wait for mount so server HTML and first hydration match.
+  const mounted = useSyncExternalStore(subscribeNothing, () => true, () => false);
   // UTC calendar day, the same day the server counts age on.
-  const today = new Date().toISOString().slice(0, 10);
+  const today = mounted ? new Date().toISOString().slice(0, 10) : "";
   const birthState = birthDateStatus(birthDate, today);
-  const countries = useMemo(() => countryOptions(language), [language]);
+  const countries = useMemo(() => (mounted ? countryOptions(language) : []), [mounted, language]);
   // Sign-up is the patient's; sign-in serves two independent accounts and needs the visitor's explicit choice (`?role=`).
   const role: AuthRole | null = isSignUp ? "patient" : parseRole(searchParams.get("role"));
   const isParent = role === "parent";
@@ -131,6 +141,8 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
   }, [isParent]);
   // Already signed in as the chosen account type with a live session: skip the form and go straight to its space.
   const signedIn = role === null ? false : isParent ? parentIn : patientIn;
+  // After an in-page account switch the card stays put while that session is checked: no full-screen loader.
+  const [switched, setSwitched] = useState(false);
 
   // The access token lives in memory only, so `signedIn` is already the API's own answer (login or refresh accepted):
   // no extra `/me` round trip before skipping the form. A session the API later rejects falls back to the sign-in gate.
@@ -154,6 +166,8 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
   const [errorField, setErrorField] = useState<FieldName | null>(null);
   const [showPwd, setShowPwd] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  // The password was accepted and a code is owed (also reached from the adult-consent screen).
+  const [twoFactor, setTwoFactor] = useState(() => hasPendingTwoFactor());
   // UI preference only — session persistence is unchanged until the backend exposes it.
   const [remember, setRemember] = useState(true);
   // Explicit, never pre-ticked: no consent, no account, so no Mira.
@@ -239,9 +253,15 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
         const email = values.email.trim();
         try {
           const target = safeRedirect(searchParams.get("redirect"), mode, role);
+          // Let a session check still in flight finish first, so its late answer cannot wipe this sign-in.
+          // Already signed in: the redirect effect takes over.
+          if (await (isParent ? ensureFamilySession() : ensureSession())) return;
           if (isParent) {
             // The parent's own auth system only: never touches (nor falls back to) the patient session.
-            await familySignIn(email, values.password);
+            if ((await familySignIn(email, values.password)) === "two_factor_required") {
+              setTwoFactor(true);
+              return;
+            }
             router.push(target);
             return;
           }
@@ -249,6 +269,7 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
           clearTokens();
           cancelPasswordChange();
           cancelAdultConsent();
+          cancelTwoFactor();
           if (isSignUp) {
             await authApi.register({ nickname, email, phone: e164 ?? undefined, password: values.password, lang: language, consentVersion: CONSENT_VERSION, birthDate, country });
           } else {
@@ -257,6 +278,10 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
               // A clinician created this account: the temporary password opens only the password change, not the app.
               // No session exists yet, so there is nothing to wait for or prefetch.
               router.push(ROUTES.changePassword);
+              return;
+            }
+            if (outcome === "two_factor_required") {
+              setTwoFactor(true);
               return;
             }
             if (outcome === "adult_consent_required") {
@@ -319,6 +344,7 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
   const roleCopy = authRoleCopy[language];
   // Switching account type keeps only a destination that is valid for the new type, and never a typed password.
   const chooseRole = (next: AuthRole) => {
+    setSwitched(true);
     setValues((p) => ({ ...p, password: "" }));
     setError(""); setErrorField(null);
     router.replace(signInHref(next, searchParams.get("redirect")), { scroll: false });
@@ -328,13 +354,45 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
   const switchPrompt = isSignUp ? auth.switchToSignIn : auth.subtitleSignIn;
   const switchLink = isSignUp ? auth.switchSignInLink : auth.subtitleSignInLink;
 
-  if (signedIn === null || signedIn) return <AuthLoading />;
+  // Session check still running (no answer yet) and not an in-page switch.
+  const checking = signedIn === null && !switched;
+  if (signedIn || (checking && sessionHinted)) return <AuthLoading />;
+
+  const leaveTwoFactor = (message = "") => {
+    cancelTwoFactor();
+    setTwoFactor(false);
+    setValues((p) => ({ ...p, password: "" }));
+    setError(message);
+  };
+  const verifyCode = async (code: string) => {
+    const target = safeRedirect(searchParams.get("redirect"), mode, role);
+    try {
+      if (isParent) await familyCompleteTwoFactor(code);
+      else if ((await authApi.completeTwoFactor(code)) === "adult_consent_required") {
+        router.push(ROUTES.adultConsent);
+        return;
+      }
+    } catch (failure) {
+      const { message, expired } = twoFactorError(failure, language);
+      if (!expired) throw failure;
+      leaveTwoFactor(message);
+      return;
+    }
+    router.push(target);
+  };
+  if (twoFactor) {
+    return (
+      <section dir={direction} className={AUTH_CARD}>
+        <TwoFactorStep onVerify={verifyCode} onBack={() => leaveTwoFactor()} />
+      </section>
+    );
+  }
 
   return (
     <motion.section
       dir={direction}
       aria-labelledby="auth-title"
-      initial={{ opacity: 0, y: 16 }}
+      initial={sessionHinted ? { opacity: 0, y: 16 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: DURATION.slow, ease: EASE_OUT, delay: 0.1 }}
       className={AUTH_CARD}
@@ -401,14 +459,17 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
       {/* ── PRIMARY: CREDENTIALS ─────────────────────────────────────── */}
       {role && <motion.form
         key={`${mode}-${role}`}
+        // POST: a submit before hydration can never put the password in the URL.
+        method="post"
         noValidate
         onSubmit={handleSubmit}
         variants={stagger(0.05, 0.15)}
-        initial="hidden"
+        initial={sessionHinted ? "hidden" : false}
         animate="show"
         className={cn("flex flex-col gap-5", isSignUp ? "mt-7" : "mt-6")}
         aria-busy={isPending}
       >
+        <motion.fieldset disabled={checking} className="contents">
         {isSignUp && (
           <motion.div variants={fadeUp(0, 8)}>
             <FormField id="auth-nickname" label={auth.nickname} error={fieldError("nickname")}>
@@ -493,7 +554,7 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
                 icon={CalendarDays}
                 type="date"
                 dir="ltr"
-                max={today}
+                max={today || undefined}
                 value={birthDate}
                 onChange={(e) => {
                   setBirthDate(e.target.value);
@@ -677,7 +738,7 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
             type="submit"
             variant="auth"
             size="lg"
-            disabled={isPending}
+            disabled={isPending || checking}
             aria-busy={isPending}
             className="group min-h-14 hover:shadow-[0_18px_36px_-14px_rgb(17_76_97/0.65)]"
           >
@@ -698,6 +759,7 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
           </Button>
          
         </motion.div>
+        </motion.fieldset>
       </motion.form>}
 
       {/* ── SWITCH + LEGAL ───────────────────────────────────────────── */}

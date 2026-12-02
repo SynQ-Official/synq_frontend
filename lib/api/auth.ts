@@ -20,14 +20,13 @@ export type RegisterInput = {
   country: string;
 };
 
-/** The patient app has no two-factor flow: an account that answers with a challenge cannot sign in here. */
 type LoginResponse = z.infer<typeof loginResponseSchema>;
 
 /**
  * `password_change_required`: a clinician-created account just proved its temporary password. There is NO session yet.
  * `adult_consent_required`: an adult account must accept its own account first (family access ends). No session yet either.
  */
-export type LoginOutcome = "signed_in" | "password_change_required" | "adult_consent_required";
+export type LoginOutcome = "signed_in" | "password_change_required" | "adult_consent_required" | "two_factor_required";
 
 export type AcceptInvitationInput = {
   token: string;
@@ -81,12 +80,31 @@ export function cancelAdultConsent(): void {
   adultConsent = null;
 }
 
+/** The two-factor challenge, held like the proofs above: memory only; the API's token lasts 5 minutes. */
+const TWO_FACTOR_WINDOW_MS = 5 * 60_000;
+let twoFactor: { token: string; expiresAt: number } | null = null;
+
+export function hasPendingTwoFactor(): boolean {
+  if (twoFactor && twoFactor.expiresAt <= Date.now()) twoFactor = null;
+  return twoFactor !== null;
+}
+
+export function cancelTwoFactor(): void {
+  twoFactor = null;
+}
+
+function holdTwoFactor(response: LoginResponse): boolean {
+  if (!response.requires_2fa || !response.temp_token || response.access_token) return false;
+  twoFactor = { token: response.temp_token, expiresAt: Date.now() + TWO_FACTOR_WINDOW_MS };
+  return true;
+}
+
 function withoutEmpty<T extends Record<string, unknown>>(input: T): Partial<T> {
   return Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined && v !== null && v !== "")) as Partial<T>;
 }
 
 /** The credentials go to the same-origin session route, which keeps the refresh token in an HttpOnly cookie. */
-async function session<T>(action: "login" | "register" | "logout" | "change-password" | "accept-invitation" | "adult-consent", body: unknown, schema?: Schema<T>): Promise<T> {
+async function session<T>(action: "login-2fa" | "login" | "register" | "logout" | "change-password" | "accept-invitation" | "adult-consent", body: unknown, schema?: Schema<T>): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api/session/${action}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" });
@@ -119,16 +137,31 @@ export const authApi = {
       adultConsent = { token: res.adult_consent_token, expiresAt: Date.now() + ADULT_CONSENT_WINDOW_MS };
       return "adult_consent_required";
     }
+    if (holdTwoFactor(res)) return "two_factor_required";
+    if (!res.access_token) throw new Error("This account cannot sign in here.");
+    saveTokens({ access_token: res.access_token, user: res.user });
+    return "signed_in";
+  },
+
+  /** The second sign-in step: an authenticator or recovery code. A wrong code keeps the challenge for another try. */
+  async completeTwoFactor(code: string): Promise<LoginOutcome> {
+    if (!hasPendingTwoFactor() || !twoFactor) throw new ApiError("Your sign-in expired. Please sign in again.", 401, "TWO_FACTOR_EXPIRED");
+    const res: LoginResponse = await session("login-2fa", { temp_token: twoFactor.token, token: code.trim() }, loginResponseSchema);
+    twoFactor = null;
+    if (res.requires_adult_consent && res.adult_consent_token && !res.access_token) {
+      adultConsent = { token: res.adult_consent_token, expiresAt: Date.now() + ADULT_CONSENT_WINDOW_MS };
+      return "adult_consent_required";
+    }
     if (!res.access_token) throw new Error("This account cannot sign in here.");
     saveTokens({ access_token: res.access_token, user: res.user });
     return "signed_in";
   },
 
   /**
-   * Accepts the adult account (single use). The API answers with a session, or with a two-factor challenge this app
-   * cannot run (the same refusal as login). A 401 means the token is spent or expired: it is dropped.
+   * Accepts the adult account (single use). The API answers with a session, or with a two-factor challenge that the
+   * sign-in page completes. A 401 means the token is spent or expired: it is dropped.
    */
-  async acceptAdultConsent(): Promise<void> {
+  async acceptAdultConsent(): Promise<"signed_in" | "two_factor_required"> {
     if (!hasPendingAdultConsent() || !adultConsent) throw new ApiError("Your sign-in expired. Please sign in again.", 401, "ADULT_CONSENT_EXPIRED");
     const { token } = adultConsent;
     let res: LoginResponse;
@@ -139,26 +172,31 @@ export const authApi = {
       throw error;
     }
     adultConsent = null;
+    if (holdTwoFactor(res)) return "two_factor_required";
     if (!res.access_token) throw new Error("This account cannot sign in here.");
     saveTokens({ access_token: res.access_token, user: res.user });
+    return "signed_in";
   },
 
   /**
    * Trades the held proof and the patient's own new password for a real session (single use). A refusal that says the
    * proof is spent or expired (401) drops it; a rejected password (400) keeps it so the patient can try another.
    */
-  async completePasswordChange(password: string, confirmPassword: string): Promise<void> {
+  async completePasswordChange(password: string, confirmPassword: string): Promise<"signed_in" | "two_factor_required"> {
     if (!hasPendingPasswordChange() || !passwordChange) throw new ApiError("Your sign-in expired. Please sign in again.", 401, "PASSWORD_CHANGE_EXPIRED");
     const { token } = passwordChange;
-    let tokens: AuthTokens;
+    let res: LoginResponse;
     try {
-      tokens = await session("change-password", { password_change_token: token, password, confirmPassword }, authTokensSchema);
+      res = await session("change-password", { password_change_token: token, password, confirmPassword }, loginResponseSchema);
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) passwordChange = null;
       throw error;
     }
     passwordChange = null;
-    saveTokens(tokens);
+    if (holdTwoFactor(res)) return "two_factor_required";
+    if (!res.access_token) throw new Error("This account cannot sign in here.");
+    saveTokens({ access_token: res.access_token, user: res.user });
+    return "signed_in";
   },
 
   /** Creates the account from an invitation (the API checks the link, the address and the single use) and opens the session. */

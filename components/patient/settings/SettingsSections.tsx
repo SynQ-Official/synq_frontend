@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Bell, Download, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import Link from "next/link";
+import { Bell, Download, KeyRound, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { TwoFactorSettings } from "@/components/auth/TwoFactor";
+import { twoFactorCopy } from "@/lib/two-factor";
 import { EmptyState, ErrorState, GlassCard, Skeleton } from "@/components/patient/ui/primitives";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { VerifyToUseNotice } from "@/components/auth/EmailVerificationBanner";
@@ -48,6 +51,16 @@ function Row({ id, label, hint, children }: { id?: string; label: string; hint?:
       </div>
       {children}
     </div>
+  );
+}
+
+export function TwoFactorSection() {
+  const { language } = useLanguage();
+  const copy = twoFactorCopy[language];
+  return (
+    <Section icon={<KeyRound className="size-[1.125rem]" aria-hidden />} title={copy.title}>
+      <TwoFactorSettings account="patient" />
+    </Section>
   );
 }
 
@@ -345,6 +358,8 @@ export function PrivacySection() {
       ) : (
         <ul className="space-y-3">{consents.data.map((consent) => <ConsentCard key={consent.assignmentId} consent={consent} />)}</ul>
       )}
+      {/* Always offered: a pending or refused request fills the list while the nav still hides "care". */}
+      <Link href="/dashboard/care" className="inline-flex min-h-10 items-center rounded-md text-sm font-medium text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500">{s.connect}</Link>
       <OrientationConsentCard />
     </Section>
   );

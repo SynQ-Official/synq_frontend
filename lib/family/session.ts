@@ -28,7 +28,7 @@ export const familySession = {
   state: (): State => state,
 };
 
-async function gateway(action: "login" | "register" | "refresh" | "logout", body?: unknown) {
+async function gateway(action: "login" | "login-2fa" | "register" | "refresh" | "logout", body?: unknown) {
   let res: Response;
   try {
     res = await fetch(`/api/family-session/${action}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}), cache: "no-store" });
@@ -37,11 +37,28 @@ async function gateway(action: "login" | "register" | "refresh" | "logout", body
   }
   const payload = await readJson(res);
   if (!res.ok) throw apiErrorFrom(payload, res.status);
-  return unwrapEnvelope(payload) as { access_token?: string };
+  return unwrapEnvelope(payload) as { access_token?: string; requires_2fa?: boolean; temp_token?: string };
 }
 
-export async function familySignIn(email: string, password: string) {
-  const { access_token } = await gateway("login", { email, password });
+/** The two-factor challenge: memory only, the API's token lasts 5 minutes. */
+let challenge: { token: string; expiresAt: number } | null = null;
+
+export async function familySignIn(email: string, password: string): Promise<"signed_in" | "two_factor_required"> {
+  const { access_token, requires_2fa, temp_token } = await gateway("login", { email, password });
+  if (requires_2fa && temp_token) {
+    challenge = { token: temp_token, expiresAt: Date.now() + 5 * 60_000 };
+    return "two_factor_required";
+  }
+  accessToken = access_token ?? null;
+  set(!!accessToken);
+  return "signed_in";
+}
+
+export async function familyCompleteTwoFactor(code: string) {
+  if (challenge && challenge.expiresAt <= Date.now()) challenge = null;
+  if (!challenge) throw new ApiError("Your sign-in expired. Please sign in again.", 401, "TWO_FACTOR_EXPIRED");
+  const { access_token } = await gateway("login-2fa", { temp_token: challenge.token, token: code.trim() });
+  challenge = null;
   accessToken = access_token ?? null;
   set(!!accessToken);
 }
