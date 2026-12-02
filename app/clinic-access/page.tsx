@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({ title: copy.seoTitle, description: copy.seoDescription, path: ROUTES.clinicAccess, lang });
 }
 
-/** "Request clinic access": where clinicians land when the clinician app's URL is not configured. */
+/** "Request clinic access": the form clinics and clinicians send to the SynQ team. */
 export default function ClinicAccessPage() {
   return (
     <AuthLayout audience="clinic">
