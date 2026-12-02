@@ -21,7 +21,7 @@ import type {
   LibraryRecommendation,
   Medication,
   MedicationIntake,
-  MessagingNotice,
+  MessagingNotice, UrgentSupport,
   Paginated,
   Profile,
   ReportDetail,
@@ -191,8 +191,9 @@ export const careApi = {
     api.get<{ monitoringNotice: MessagingNotice; data: SecureMessage[] }>("/me/messages", { assignmentId }, { signal }),
   /** How many care-team messages are unread. Reads only: nothing is marked read. */
   unreadMessages: (signal?: AbortSignal): Promise<{ data: { unread: number } }> => api.get<{ data: { unread: number } }>("/me/messages/unread", undefined, { signal }),
-  sendMessage: (input: { assignmentId: string; content: string }): Promise<{ monitoringNotice: MessagingNotice; data: SecureMessage }> =>
-    api.post<{ monitoringNotice: MessagingNotice; data: SecureMessage }>("/me/messages", input),
+  /** `support` is present when the message was flagged: emergency resources to show at once. */
+  sendMessage: (input: { assignmentId: string; content: string }): Promise<{ monitoringNotice: MessagingNotice; data: SecureMessage; support?: UrgentSupport }> =>
+    api.post<{ monitoringNotice: MessagingNotice; data: SecureMessage; support?: UrgentSupport }>("/me/messages", input),
 };
 
 export type ReportList = { data: ReportListItem[]; meta: { firstWeek: string; currentWeek: string; count: number } };

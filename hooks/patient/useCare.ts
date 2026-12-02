@@ -129,12 +129,15 @@ export function useUnreadCare(enabled: boolean): number {
 export function useSendMessage() {
   const [sending, setSending] = useState(false);
   const inFlight = useRef(false);
+  const [support, setSupport] = useState<string[] | null>(null);
   const send = useCallback(async (assignmentId: string, content: string): Promise<boolean> => {
     if (inFlight.current) return false;
     inFlight.current = true;
     setSending(true);
     try {
-      await careApi.sendMessage({ assignmentId, content });
+      const response = await careApi.sendMessage({ assignmentId, content });
+      // Kept until the patient hides it: a later ordinary message never removes the emergency resources.
+      if (response?.support) setSupport(response.support.emergencyResources ?? []);
       invalidatePatientData(`care:messages:${assignmentId}`);
       return true;
     } finally {
@@ -142,7 +145,8 @@ export function useSendMessage() {
       setSending(false);
     }
   }, []);
-  return { send, sending };
+  const hideSupport = useCallback(() => setSupport(null), []);
+  return { send, sending, support, hideSupport };
 }
 
 export function useConsents() {

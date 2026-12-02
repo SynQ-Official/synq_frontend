@@ -223,6 +223,7 @@ export type MedicationIntake = { id: string; medicationId: string; scheduledAt: 
 export type SecureMessage = { id: string; senderRole: "PATIENT" | "CLINICIAN" | "SYSTEM"; content: string; isUrgent: boolean; readAt: string | null; createdAt: string };
 /** The API's own reminder that messaging is not watched around the clock (its `text` is English: the app shows its own wording). */
 export type MessagingNotice = { monitored24x7: boolean; text: string; emergencyNumber: string | null };
+export type UrgentSupport = { level: string; emergencyResources: string[] };
 export type Conversation = { notice: MessagingNotice; messages: SecureMessage[] };
 
 /** How far an SOS got towards a person (backend-owned, additive; absent from older APIs). NOTIFICATION_DISPATCHED is an in-app notice on record, not a read or a reply. */

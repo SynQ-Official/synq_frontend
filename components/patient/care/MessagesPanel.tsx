@@ -4,12 +4,14 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import Link from "next/link";
 import { CheckCheck, MessageCircleHeart, ShieldAlert } from "lucide-react";
 import { EmptyState, ErrorState, GlassCard, Skeleton } from "@/components/patient/ui/primitives";
+import { SupportCard } from "@/components/patient/ui/SupportCard";
 import { LogoSpinner } from "@/components/shared/LogoLoader";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useConsents, useConversation, useSendMessage } from "@/hooks/patient/useCare";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
+import { MIRA_STREAM_COPY } from "@/features/diagnostic/lib/stream-copy";
 import { ApiError } from "@/lib/api/client";
 import type { Consent, SecureMessage } from "@/lib/api/patient-types";
 import { fill } from "@/lib/i18n/patient";
@@ -82,7 +84,8 @@ export function MessagesPanel() {
   const [chosen, setChosen] = useState<string | null>(null);
   const assignmentId = open.find((consent) => consent.assignmentId === chosen)?.assignmentId ?? open[0]?.assignmentId ?? null;
   const conversation = useConversation(assignmentId);
-  const { send, sending } = useSendMessage();
+  const { send, sending, support, hideSupport } = useSendMessage();
+  const { language } = useLanguage();
   const [draft, setDraft] = useState("");
   const [problem, setProblem] = useState<"failed" | "closed" | null>(null);
   const thread = useRef<HTMLOListElement>(null);
@@ -156,6 +159,8 @@ export function MessagesPanel() {
           <strong className="">{copy.sosHint}</strong>
         </p>
       </div>
+
+      {support && <SupportCard resources={support} labels={MIRA_STREAM_COPY[language].support} onHide={hideSupport} />}
 
       {conversation.error && !conversation.data ? (
         <ErrorState message={copy.loadError} onRetry={() => void conversation.refresh()} />
