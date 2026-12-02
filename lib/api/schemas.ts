@@ -6,7 +6,7 @@ import type { AuthTokens } from "./tokens";
  * Runtime checks for the payloads the app cannot do without (the session, the profile, Mira's result).
  * Each schema is typed against the app's own type, so the compiler keeps the two in step.
  */
-export type Schema<T> = z.ZodType<T, z.ZodTypeDef, unknown>;
+export type Schema<T> = z.ZodType<T>;
 
 const sessionUserSchema = z.object({ id: z.string(), nickname: z.string() });
 
