@@ -1,18 +1,39 @@
 import { ApiError } from "@/lib/api/errors";
 import { familyCopy } from "./copy";
-import type { CheckinInput, Localized, MethodApplied, MethodLog, ObsField, Permissions, Report, RoomSceneConfig, Source, StrainBand, WellbeingDay } from "./api";
+import type { CheckinInput, Localized, MethodApplied, MethodLog, ObsField, Overview, Permissions, RoomSceneConfig, Source, StrainBand, WellbeingDay } from "./api";
 
-export type FamilyTab = "overview" | "checkin" | "journal" | "progress" | "resources" | "room" | "safety";
+export type FamilyTab = "today" | "space" | "progress" | "crisis";
+/** The parts of "Today" that open one at a time. */
+export type TodaySection = "evening" | "checkin" | "journal";
 
 /** Tabs follow what the clinician granted. Hiding is for clarity only: the API refuses anything not granted anyway. */
 export function visibleTabs(p: Permissions): FamilyTab[] {
-  const tabs: FamilyTab[] = ["overview"];
-  if (p.canCheckin) tabs.push("checkin");
-  if (p.canJournal) tabs.push("journal");
+  const tabs: FamilyTab[] = ["today"];
+  if (p.canViewResources) tabs.push("space"); // the API gates the room planner with the same permission
   if (p.canViewReports) tabs.push("progress");
-  if (p.canViewResources) tabs.push("resources", "room"); // the API gates the room planner with the same permission
-  if (p.canUseSafetyPlan) tabs.push("safety");
+  if (p.canUseSafetyPlan) tabs.push("crisis");
   return tabs;
+}
+
+export type GestureKey = "observe" | "safety" | "note";
+export interface Gesture { key: GestureKey; done: boolean; tab: FamilyTab }
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** What looks after the child right now, read from server state only, and only for what the clinician granted. */
+export function protectionGestures(o: Overview, now = Date.now()): Gesture[] {
+  const p = o.access.permissions;
+  const gestures: Gesture[] = [];
+  if (p.canCheckin) gestures.push({ key: "observe", done: o.todayRecorded, tab: "today" });
+  if (p.canUseSafetyPlan) gestures.push({ key: "safety", done: !o.attention.some((a) => a.code === "SAFETY_PLAN_NO_EMERGENCY_NUMBER"), tab: "crisis" });
+  if (p.canJournal) gestures.push({ key: "note", done: o.recentNotes.some((n) => now - Date.parse(n.createdAt) < WEEK_MS), tab: "today" });
+  return gestures;
+}
+
+/** The period of a report: `days` local days ending on `today`. */
+export function reportRange(days: number, today: string): { from: string; to: string } {
+  const start = new Date(`${today}T12:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - (days - 1));
+  return { from: start.toISOString().slice(0, 10), to: today };
 }
 
 export type FieldAnswer = { value: number | null; source: Exclude<Source, "UNKNOWN"> };
@@ -127,60 +148,41 @@ export function breathPhase(elapsedSeconds: number): { phase: "inhale" | "hold" 
   return { phase: PHASES[Math.floor(s / 4) % 3], remaining: 4 - (s % 4) };
 }
 
-export type Adherence = Record<string, { done: number; partly: number; notToday: number }>;
-
-/**
- * The clinical follow-up in plain numbers. Deliberately has no journal text, no parent note and no journal themes:
- * only counts. Adherence is summed across every method.
- */
-export function buildClinicalSummary(report: Report, methodsMeta: { adherence: Adherence }) {
-  const { summary } = report;
-  const methods = Object.values(methodsMeta.adherence).reduce(
-    (total, m) => ({ done: total.done + m.done, partly: total.partly + m.partly, notToday: total.notToday + m.notToday }),
-    { done: 0, partly: 0, notToday: 0 },
-  );
-  return {
-    from: report.from,
-    to: report.to,
-    generatedAt: report.generatedAt,
-    disclaimer: report.disclaimer,
-    daysObserved: summary.daysObserved,
-    sleep: { range: summary.sleepRange, hours: summary.averages.sleepHours ?? null, quality: summary.averages.sleepQuality ?? null },
-    difficulties: summary.difficulties,
-    behaviors: summary.behaviors,
-    methods,
-    flaggedForReview: summary.journal.flaggedForReview,
-  };
+// ---------- Face levels (1 = lowest, 5 = best) drawn by <Face>; the number stays the source of truth
+/** Parent strain on 0..10 (higher is worse) mapped to a 1..5 face where 5 is calmest. */
+export function strainLevel(n: number | null): 1 | 2 | 3 | 4 | 5 | null {
+  if (n === null || !(n >= 0 && n <= 10)) return null;
+  if (n <= 2) return 5;
+  if (n <= 4) return 4;
+  if (n <= 6) return 3;
+  if (n <= 8) return 2;
+  return 1;
 }
 
-// ---------- Emoji reads of the scales (the number stays the source of truth; the emoji is a visual aid)
-export const SCALE_EMOJI: Record<"mood" | "energy" | "focus" | "sleepQuality" | "transitions", [string, string, string, string, string]> = {
-  mood: ["😢", "😕", "😐", "🙂", "😄"],
-  energy: ["🪫", "😴", "😐", "🙂", "⚡"],
-  focus: ["😵‍💫", "🌀", "😐", "🙂", "🎯"],
-  sleepQuality: ["😫", "😪", "😐", "🙂", "😌"],
-  transitions: ["😣", "😟", "😐", "🙂", "🌈"],
-};
-
-/** The emoji for a 1..5 child answer, or "" when unset, out of range, or the field has no emoji set. */
-export function scaleEmoji(field: ObsField, value: number | null): string {
-  const set = (SCALE_EMOJI as Partial<Record<ObsField, readonly string[]>>)[field];
-  if (!set || value === null || !(value >= 1 && value <= 5)) return "";
-  return set[Math.round(value) - 1] ?? "";
+/** Strain band mapped to a 1..5 face; UNKNOWN or missing band gives null. */
+export function bandLevel(band?: StrainBand | null): 1 | 2 | 3 | 4 | 5 | null {
+  switch (band) {
+    case "OK": return 5;
+    case "WATCH": return 3;
+    case "FATIGUED": return 2;
+    case "EXHAUSTED": return 1;
+    default: return null;
+  }
 }
 
-/** Parent strain on 0..10 (higher is worse): 0-2 calm, 3-4 fine, 5-6 neutral, 7-8 heavy, 9-10 very heavy. */
-export function strainEmoji(n: number | null): string {
-  if (n === null || !(n >= 0 && n <= 10)) return "";
-  if (n <= 2) return "😌";
-  if (n <= 4) return "🙂";
-  if (n <= 6) return "😐";
-  if (n <= 8) return "😣";
-  return "😫";
+/** The last 7 local days, oldest first, ending today; each with the mood recorded that day (or null). */
+export function weekMoods(observations: { date: string; mood: number | null }[], today = localDate()): { date: string; mood: number | null; recorded: boolean }[] {
+  const { from } = reportRange(7, today);
+  const start = new Date(`${from}T12:00:00Z`);
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = new Date(start);
+    day.setUTCDate(start.getUTCDate() + i);
+    const date = day.toISOString().slice(0, 10);
+    const hits = observations.filter((o) => o.date.slice(0, 10) === date);
+    const withMood = hits.find((o) => o.mood !== null);
+    return { date, mood: withMood?.mood ?? null, recorded: hits.length > 0 };
+  });
 }
-
-const BAND_EMOJI: Record<StrainBand, string> = { OK: "😌", WATCH: "😐", FATIGUED: "😣", EXHAUSTED: "😫", UNKNOWN: "🌱" };
-export const bandEmoji = (band?: StrainBand | null): string => (band ? BAND_EMOJI[band] : "🌱");
 
 /** Day heading for a journal entry: "Today", "Yesterday", or the long local date. `today` is the parent's local day. */
 export function dayLabel(iso: string, lang: "en" | "ar", today = localDate()): string {

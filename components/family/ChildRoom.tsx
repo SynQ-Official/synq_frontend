@@ -10,9 +10,9 @@ import { pickLocalized, sceneAppearance } from "@/lib/family/logic";
 import { FOOTPRINT, kelvinToHex, WALL_COLORS } from "@/lib/parent-pack/room";
 import { ROOM_ITEMS, type RoomConfig, type RoomItemKey } from "@/lib/parent-pack/types";
 import { cn } from "@/lib/utils";
-import { Card, LoadError, useFamilyCopy, useLoad } from "./FamilyShell";
+import { Card, CardTitle, Empty, LoadError, skeletonClass, useFamilyCopy, useLoad } from "./ui";
 
-const RoomScene = dynamic(() => import("@/components/parent-pack/RoomScene"), { ssr: false, loading: () => <div className="size-full animate-pulse bg-teal-50/40" /> });
+const RoomScene = dynamic(() => import("@/components/parent-pack/RoomScene"), { ssr: false, loading: () => <div className="size-full animate-pulse bg-surface-muted" /> });
 
 let webglSupport: boolean | undefined;
 function hasWebGL(): boolean {
@@ -44,20 +44,20 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 /**
  * The child's room, generated automatically from the answers recorded (no manual editing). Suggestion only.
  */
-export function ChildRoom({ childId }: { childId: string }) {
+export function ChildRoom({ childId, allowNoise }: { childId: string; allowNoise: boolean }) {
   const { t } = useFamilyCopy();
   const recs = useLoad(() => familyApi.recommendations(childId), [childId]);
   if (recs.error) return <LoadError error={recs.error} retry={recs.reload} />;
-  if (recs.loading) return <div className="lm-glass h-[38rem] animate-pulse" aria-busy aria-label={t.loading} />;
+  if (recs.loading) return <div className={cn(skeletonClass, "h-[38rem]")} aria-busy aria-label={t.loading} />;
   const scene = recs.data?.data.roomScene;
   if (!scene) return <LoadError error={undefined} retry={recs.reload} />;
-  return <RoomSuggestion scene={scene} />;
+  return <RoomSuggestion scene={scene} allowNoise={allowNoise} />;
 }
 
 const isRoomKey = (k: string | null): k is RoomItemKey => !!k && (ROOM_ITEMS as readonly string[]).includes(k);
 
 /** The suggested room: the same 3D room with the suggested look. Hotspots select in 3D and in the list, both ways. Suggestion only. */
-function RoomSuggestion({ scene }: { scene: RoomSceneConfig }) {
+function RoomSuggestion({ scene, allowNoise }: { scene: RoomSceneConfig; allowNoise: boolean }) {
   const { t, lang } = useFamilyCopy();
   const copy = t.suggest;
   const [evening, setEvening] = useState(false);
@@ -65,7 +65,6 @@ function RoomSuggestion({ scene }: { scene: RoomSceneConfig }) {
   const webgl = useWebGL();
   const objectPoints = scene.objects.flatMap((o) => (o.hotspot ? [{ key: o.id as string, hotspot: o.hotspot }] : []));
   const points = [...objectPoints, ...scene.environment.hotspots.map((hotspot, i) => ({ key: `env:${i}`, hotspot }))];
-  const active = points.find((p) => p.key === selected) ?? null;
   const marked = objectPoints.flatMap((p) => (isRoomKey(p.key) ? [p.key] : []));
   const sceneSelected = isRoomKey(selected) ? selected : null;
   const plan = <RoomPlan2D room={scene.room} selected={sceneSelected} onSelect={setSelected} />;
@@ -74,42 +73,43 @@ function RoomSuggestion({ scene }: { scene: RoomSceneConfig }) {
     <div className="space-y-4">
       <p className="max-w-2xl text-sm leading-relaxed text-ink-muted">{copy.lead}</p>
       <Card className="flex min-w-0 flex-col overflow-hidden p-0 sm:p-0">
-        <div className="relative h-[min(60vh,32rem)] min-h-72 w-full bg-gradient-to-b from-teal-50/80 via-white/60 to-sage-50/70">
-          {webgl === null ? <div className="size-full animate-pulse bg-canvas" /> : webgl ? (
+        <div className="relative h-[min(60vh,32rem)] min-h-72 w-full bg-surface-muted">
+          {webgl === null ? <div className="size-full animate-pulse bg-surface-muted" /> : webgl ? (
             <SceneBoundary fallback={plan}>
               <RoomScene config={scene.room} appearance={sceneAppearance(scene, evening)} hotspots={marked} selected={sceneSelected} onSelect={setSelected} />
             </SceneBoundary>
           ) : plan}
-          <div role="group" aria-label={copy.tab} className="absolute end-3 top-3 flex gap-1 rounded-full bg-white/85 p-1 shadow-sm ring-1 ring-line backdrop-blur">
-            <Button size="sm" variant={evening ? "ghost" : "default"} aria-pressed={!evening} onClick={() => setEvening(false)}>{copy.day}</Button>
-            <Button size="sm" variant={evening ? "default" : "ghost"} aria-pressed={evening} onClick={() => setEvening(true)}>{copy.evening}</Button>
+          <div role="group" aria-label={copy.tab} className="absolute end-3 top-3 flex gap-1 rounded-lg border border-line bg-white p-1">
+            <Button size="sm" className="min-h-11 rounded-lg" variant={evening ? "ghost" : "default"} aria-pressed={!evening} onClick={() => setEvening(false)}>{copy.day}</Button>
+            <Button size="sm" className="min-h-11 rounded-lg" variant={evening ? "default" : "ghost"} aria-pressed={evening} onClick={() => setEvening(true)}>{copy.evening}</Button>
           </div>
-          {evening && <EveningSound />}
+          {/* Coloured noise is ADHD only, as for the child's own player. */}
+          {evening && allowNoise && <EveningSound />}
         </div>
       </Card>
 
-      {active && (
-        <Card tone="calm">
-          <h3 className="text-sm ">{pickLocalized(active.hotspot.title, lang)}</h3>
-          <p className="mt-1 text-sm">{pickLocalized(active.hotspot.reason, lang)}</p>
-          {active.hotspot.count !== null && <p className="mt-2 text-xs text-ink-muted">{copy.noteDays(active.hotspot.count)}</p>}
+      <section aria-labelledby="room-points">
+        <Card>
+          <CardTitle id="room-points" icon={Lightbulb} title={copy.points} subtitle={points.length ? copy.pointsLead : undefined} />
+          {points.length === 0 ? <Empty icon={Lightbulb}>{copy.noPoints}</Empty> : (
+            <ol className="grid gap-3 md:grid-cols-2">
+              {points.map((p, i) => (
+                <li key={p.key}>
+                  <button type="button" aria-pressed={selected === p.key} onClick={() => setSelected(p.key)}
+                    className={cn("flex h-full w-full items-start gap-3 rounded-2xl border p-4 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500",
+                      selected === p.key ? "border-teal-700 bg-teal-50" : "border-line bg-white hover:border-teal-300")}>
+                    <span aria-hidden className={cn("inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums", selected === p.key ? "bg-teal-700 text-white" : "bg-teal-50 text-teal-800")}>{i + 1}</span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium text-ink">{pickLocalized(p.hotspot.title, lang)}</span>
+                      <span className="mt-1 block text-sm leading-relaxed text-ink-soft">{pickLocalized(p.hotspot.reason, lang)}</span>
+                      {p.hotspot.count !== null && <span className="mt-2 block text-xs text-ink-muted">{copy.noteDays(p.hotspot.count)}</span>}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
         </Card>
-      )}
-
-      <section aria-label={copy.points} className="space-y-2">
-        <h3 className="text-sm ">{copy.points}</h3>
-        {points.length === 0 ? <p className="text-xs text-ink-muted">{copy.noPoints}</p> : (
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {points.map((p) => (
-              <li key={p.key}>
-                <button type="button" aria-pressed={selected === p.key} onClick={() => setSelected(p.key)}
-                  className={cn("lm-inset w-full px-4 py-3 text-start text-sm", selected === p.key && "border-teal-600 bg-white")}>
-                  {pickLocalized(p.hotspot.title, lang)}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
       <p className="text-xs text-ink-muted">{copy.notice}</p>
     </div>
@@ -122,8 +122,8 @@ function EveningSound() {
   const { supported, playing, toggle, volume, setVolume } = useBrownNoise();
   if (!supported) return null;
   return (
-    <div className="absolute bottom-3 start-3 flex items-center gap-2 rounded-full bg-white/85 p-1.5 pe-4 shadow-sm ring-1 ring-line backdrop-blur">
-      <Button size="sm" aria-pressed={playing} onClick={toggle}>
+    <div className="absolute bottom-3 start-3 flex items-center gap-2 rounded-lg border border-line bg-white p-1.5 pe-4">
+      <Button size="sm" className="min-h-11 rounded-lg" aria-pressed={playing} onClick={toggle}>
         {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
         {playing ? t.sound.pause : t.sound.play}
       </Button>
@@ -147,11 +147,11 @@ function RoomStats({ room, className }: { room: RoomConfig; className?: string }
     { icon: Sofa, label: t.overview.room.pieces, value: <span dir="ltr">{shown} / {ROOM_ITEMS.length}</span> },
   ];
   return (
-    <dl className={cn("grid grid-cols-3 divide-x divide-line/70 rtl:divide-x-reverse", className)}>
+    <dl className={cn("grid grid-cols-3 divide-x divide-line", className)}>
       {stats.map(({ icon: Icon, label, value }) => (
         <div key={label} className="min-w-0 px-3 py-3 sm:px-5">
           <dt className="flex items-center gap-1.5 text-xs leading-tight text-ink-muted"><Icon aria-hidden className="size-3.5 shrink-0" /><span>{label}</span></dt>
-          <dd className="mt-1 text-sm  leading-snug tabular-nums">{value}</dd>
+          <dd className="mt-1 text-sm font-medium leading-snug tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>
@@ -169,10 +169,10 @@ export function RoomPreviewCard({ childId, onOpen, className }: { childId: strin
     <Card className={cn("flex min-w-0 flex-col overflow-hidden p-0 sm:p-0", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 pb-3 pt-5 sm:px-6 sm:pt-6">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-base "><BedDouble aria-hidden className="size-[1.1rem] text-teal-700" />{copy.title}</h2>
+          <h2 className="flex items-center gap-2 text-base font-semibold"><BedDouble aria-hidden strokeWidth={1.75} className="size-[1.1rem] text-teal-700" />{copy.title}</h2>
           <p className="mt-1 text-sm text-ink-muted">{copy.lead}</p>
         </div>
-        <Button onClick={onOpen}>{copy.open}<ArrowRight aria-hidden className="rtl:-scale-x-100" /></Button>
+        <Button className="min-h-11 rounded-lg" onClick={onOpen}>{copy.open}<ArrowRight aria-hidden className="rtl:-scale-x-100" /></Button>
       </div>
       <RoomLive childId={childId} onOpen={onOpen} className="min-h-72 flex-1" />
     </Card>
@@ -185,20 +185,20 @@ export function RoomLive({ childId, onOpen, className }: { childId: string; onOp
   const recs = useLoad(() => familyApi.recommendations(childId), [childId]);
   const webgl = useWebGL();
   const scene = recs.data?.data.roomScene;
-  if (recs.loading) return <div className={cn("animate-pulse bg-teal-50/40", className)} aria-busy aria-label={t.loading} />;
+  if (recs.loading) return <div className={cn("animate-pulse bg-surface-muted", className)} aria-busy aria-label={t.loading} />;
   if (!scene) return <div className={cn("p-5", className)}><LoadError error={recs.error} retry={recs.reload} /></div>;
   const room = scene.room;
   const plan = <RoomPlan2D room={room} selected={null} onSelect={onOpen} />;
   return (
     <>
-      <div className={cn("relative bg-gradient-to-b from-teal-50/70 via-white/50 to-sage-50/70", className)}>
+      <div className={cn("relative bg-surface-muted", className)}>
         <div className="absolute inset-0">
-          {webgl === null ? <div className="size-full animate-pulse bg-teal-50/40" aria-busy aria-label={t.loading} />
+          {webgl === null ? <div className="size-full animate-pulse bg-surface-muted" aria-busy aria-label={t.loading} />
             : webgl ? <SceneBoundary fallback={plan}><RoomScene config={room} appearance={sceneAppearance(scene, false)} preview /></SceneBoundary> : plan}
         </div>
-        <p className="pointer-events-none absolute start-3 top-3 rounded-full bg-white/85 px-3 py-1.5 text-xs font-medium text-ink-soft shadow-sm ring-1 ring-line backdrop-blur">{t.suggest.tab}</p>
+        <p className="pointer-events-none absolute start-3 top-3 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink-soft">{t.suggest.tab}</p>
       </div>
-      <RoomStats room={room} className="border-t border-line/70" />
+      <RoomStats room={room} className="border-t border-line" />
     </>
   );
 }

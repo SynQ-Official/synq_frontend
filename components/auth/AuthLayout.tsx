@@ -26,8 +26,8 @@ export function AuthLayout({ children, audience = "patient" }: { children: React
   const scope = useLanguageTransition<HTMLElement>();
 
   return (
-    <div dir={direction} className={cn(homeSerif.variable, "relative isolate flex min-h-dvh flex-col overflow-x-clip bg-canvas text-ink")}>
-      <AuthBackdrop />
+    <div dir={direction} data-portal={audience === "parent" ? "family" : undefined} className={cn(homeSerif.variable, "relative isolate flex min-h-dvh flex-col overflow-x-clip bg-canvas text-ink")}>
+      {audience !== "parent" && <AuthBackdrop />}
       {/* Validation and sign-in failures surface here as well as inline, so they are never missed. */}
       <Toaster position="top-center" richColors closeButton dir={direction} />
 

@@ -36,7 +36,8 @@ export interface Observation {
   id: string;
   date: string;
   mood: number | null; energy: number | null; focus: number | null; sleepHours: number | null; sleepQuality: number | null; transitions: number | null;
-  difficulties: string[]; behaviors: string[]; medication: string | null;
+  difficulties: string[]; behaviors: string[]; medication: MedicationAnswer | null;
+  crisisIntensity?: number | null;
   sources: Partial<Record<ObsField, Source>>;
   respondent: "PARENT";
   updatedAt?: string;
@@ -101,7 +102,7 @@ export interface SafetyPlan { contacts: SafetyContact[]; emergencyNumber: string
 export interface ParentProfile { id: string; email: string; firstName: string; lastName: string; phoneNumber: string | null; language: "EN" | "AR"; /** False while the address is unconfirmed. Absent on older answers. */ isEmailVerified?: boolean }
 export interface Consent { id: string; purpose: string; version: string; grantedAt: string; withdrawnAt: string | null; childId: string | null; childFirstName: string | null }
 
-export type CheckinInput = Partial<Record<ObsField, number | null>> & { date?: string; difficulties?: string[]; behaviors?: string[]; sources?: Partial<Record<ObsField, Source>> };
+export type CheckinInput = Partial<Record<ObsField, number | null>> & { date?: string; difficulties?: string[]; behaviors?: string[]; medication?: MedicationAnswer | null; sources?: Partial<Record<ObsField, Source>> };
 
 // ---------- Parent wellbeing, personal journal, support (the parent's own space, outside any child)
 export type StrainBand = "UNKNOWN" | "OK" | "WATCH" | "FATIGUED" | "EXHAUSTED";
@@ -118,7 +119,30 @@ export type MethodApplied = "DONE" | "PARTLY" | "NOT_TODAY";
 export interface MethodLog { resourceId: string; date: string; applied: MethodApplied }
 export interface Localized { en: string; ar: string }
 export type SupportKind = "action" | "video" | "activity" | "room" | "resource";
-export type SupportFormat = "ACTION" | "VIDEO" | "ACTIVITY" | "ROOM" | "DOCUMENT" | "LINK";
+export type SupportFormat = "ACTION" | "VIDEO" | "ACTIVITY" | "ROOM" | "DOCUMENT" | "LINK" | "SCRIPT";
+
+// ---------- Evening journal, SOS, clinical report, sounds
+export type MedicationAnswer = "AS_PLANNED" | "PARTLY" | "MISSED" | "REFUSED" | "NOT_APPLICABLE";
+export interface EveningInput { date: string; sleepQuality: number | null; medication: MedicationAnswer | null; crisisIntensity: number | null; sleepHours?: number; note?: string }
+export interface SosKit {
+  childId: string; firstName: string | null; emergencyNumber: string | null; emergencyResources: string[];
+  plan: SafetyPlan | null; scripts: SupportItem[]; canAlert: boolean; notice: Localized;
+}
+export interface SosAlertResult { careTeamAlerted: boolean; delivery: string; emergencyResources: string[]; notice: Localized }
+export interface Ambience { id: string; category: string; label: Localized; url: string }
+export interface ClinicalReportData {
+  from: string; to: string; generatedAt: string;
+  summary: {
+    periodDays: number;
+    adherence: { percent: number | null; taken: number; daysReported: number };
+    crisis: { days: number; daysReported: number };
+    sosCount: number;
+    sleep: { averageHours: number | null; hoursDays: number; averageQuality: number | null; qualityDays: number };
+  };
+  series: { date: string; sleepHours: number | null; sleepQuality: number | null; crisisIntensity: number | null; sosCount: number }[];
+  criticalEvents: { date: string; crisisIntensity: number | null; sos: { openedAt: string; durationSec: number | null; alerted: boolean }[]; notes: string[] }[];
+  caregiver: { shared: boolean; latest: { date: string; band: StrainBand } | null; days: { date: string; band: StrainBand }[] };
+}
 /** Why a suggestion is shown. Tags use the clinician-approved vocabulary (e.g. `sleep`, `low-effort`). */
 export type SupportReason = { code: "difficulty"; tag: string; count: number | null } | { code: "parent_strain" } | { code: "low_effort" } | { code: "method_hard_to_apply" };
 export interface SupportItem { id: string; kind: SupportKind; format: SupportFormat; title: Localized; summary: Localized; url: string | null; condition: "ADHD" | "BIPOLAR" | "PSYCHOSIS" | null; reasons: SupportReason[] }
@@ -139,7 +163,7 @@ export interface RoomSceneConfig {
   room: RoomConfig;
   objects: SceneObject[];
 }
-export interface Recommendations { room: SupportItem[]; activities: SupportItem[]; resources: SupportItem[]; roomScene: RoomSceneConfig | null }
+export interface Recommendations { room: SupportItem[]; activities: SupportItem[]; resources: SupportItem[]; roomScene: RoomSceneConfig | null; tonight?: { code: "CALM_EVENING" | "SLEEP_WIND_DOWN" } | null }
 export interface Sharing { shareWellbeingWithClinician: boolean; grantedAt: string | null }
 
 const child = (id: string) => `/parent/children/${encodeURIComponent(id)}`;
@@ -183,6 +207,14 @@ export const familyApi = {
   resources: (id: string) => familyRequest<ResourcesResponse>("GET", `${child(id)}/resources`),
   safetyPlan: (id: string) => familyRequest<{ data: SafetyPlan | null; emergencyResources: string[] }>("GET", `${child(id)}/safety-plan`),
   saveSafetyPlan: (id: string, plan: SafetyPlan) => familyRequest<One<SafetyPlan>>("PUT", `${child(id)}/safety-plan`, plan),
+
+  saveEvening: (id: string, input: EveningInput) => familyRequest<{ data: Observation; note: FamilyNote | null }>("PUT", `${child(id)}/evening`, input),
+  sosKit: (id: string) => familyRequest<One<SosKit>>("GET", `${child(id)}/sos/kit`),
+  sosOpen: (id: string, input: { id: string; openedAt: string; date: string }) => familyRequest<unknown>("POST", `${child(id)}/sos`, input),
+  sosClose: (id: string, eventId: string, closedAt: string) => familyRequest<unknown>("PATCH", `${child(id)}/sos/${encodeURIComponent(eventId)}`, { closedAt }),
+  sosAlert: (id: string, eventId: string) => familyRequest<One<SosAlertResult>>("POST", `${child(id)}/sos/${encodeURIComponent(eventId)}/alert`),
+  clinicalReport: (id: string, from: string, to: string) => familyRequest<One<ClinicalReportData>>("GET", `${child(id)}/clinical-report`, undefined, { from, to }),
+  ambiences: (id: string) => familyRequest<{ data: Ambience[] }>("GET", `${child(id)}/ambiences`),
 
   wellbeing: (days = 30) => familyRequest<{ data: WellbeingDay[] }>("GET", "/parent/wellbeing", undefined, { days }),
   saveWellbeing: (input: WellbeingInput) => familyRequest<One<WellbeingDay>>("PUT", "/parent/wellbeing", input),

@@ -2,7 +2,7 @@
 
 import type { SupportReason } from "@/lib/family/api";
 import { reasonLines } from "@/lib/family/reasons";
-import { useFamilyCopy } from "./FamilyShell";
+import { useFamilyCopy } from "./ui";
 
 /** Explains a suggestion in the reader's language. Renders nothing without reasons. */
 export function WhySuggested({ reasons }: { reasons: SupportReason[] }) {

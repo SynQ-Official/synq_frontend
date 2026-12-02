@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { EmergencyNumbers } from "@/components/help/EmergencyNumbers";
-import { familyApi, type ChildLink } from "@/lib/family/api";
-import { breathPhase } from "@/lib/family/logic";
+import { familyApi, type SosKit } from "@/lib/family/api";
+import { breathPhase, localDate, pickLocalized } from "@/lib/family/logic";
+import { cachedKits, flushSos, recordSosClose, recordSosOpen, refreshKits } from "@/lib/family/sos";
 import { telHref } from "@/lib/patient/sos";
-import { Notice, SecondaryButton, useFamilyCopy, useLoad } from "./FamilyShell";
+import { Notice, PrimaryButton, SecondaryButton, useFamilyCopy } from "./ui";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 const subscribeMotion = (onChange: () => void) => {
@@ -16,14 +17,35 @@ const subscribeMotion = (onChange: () => void) => {
 };
 const readMotion = () => window.matchMedia(REDUCED_MOTION).matches;
 
-/** Calm full-screen mode: breathing, the child's safety plan, and the emergency numbers (always shown). */
-export function SosMode({ onClose }: { onClose: () => void }) {
+/**
+ * Calm full-screen mode: breathing, the care path's script, the emergency numbers and the safety plan. It renders at once
+ * from the cached copy; the network only refreshes it. The opening is recorded; the clinician is alerted only on demand.
+ */
+export function SosMode({ onClose, currentChildId }: { onClose: () => void; currentChildId?: string }) {
   const { t, lang, dir } = useFamilyCopy();
   const dialog = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
-  const kids = useLoad(() => familyApi.children().then((r) => r.data.filter((c) => c.status === "ACTIVE")), []);
+  const [openedAt] = useState(() => new Date());
+  const [kits, setKits] = useState<SosKit[]>(cachedKits);
+  const [chosen, setChosen] = useState(currentChildId);
+  const childId = chosen ?? (kits.length === 1 ? kits[0].childId : undefined);
+  const kit = kits.find((k) => k.childId === childId);
+  const [eventId, setEventId] = useState<string | null>(null);
+  const recorded = useRef<string | null>(null);
 
-  useEffect(() => { onCloseRef.current = onClose; });
+  useEffect(() => { void refreshKits().then(setKits); }, []);
+  // Recorded as soon as the child is known, with the time SOS was opened. The ref keeps it to one record.
+  useEffect(() => {
+    if (!childId || recorded.current) return;
+    recorded.current = recordSosOpen(childId, openedAt, localDate(openedAt));
+    setEventId(recorded.current);
+  }, [childId, openedAt]);
+
+  const close = () => {
+    if (recorded.current) recordSosClose(recorded.current);
+    onClose();
+  };
+  useEffect(() => { onCloseRef.current = close; });
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     const body = document.body;
@@ -54,24 +76,45 @@ export function SosMode({ onClose }: { onClose: () => void }) {
     <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="sos-title" dir={dir} className="fixed inset-0 z-[80] overflow-y-auto bg-canvas text-ink">
       <div className="mx-auto w-full max-w-2xl space-y-8 px-4 pb-12 pt-6 sm:px-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="sos-title" className="text-title tracking-[-0.02em]">{t.sos.title}</h2>
-          <SecondaryButton data-sos-close onClick={onClose}>{t.sos.close}</SecondaryButton>
+          <h2 id="sos-title" className="text-2xl font-semibold text-balance sm:text-[1.75rem]">{t.sos.title}</h2>
+          <SecondaryButton data-sos-close onClick={close}>{t.sos.close}</SecondaryButton>
         </div>
         <p className="max-w-xl text-sm leading-relaxed text-ink-muted">{t.sos.lead}</p>
 
         <Breathing />
 
-        <section aria-labelledby="sos-plan" className="space-y-4">
-          <h3 id="sos-plan" className="text-base">{t.sos.plan}</h3>
-          {kids.error ? <Notice kind="info">{t.sos.planError}</Notice> : kids.loading ? <p className="text-sm text-ink-muted">{t.loading}</p> : (
-            kids.data?.map((child) => <ChildPlan key={child.childId} child={child} />)
-          )}
-        </section>
+        {kits.length > 1 && !childId && (
+          <fieldset className="space-y-2">
+            <legend className="text-base font-semibold">{t.sos.choose}</legend>
+            <div className="flex flex-wrap gap-2">{kits.map((k) => <SecondaryButton key={k.childId} type="button" onClick={() => setChosen(k.childId)}>{k.firstName}</SecondaryButton>)}</div>
+          </fieldset>
+        )}
+
+        {kit && kit.scripts.length > 0 && (
+          <section aria-labelledby="sos-script" className="space-y-3">
+            <h3 id="sos-script" className="text-base font-semibold">{t.sos.script}</h3>
+            {kit.scripts.map((s) => (
+              <div key={s.id} className="rounded-[var(--radius-card)] border border-line bg-white p-4">
+                <h4 className="text-sm font-semibold" dir="auto">{pickLocalized(s.title, lang)}</h4>
+                <p className="mt-2 whitespace-pre-line text-base leading-relaxed" dir="auto">{pickLocalized(s.summary, lang)}</p>
+              </div>
+            ))}
+          </section>
+        )}
 
         <section aria-labelledby="sos-numbers" className="space-y-3">
-          <h3 id="sos-numbers" className="text-base">{t.sos.emergency}</h3>
+          <h3 id="sos-numbers" className="text-base font-semibold">{t.sos.emergency}</h3>
           <p className="text-sm text-ink-muted">{t.sos.emergencyLead}</p>
+          {kit?.emergencyNumber && <PrimaryButtonLink phone={kit.emergencyNumber} label={t.sos.familyNumber} />}
           <EmergencyNumbers language={lang} headingLevel={3} />
+        </section>
+
+        {eventId && childId && kit?.canAlert !== false && <AlertClinician key={eventId} childId={childId} eventId={eventId} />}
+
+        <section aria-labelledby="sos-plan" className="space-y-4">
+          <h3 id="sos-plan" className="text-base font-semibold">{t.sos.plan}</h3>
+          {kits.length === 0 ? <Notice kind="info">{t.sos.planError}</Notice>
+            : kits.filter((k) => !childId || k.childId === childId).map((k) => <ChildPlan key={k.childId} kit={k} />)}
         </section>
       </div>
     </div>,
@@ -79,8 +122,40 @@ export function SosMode({ onClose }: { onClose: () => void }) {
   );
 }
 
+function PrimaryButtonLink({ phone, label }: { phone: string; label: string }) {
+  const href = telHref(phone);
+  const text = <>{label}: <bdi dir="ltr">{phone}</bdi></>;
+  return href
+    ? <a href={href} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-rose-700 px-5 text-sm font-semibold text-white hover:bg-rose-800">{text}</a>
+    : <p className="text-sm">{text}</p>;
+}
+
+/** The explicit alert. Never queued for later: the parent is told at once whether it left and whether someone got it. */
+function AlertClinician({ childId, eventId }: { childId: string; eventId: string }) {
+  const { t } = useFamilyCopy();
+  const [state, setState] = useState<"idle" | "alerting" | "alerted" | "notDelivered" | "offline">("idle");
+  const send = async () => {
+    setState("alerting");
+    try {
+      await flushSos();
+      const { data } = await familyApi.sosAlert(childId, eventId);
+      setState(data.careTeamAlerted && data.delivery !== "ALERT_UNROUTED" ? "alerted" : "notDelivered");
+    } catch {
+      setState("offline");
+    }
+  };
+  return (
+    <section className="space-y-2">
+      <PrimaryButton type="button" onClick={() => void send()} disabled={state === "alerting" || state === "alerted"}>{state === "alerting" ? t.sos.alerting : t.sos.alert}</PrimaryButton>
+      <p className="text-sm text-ink-muted">{t.sos.alertHint}</p>
+      {state === "alerted" && <Notice kind="ok">{t.sos.alerted}</Notice>}
+      {(state === "notDelivered" || state === "offline") && <Notice kind="error">{t.sos[state]}</Notice>}
+    </section>
+  );
+}
+
 /** The 4-4-4 breathing circle. Under reduced motion it does not scale: only the label and countdown remain. */
-function Breathing() {
+export function Breathing() {
   const { t } = useFamilyCopy();
   const reduced = useSyncExternalStore(subscribeMotion, readMotion, () => false);
   const [elapsed, setElapsed] = useState(0);
@@ -98,7 +173,7 @@ function Breathing() {
       <div aria-hidden className="flex size-56 items-center justify-center sm:size-64">
         <div
           style={{ transform: reduced ? undefined : `scale(${scale})` }}
-          className="size-full rounded-full bg-gradient-to-br from-teal-200 to-sage-200 shadow-brand ease-linear transition-transform duration-1000"
+          className="size-full rounded-full border-8 border-teal-200 bg-teal-100 ease-linear transition-transform duration-1000"
         />
       </div>
       <p className="text-xl">{t.sos[phase]}</p>
@@ -107,36 +182,33 @@ function Breathing() {
   );
 }
 
-/** One active child's plan: warning signs, agreed steps, contacts (tel links with visible numbers), and API resources. */
-function ChildPlan({ child }: { child: ChildLink }) {
+/** One child's cached plan: warning signs, agreed steps, contacts (tel links with visible numbers), and API resources. */
+function ChildPlan({ kit }: { kit: SosKit }) {
   const { t } = useFamilyCopy();
-  const res = useLoad(() => familyApi.safetyPlan(child.childId), [child.childId]);
-  const plan = res.data?.data ?? null;
-  const resources = res.data?.emergencyResources ?? [];
+  const { plan, emergencyResources: resources } = kit;
 
   return (
-    <div className="space-y-3 rounded-2xl border border-line bg-white p-4">
-      <h4 className="text-sm" dir="auto">{child.firstName}</h4>
-      {child.clinician && <p className="text-sm text-ink-soft">{t.sos.clinician(child.clinician.name)}</p>}
-      {res.error ? <Notice kind="info">{t.sos.planError}</Notice> : res.loading ? <p className="text-sm text-ink-muted">{t.loading}</p> : !plan ? (
+    <div className="space-y-3 rounded-[var(--radius-card)] border border-line bg-white p-5">
+      <h4 className="text-sm font-semibold" dir="auto">{kit.firstName}</h4>
+      {!plan ? (
         <Notice kind="info">{t.sos.noPlan}</Notice>
       ) : (
         <>
           {plan.warningSigns.length > 0 && (
             <div>
-              <h5 className="text-sm">{t.sos.warningSigns}</h5>
+              <h5 className="text-sm font-semibold">{t.sos.warningSigns}</h5>
               <ul className="mt-1 list-disc space-y-1 ps-5 text-sm" dir="auto">{plan.warningSigns.map((s) => <li key={s}>{s}</li>)}</ul>
             </div>
           )}
           {plan.agreedActions.length > 0 && (
             <div>
-              <h5 className="text-sm">{t.sos.agreed}{plan.reviewedWithProfessional && <span className="ms-2 text-xs text-teal-700">{t.sos.reviewed}</span>}</h5>
+              <h5 className="text-sm font-semibold">{t.sos.agreed}{plan.reviewedWithProfessional && <span className="ms-2 text-xs text-teal-700">{t.sos.reviewed}</span>}</h5>
               <ol className="mt-1 list-decimal space-y-1 ps-5 text-sm" dir="auto">{plan.agreedActions.map((a) => <li key={a}>{a}</li>)}</ol>
             </div>
           )}
           {plan.contacts.length > 0 && (
             <div>
-              <h5 className="text-sm">{t.sos.contacts}</h5>
+              <h5 className="text-sm font-semibold">{t.sos.contacts}</h5>
               <ul className="mt-1 divide-y divide-line/70 text-sm">
                 {plan.contacts.map((c) => {
                   const href = telHref(c.phone);
@@ -146,7 +218,7 @@ function ChildPlan({ child }: { child: ChildLink }) {
                         {c.name}
                         <span className="text-xs text-ink-muted"> · {c.role === "professional" ? t.sos.professional : t.safety.role[c.role]}{c.relation ? ` · ${c.relation}` : ""}</span>
                       </span>
-                      {href ? <a href={href} className="min-h-11 inline-flex items-center underline-offset-4 hover:underline"><bdi dir="ltr">{c.phone}</bdi></a> : <bdi dir="ltr">{c.phone}</bdi>}
+                      {href ? <a href={href} className="inline-flex min-h-11 items-center rounded-lg border border-line-strong bg-white px-3.5 text-sm font-medium hover:border-teal-300 hover:bg-teal-50"><bdi dir="ltr">{c.phone}</bdi></a> : <bdi dir="ltr">{c.phone}</bdi>}
                     </li>
                   );
                 })}
@@ -157,7 +229,7 @@ function ChildPlan({ child }: { child: ChildLink }) {
       )}
       {resources.length > 0 && (
         <div>
-          <h5 className="text-sm">{t.sos.resources}</h5>
+          <h5 className="text-sm font-semibold">{t.sos.resources}</h5>
           <ul className="mt-1 space-y-1 text-sm" dir="auto">
             {resources.map((line) => {
               const href = telHref(line);

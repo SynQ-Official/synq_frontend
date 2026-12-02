@@ -10,7 +10,7 @@ import { familyRegister } from "@/lib/family/session";
 import { AUTH_CARD, AUTH_TITLE } from "@/components/auth/AuthLayout";
 import { PasswordChecklist, passwordMeetsPolicy, passwordTooLong } from "@/components/auth/PasswordChecklist";
 import { cn } from "@/lib/utils";
-import { inputClass, Notice, PrimaryButton, useFamilyCopy } from "./FamilyShell";
+import { inputClass, Notice, PrimaryButton, useFamilyCopy } from "./ui";
 
 /**
  * Parent registration. Signing in is not here: the one canonical sign-in page is `/auth/signin?role=parent`
@@ -45,11 +45,11 @@ export function FamilyAuth() {
 
   return (
     // The same card and display title as the patient sign-in: one auth system, two account types.
-    <div className={AUTH_CARD}>
+    <div className={cn(AUTH_CARD, "rounded-[var(--radius-card)] shadow-none")}>
       <h1 className={cn(AUTH_TITLE, "text-balance")}>{t.auth.registerTitle}</h1>
       <p className="mt-3 text-base leading-7 text-ink-soft">{t.auth.registerLead}</p>
       <div className="mt-7">
-        <form onSubmit={submit} className="space-y-4" noValidate>
+        <form onSubmit={submit} className="space-y-5" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm font-medium">{t.auth.firstName}<input required className={inputClass} value={form.firstName} onChange={set("firstName")} autoComplete="given-name" /></label>
             <label className="block text-sm font-medium">{t.auth.lastName}<input required className={inputClass} value={form.lastName} onChange={set("lastName")} autoComplete="family-name" /></label>

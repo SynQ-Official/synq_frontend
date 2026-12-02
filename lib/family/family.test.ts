@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/api/errors";
-import { bandEmoji, breathPhase, buildClinicalSummary, cleanNote, dayLabel, emptyCheckinForm, errorKind, fromObservation, groupByProtocol, isEmptyCheckin, localDate, methodToday, NOTE_MAX, pickLocalized, sceneAppearance, scaleEmoji, strainEmoji, strainKey, todayEntry, toCheckinInput, visibleTabs } from "./logic";
-import type { Permissions, Report, RoomSceneConfig, WellbeingDay } from "./api";
+import { bandLevel, breathPhase, cleanNote, dayLabel, emptyCheckinForm, errorKind, fromObservation, groupByProtocol, isEmptyCheckin, localDate, methodToday, NOTE_MAX, pickLocalized, protectionGestures, reportRange, sceneAppearance, strainKey, strainLevel, todayEntry, toCheckinInput, visibleTabs, weekMoods } from "./logic";
+import type { Overview, Permissions, RoomSceneConfig, WellbeingDay } from "./api";
 import { familyCopy } from "./copy";
 
 const none: Permissions = { canCheckin: false, canJournal: false, canViewReports: false, canUseGuidance: false, canViewResources: false, canUseSafetyPlan: false, childSelfReport: false, viewChildSelfReport: false, showClinician: false };
 
 describe("family portal logic", () => {
   it("shows only the tabs the clinician granted", () => {
-    expect(visibleTabs(none)).toEqual(["overview"]);
-    expect(visibleTabs({ ...none, canCheckin: true, canUseSafetyPlan: true })).toEqual(["overview", "checkin", "safety"]);
-    expect(visibleTabs({ ...none, canViewResources: true })).toEqual(["overview", "resources", "room"]);
+    expect(visibleTabs(none)).toEqual(["today"]);
+    expect(visibleTabs({ ...none, canCheckin: true, canUseSafetyPlan: true })).toEqual(["today", "crisis"]);
+    expect(visibleTabs({ ...none, canViewResources: true, canViewReports: true })).toEqual(["today", "space", "progress"]);
   });
 
   it("sends unknown answers as null with no source, known answers with their source", () => {
@@ -109,25 +109,9 @@ describe("SOS breathing and clinical summary", () => {
     expect(breathPhase(12)).toEqual({ phase: "inhale", remaining: 4 });
   });
 
-  const report = {
-    from: "2026-11-16", to: "2026-11-29", generatedAt: "2026-11-29T10:00:00.000Z", disclaimer: "Not a diagnosis.",
-    summary: {
-      daysObserved: 9, averages: { sleepHours: 7.5, sleepQuality: 3 }, unknownAnswers: {}, sleepRange: { min: 6, max: 9 },
-      difficulties: [{ label: "sleep", count: 4 }], behaviors: [{ label: "restless", count: 2 }],
-      journal: { entries: 3, themes: [{ label: "SECRET-THEME", count: 3 }], flaggedForReview: 1 },
-    },
-    days: [],
-  } as unknown as Report;
-
-  it("sums method adherence and never includes journal themes or text", () => {
-    const summary = buildClinicalSummary(report, {
-      adherence: { r1: { done: 2, partly: 1, notToday: 0 }, r2: { done: 1, partly: 0, notToday: 3 } },
-    });
-    expect(summary.methods).toEqual({ done: 3, partly: 1, notToday: 3 });
-    expect(summary.flaggedForReview).toBe(1);
-    expect(summary.sleep).toEqual({ range: { min: 6, max: 9 }, hours: 7.5, quality: 3 });
-    expect(JSON.stringify(summary)).not.toContain("SECRET-THEME");
-    expect(JSON.stringify(summary)).not.toContain("selfNotes");
+  it("builds a report period that ends today and spans month boundaries", () => {
+    expect(reportRange(14, "2026-12-03")).toEqual({ from: "2026-11-20", to: "2026-12-03" });
+    expect(reportRange(30, "2026-11-30")).toEqual({ from: "2026-11-01", to: "2026-11-30" });
   });
 });
 
@@ -151,27 +135,35 @@ describe("family copy", () => {
   });
 });
 
-describe("emoji reads and day labels", () => {
-  it("maps a child's 1..5 answer to its emoji, and nothing for unset or unknown fields", () => {
-    expect(scaleEmoji("mood", 1)).toBe("😢");
-    expect(scaleEmoji("mood", 5)).toBe("😄");
-    expect(scaleEmoji("mood", null)).toBe("");
-    expect(scaleEmoji("mood", 6)).toBe("");
-    expect(scaleEmoji("sleepHours", 3)).toBe("");
+describe("face levels and day labels", () => {
+  it("maps a parent's 0..10 strain to a 1..5 face (5 calmest), boundaries included", () => {
+    const cases: [number | null, 1 | 2 | 3 | 4 | 5 | null][] = [[null, null], [-1, null], [11, null], [Number.NaN, null], [0, 5], [2, 5], [3, 4], [4, 4], [5, 3], [6, 3], [7, 2], [8, 2], [9, 1], [10, 1]];
+    for (const [n, level] of cases) expect(strainLevel(n), String(n)).toBe(level);
   });
 
-  it("maps a parent's 0..10 strain to its face, boundaries included", () => {
-    const cases: [number | null, string][] = [[null, ""], [0, "😌"], [2, "😌"], [3, "🙂"], [4, "🙂"], [5, "😐"], [6, "😐"], [7, "😣"], [8, "😣"], [9, "😫"], [10, "😫"]];
-    for (const [n, emoji] of cases) expect(strainEmoji(n), String(n)).toBe(emoji);
+  it("maps the strain band to a face, with no face when unknown", () => {
+    expect(bandLevel("OK")).toBe(5);
+    expect(bandLevel("WATCH")).toBe(3);
+    expect(bandLevel("FATIGUED")).toBe(2);
+    expect(bandLevel("EXHAUSTED")).toBe(1);
+    expect(bandLevel("UNKNOWN")).toBeNull();
+    expect(bandLevel(null)).toBeNull();
+    expect(bandLevel()).toBeNull();
   });
 
-  it("maps the strain band to its emoji, with a seedling when unknown", () => {
-    expect(bandEmoji("OK")).toBe("😌");
-    expect(bandEmoji("WATCH")).toBe("😐");
-    expect(bandEmoji("FATIGUED")).toBe("😣");
-    expect(bandEmoji("EXHAUSTED")).toBe("😫");
-    expect(bandEmoji("UNKNOWN")).toBe("🌱");
-    expect(bandEmoji(null)).toBe("🌱");
+  it("builds the 7 days ending today, oldest first, across a month boundary", () => {
+    const week = weekMoods([{ date: "2026-11-29T00:00:00.000Z", mood: 4 }, { date: "2026-12-02", mood: null }], "2026-12-03");
+    expect(week.map((d) => d.date)).toEqual(["2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"]);
+    expect(week[2]).toEqual({ date: "2026-11-29", mood: 4, recorded: true });
+    expect(week[5]).toEqual({ date: "2026-12-02", mood: null, recorded: true });
+    expect(week[6]).toEqual({ date: "2026-12-03", mood: null, recorded: false });
+  });
+
+  it("returns 7 unrecorded days for empty input", () => {
+    const week = weekMoods([], "2026-11-09");
+    expect(week).toHaveLength(7);
+    expect(week.every((d) => d.mood === null && !d.recorded)).toBe(true);
+    expect(week[6].date).toBe("2026-11-09");
   });
 
   it("labels a journal day as today, yesterday, or its date", () => {
@@ -179,5 +171,22 @@ describe("emoji reads and day labels", () => {
     expect(dayLabel("2026-11-28", "en", "2026-11-29")).toBe("Yesterday");
     expect(dayLabel("2026-11-20", "en", "2026-11-29")).toMatch(/2026/);
     expect(dayLabel("2026-11-29", "ar", "2026-11-29")).toBe("اليوم");
+  });
+});
+
+describe("circle of protection", () => {
+  const now = Date.parse("2026-11-30T12:00:00Z");
+  const base = { access: { permissions: { ...none, canCheckin: true, canUseSafetyPlan: true, canJournal: true } }, todayRecorded: false, attention: [{ code: "SAFETY_PLAN_NO_EMERGENCY_NUMBER" }], recentNotes: [] } as unknown as Overview;
+
+  it("lists only granted gestures and marks them from server state", () => {
+    expect(protectionGestures({ ...base, access: { ...base.access, permissions: none } }, now)).toEqual([]);
+    expect(protectionGestures(base, now).map((g) => [g.key, g.done])).toEqual([["observe", false], ["safety", false], ["note", false]]);
+    const done = { ...base, todayRecorded: true, attention: [], recentNotes: [{ id: "n", title: null, createdAt: "2026-11-27T08:00:00Z", analysisStatus: "COMPLETED" }] };
+    expect(protectionGestures(done, now).every((g) => g.done)).toBe(true);
+  });
+
+  it("does not count a note older than a week", () => {
+    const old = { ...base, recentNotes: [{ id: "n", title: null, createdAt: "2026-11-20T08:00:00Z", analysisStatus: "COMPLETED" }] };
+    expect(protectionGestures(old, now).find((g) => g.key === "note")?.done).toBe(false);
   });
 });

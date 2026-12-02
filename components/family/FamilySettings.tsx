@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { FileCheck, LogOut, Settings, ShieldCheck, Trash2, UserRound, Users } from "lucide-react";
+import { TwoFactorSettings } from "@/components/auth/TwoFactor";
+import { twoFactorCopy } from "@/lib/two-factor";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ApiError } from "@/lib/api/errors";
 import { signInHref } from "@/lib/config/auth-role";
 import { familyApi, type ChildLink, type ParentProfile } from "@/lib/family/api";
 import { familySignOut } from "@/lib/family/session";
+import { clearSosCache } from "@/lib/family/sos";
 import { cn } from "@/lib/utils";
-import { Card, inputClass, LoadError, Notice, PageHeading, PrimaryButton, SecondaryButton, useFamilyCopy, useLoad } from "./FamilyShell";
+import { Badge, Card, CardTitle, Empty, inputClass, LoadError, Notice, PageHeading, PrimaryButton, SecondaryButton, skeletonClass, useFamilyCopy, useLoad } from "./ui";
 
 /** 08 - Parent profile and family settings: profile, consents, and ending access per child (REVOKED is final). */
 export function FamilySettings() {
@@ -18,42 +22,90 @@ export function FamilySettings() {
   const children = useLoad(() => familyApi.children().then((r) => r.data), []);
   const date = (iso: string) => new Date(iso).toLocaleDateString(lang === "ar" ? "ar" : "en", { day: "numeric", month: "short", year: "numeric" });
 
+  const sections = [
+    { id: "profile", label: t.settings.profile, icon: UserRound },
+    { id: "access", label: t.settings.children, icon: Users },
+    { id: "consents", label: t.settings.consents, icon: FileCheck },
+    { id: "security", label: twoFactorCopy[lang].title, icon: ShieldCheck },
+  ];
+  const purpose = (code: string) => (t.settings.purposes as Record<string, string>)[code] ?? code;
+
   return (
-    <div className="space-y-5">
-      <PageHeading title={t.settings.title} />
+    <div className="space-y-5 lg:space-y-6">
+      <PageHeading icon={Settings} title={t.settings.title} lead={t.settings.lead} />
 
-      {me.error ? <LoadError error={me.error} retry={me.reload} /> : me.data ? <ProfileForm key={me.data.id} profile={me.data} onSaved={me.setData} /> : <p className="text-sm text-ink-muted">{t.loading}</p>}
-
-      <Card>
-        <h2 className="text-base ">{t.settings.children}</h2>
-        {children.error ? <LoadError error={children.error} retry={children.reload} /> : (
-          <ul className="mt-3 divide-y divide-line">
-            {(children.data ?? []).map((link) => <AccessRow key={link.childId} link={link} onChange={() => { children.reload(); consents.reload(); }} />)}
-          </ul>
-        )}
-      </Card>
-
-      <Card>
-        <h2 className="text-base ">{t.settings.consents}</h2>
-        {consents.error ? <LoadError error={consents.error} retry={consents.reload} /> : (
-          <ul className="mt-3 space-y-2 text-sm">
-            {(consents.data ?? []).map((c) => (
-              <li key={c.id} className="flex flex-wrap justify-between gap-2 rounded-xl bg-canvas p-3">
-                <span>{c.childFirstName ? `${c.childFirstName} · ` : ""}{c.purpose} <span className="text-ink-muted">(v{c.version})</span></span>
-                <span className={c.withdrawnAt ? "text-rose-700" : "text-sage-700"}>
-                  {c.withdrawnAt ? `${t.settings.withdrawn} ${date(c.withdrawnAt)}` : `${t.settings.granted} ${date(c.grantedAt)}`}
-                </span>
-              </li>
+      <div className="grid items-start gap-5 xl:grid-cols-[14rem_minmax(0,1fr)] xl:gap-6">
+        <nav aria-label={t.settings.title} className="sticky top-6 hidden xl:block">
+          <ul className="fam-card space-y-1 p-2">
+            {sections.map(({ id, label, icon: Icon }) => (
+              <li key={id}><a href={`#${id}`} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-soft hover:bg-teal-50 hover:text-ink"><Icon aria-hidden className="size-4 shrink-0 text-teal-700" />{label}</a></li>
             ))}
           </ul>
-        )}
-      </Card>
+        </nav>
 
-      <DeleteAccount />
+        <div className="min-w-0 max-w-3xl space-y-5">
+          <div id="profile" className="scroll-mt-24">
+            {me.error ? <LoadError error={me.error} retry={me.reload} /> : me.data ? <ProfileForm key={me.data.id} profile={me.data} onSaved={me.setData} /> : <div aria-busy aria-label={t.loading} className={cn(skeletonClass, "h-72")} />}
+          </div>
+
+          <div id="access" className="scroll-mt-24">
+            <Card>
+              <CardTitle icon={Users} title={t.settings.children} />
+              {children.error ? <LoadError error={children.error} retry={children.reload} />
+                : children.data?.length === 0 ? <Empty icon={Users}>{t.home.empty}</Empty> : (
+                <ul className="divide-y divide-line">
+                  {(children.data ?? []).map((link) => <AccessRow key={link.childId} link={link} onChange={() => { children.reload(); consents.reload(); }} />)}
+                </ul>
+              )}
+            </Card>
+          </div>
+
+          <div id="consents" className="scroll-mt-24">
+            <Card>
+              <CardTitle icon={FileCheck} title={t.settings.consents} />
+              {consents.error ? <LoadError error={consents.error} retry={consents.reload} /> : (
+                <ul className="divide-y divide-line text-sm">
+                  {(consents.data ?? []).map((c) => (
+                    <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0">
+                      <span>{c.childFirstName ? `${c.childFirstName} · ` : ""}{purpose(c.purpose)} <span className="text-ink-muted">(v{c.version})</span></span>
+                      <Badge tone={c.withdrawnAt ? "neutral" : "sage"}>
+                        {c.withdrawnAt ? `${t.settings.withdrawn} ${date(c.withdrawnAt)}` : `${t.settings.granted} ${date(c.grantedAt)}`}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </div>
+
+          <div id="security" className="scroll-mt-24">
+            <Card>
+              <CardTitle icon={ShieldCheck} title={twoFactorCopy[lang].title} />
+              <TwoFactorSettings account="parent" />
+            </Card>
+          </div>
+
+          <MobileSignOut />
+          <DeleteAccount />
+        </div>
+      </div>
     </div>
   );
 }
 
+/** Small screens have no rail, so signing out of the parent session lives here. */
+function MobileSignOut() {
+  const { t } = useFamilyCopy();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const signOut = async () => {
+    setBusy(true);
+    await familySignOut().catch(() => undefined);
+    clearSosCache();
+    router.replace(signInHref("parent"));
+  };
+  return <SecondaryButton className="w-full lg:hidden" disabled={busy} aria-busy={busy} onClick={() => void signOut()}><LogOut aria-hidden className="rtl:-scale-x-100" />{t.signOut}</SecondaryButton>;
+}
 function ProfileForm({ profile, onSaved }: { profile: ParentProfile; onSaved: (p: ParentProfile) => void }) {
   const { t } = useFamilyCopy();
   const { setLanguage } = useLanguage();
@@ -79,9 +131,8 @@ function ProfileForm({ profile, onSaved }: { profile: ParentProfile; onSaved: (p
 
   return (
     <Card>
-      <h2 className="text-base ">{t.settings.profile}</h2>
-      <p className="mt-1 text-sm text-ink-muted" dir="ltr">{profile.email}</p>
-      <form onSubmit={save} className="mt-3 grid gap-3 sm:grid-cols-2">
+      <CardTitle icon={UserRound} title={t.settings.profile} subtitle={<span dir="ltr">{profile.email}</span>} />
+      <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-medium">{t.auth.firstName}<input required maxLength={60} className={inputClass} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} /></label>
         <label className="text-sm font-medium">{t.auth.lastName}<input required maxLength={60} className={inputClass} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} /></label>
         <label className="text-sm font-medium">{t.auth.phone}<input className={inputClass} dir="ltr" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
@@ -105,7 +156,7 @@ function AccessRow({ link, onChange }: { link: ChildLink; onChange: () => void }
   const ended = link.status === "REVOKED";
 
   return (
-    <li className="space-y-2 py-3">
+    <li className="space-y-3 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">{link.firstName} <span className="text-sm text-ink-muted">· {t.status[link.status]}</span></p>
         {!ended && <WithdrawRequest link={link} onDone={onChange} />}
@@ -141,13 +192,13 @@ function SharingSwitch({ childId, firstName }: { childId: string; firstName: str
 
   if (sharing.error) return <LoadError error={sharing.error} retry={sharing.reload} />;
   return (
-    <div className="space-y-2 rounded-xl bg-canvas p-3">
+    <div className="space-y-2 fam-inset p-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm ">{label}</p>
+        <p className="text-sm font-medium">{label}</p>
         <div className="flex items-center gap-2">
           <span className="text-xs text-ink-muted">{on ? t.sharing.on : t.sharing.off}</span>
           <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={!sharing.data || busy} onClick={() => void toggle()}
-            className={cn("relative inline-flex h-7 w-12 shrink-0 items-center rounded-full ring-1 transition focus-visible:outline-2 focus-visible:outline-teal-500 disabled:opacity-50", on ? "bg-teal-700 ring-teal-700" : "bg-white ring-line")}>
+            className={cn("relative inline-flex h-7 w-12 shrink-0 items-center rounded-full ring-1 transition focus-visible:outline-2 focus-visible:outline-teal-500 disabled:opacity-50", on ? "bg-teal-700 ring-teal-700" : "bg-line-strong ring-line-strong")}>
             <span aria-hidden className={cn("inline-block size-5 rounded-full bg-white shadow transition-transform", on ? "translate-x-6 rtl:-translate-x-6" : "translate-x-1 rtl:-translate-x-1")} />
           </button>
         </div>
@@ -184,9 +235,9 @@ export function WithdrawRequest({ link, onDone, label, confirmText }: { link: Ch
     <div className="flex flex-col items-start gap-2">
       {!confirming && <SecondaryButton onClick={() => setConfirming(true)}>{label ?? t.settings.withdraw}</SecondaryButton>}
       {confirming && (
-        <div className="max-w-md rounded-xl bg-rose-50 p-3 text-sm">
+        <div className="max-w-md rounded-xl border border-rose-100 bg-rose-50 p-3 text-sm">
           <p>{confirmText ?? t.settings.withdrawConfirm}</p>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             <PrimaryButton className="bg-rose-700 hover:bg-rose-800" disabled={busy} onClick={withdraw}>{label ?? t.settings.withdraw}</PrimaryButton>
             <SecondaryButton onClick={() => setConfirming(false)}>{t.addChild.cancel}</SecondaryButton>
           </div>
@@ -222,13 +273,16 @@ function DeleteAccount() {
   };
 
   return (
-    <Card tone="danger">
-      <h2 className="text-base text-rose-700">{t.settings.deleteTitle}</h2>
-      <p className="mt-1 text-sm text-ink-muted">{t.settings.deleteLead}</p>
+    // Closed by default: leaving is always possible, never in the way.
+    <details className="fam-card group p-5">
+      <summary className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-rose-700">
+        <Trash2 aria-hidden className="size-4" />{t.settings.deleteTitle}
+      </summary>
+      <p className="mt-3 text-sm text-ink-muted">{t.settings.deleteLead}</p>
       <ul className="mt-3 list-disc space-y-1 ps-5 text-sm">
         {t.settings.deletePoints.map((point) => <li key={point}>{point}</li>)}
       </ul>
-      <form onSubmit={remove} className="mt-4 grid gap-3 sm:max-w-md">
+      <form onSubmit={remove} className="mt-4 grid gap-4 sm:max-w-md">
         <label className="text-sm font-medium">{t.settings.deletePassword}
           <input type="password" autoComplete="current-password" required className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
@@ -237,6 +291,6 @@ function DeleteAccount() {
           <PrimaryButton type="submit" className="bg-rose-700 hover:bg-rose-800" disabled={busy || !password}>{t.settings.deleteConfirm}</PrimaryButton>
         </div>
       </form>
-    </Card>
+    </details>
   );
 }
