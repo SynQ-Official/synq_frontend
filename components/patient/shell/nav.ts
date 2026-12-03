@@ -1,5 +1,6 @@
 import { BookHeart, BookOpen, FileText, HeartHandshake, HeartPulse, Headphones, House, Settings, Zap, type LucideIcon } from "lucide-react";
 
+import { hasSpark } from "@/lib/api/patient-types";
 import { showsReads, type HomeTrack } from "@/lib/patient/content";
 
 export type PatientNavGroup = "daily" | "care" | "account";
@@ -24,14 +25,15 @@ export function isActive(pathname: string, href: string) {
 }
 
 /**
- * The screens for a track: the library is there for bipolar, schizophrenia and psychosis; Spark, the task
- * assistant, takes its place for ADHD. Neither shows before the track is known. Comfort sounds show only when the server
- * has some for this patient (`withAmbiences`): never for the psychosis track until the clinician has switched them on.
+ * The screens for a track: the library is there for bipolar, schizophrenia and psychosis; Spark, the daily task
+ * assistant, is there for ADHD, bipolar and schizophrenia. Neither shows before the track is known. Comfort sounds show
+ * only when the server has some for this patient (`withAmbiences`): never for the psychosis track until the clinician has
+ * switched them on.
  */
 export function navFor(track: HomeTrack | undefined, withAmbiences = false, withCare = false) {
   return PATIENT_NAV.filter((item) => {
     if (item.key === "library") return track !== undefined && showsReads(track);
-    if (item.key === "spark") return track === "ADHD";
+    if (item.key === "spark") return hasSpark(track);
     if (item.key === "ambiances") return withAmbiences;
     // The care team's messages and medication: only for a patient who has a clinician.
     if (item.key === "care") return withCare;

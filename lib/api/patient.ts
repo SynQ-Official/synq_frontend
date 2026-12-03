@@ -1,5 +1,7 @@
 import { AGENT_TIMEOUT_MS, api, apiDownload, sendOnClose } from "./client";
 import { profileSchema } from "./schemas";
+import { guardedPatient } from "@/lib/patient/crisis-store";
+import type { SupportAnswer } from "@/lib/patient/support";
 import type {
   AmbienceAnswer,
   AmbiencePreferencesInput,
@@ -122,7 +124,9 @@ export type CheckinList = { data: Checkin[]; meta: { from: string; to: string; c
 
 export const checkinsApi = {
   /** Today's check-in (or the day in `date`). The Check-in engine validates it before it is saved. */
-  create: (input: CheckinInput): Promise<{ data: Checkin }> => api.post<{ data: Checkin }>("/me/checkins", input, { timeoutMs: AGENT_TIMEOUT_MS }),
+  /** `support` comes only when the safety rules were met after the save: show it at once. */
+  create: (input: CheckinInput): Promise<{ data: Checkin; support?: SupportAnswer }> =>
+    guardedPatient(() => api.post<{ data: Checkin; support?: SupportAnswer }>("/me/checkins", input, { timeoutMs: AGENT_TIMEOUT_MS })),
   today: (date?: LocalDay, signal?: AbortSignal): Promise<{ data: Checkin | null }> =>
     api.get<{ data: Checkin | null }>("/me/checkins/today", { date }, { signal }),
   list: (range: DayRange = {}, signal?: AbortSignal): Promise<CheckinList> => api.get<CheckinList>("/me/checkins", range, { signal }),
@@ -153,16 +157,18 @@ export type JournalListQuery = DayRange & { page?: number; limit?: number };
 export type SharedExcerpt = { id: string; content: string; sharedAt: string };
 
 export const journalApi = {
-  create: (input: JournalEntryInput): Promise<JournalEntry> => api.post<JournalEntry>("/me/journal", input, { timeoutMs: AGENT_TIMEOUT_MS }),
+  // Every journal answer that can carry a crisis goes through guardedPatient: no screen has to remember it.
+  create: (input: JournalEntryInput): Promise<JournalEntry> => guardedPatient(() => api.post<JournalEntry>("/me/journal", input, { timeoutMs: AGENT_TIMEOUT_MS })),
   /** One page, newest first, with `meta` { page, limit, total, totalPages } (limit 50 at most). */
   list: (query: JournalListQuery = {}, signal?: AbortSignal): Promise<Paginated<JournalEntry>> =>
     api.get<Paginated<JournalEntry>>("/me/journal", query, { signal }),
   insights: (days = 30, signal?: AbortSignal): Promise<{ data: JournalInsights }> =>
     api.get<{ data: JournalInsights }>("/me/journal/insights", { days }, { signal }),
   get: (entryId: string, signal?: AbortSignal): Promise<JournalEntry> => api.get<JournalEntry>(`/me/journal/${id(entryId)}`, undefined, { signal }),
-  update: (entryId: string, input: Partial<JournalEntryInput>): Promise<JournalEntry> => api.patch<JournalEntry>(`/me/journal/${id(entryId)}`, input),
+  update: (entryId: string, input: Partial<JournalEntryInput>): Promise<JournalEntry> =>
+    guardedPatient(() => api.patch<JournalEntry>(`/me/journal/${id(entryId)}`, input)),
   analyze: (entryId: string): Promise<JournalEntry> =>
-    api.post<JournalEntry>(`/me/journal/${id(entryId)}/analyze`, undefined, { timeoutMs: AGENT_TIMEOUT_MS }),
+    guardedPatient(() => api.post<JournalEntry>(`/me/journal/${id(entryId)}/analyze`, undefined, { timeoutMs: AGENT_TIMEOUT_MS })),
   remove: (entryId: string): Promise<{ success: boolean }> => api.delete<{ success: boolean }>(`/me/journal/${id(entryId)}`),
   /** The excerpt must be copied verbatim from the entry. */
   shareExcerpt: (entryId: string, excerpt: string): Promise<SharedExcerpt> => api.post<SharedExcerpt>(`/me/journal/${id(entryId)}/excerpts`, { excerpt }),
@@ -247,17 +253,24 @@ function sparkClock(): { date: LocalDay; hour: number } {
   return { date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, hour: now.getHours() };
 }
 
-/** Spark, the ADHD task assistant (`/me/spark`). Every call answers with the whole updated view. 403 SPARK_ADHD_ONLY for other tracks. */
+/** Spark, the daily task assistant (`/me/spark`). Every call answers with the whole updated view. 403 SPARK_TRACK_REQUIRED for other tracks. */
+/** A Spark answer can be a crisis (`support`): every Spark call reports it to the crisis store, like the check-in calls. */
 export const sparkApi = {
-  view: (signal?: AbortSignal): Promise<SparkView> => api.get<SparkView>("/me/spark", sparkClock(), { signal }),
+  view: (signal?: AbortSignal): Promise<SparkView> => guardedPatient(() => api.get<SparkView>("/me/spark", sparkClock(), { signal })),
+  /** Re-plan the day, sent after a saved check-in. */
+  replan: (): Promise<SparkView> => guardedPatient(() => api.post<SparkView>("/me/spark/replan", sparkClock(), { timeoutMs: AGENT_TIMEOUT_MS })),
   /** Free text in, tasks out. The engine can take a moment: it gets the agent timeout. */
-  add: (text: string): Promise<SparkView> => api.post<SparkView>("/me/spark/tasks", { text, ...sparkClock() }, { timeoutMs: AGENT_TIMEOUT_MS }),
-  setStatus: (taskId: string, status: "TODO" | "DONE"): Promise<SparkView> => api.patch<SparkView>(`/me/spark/tasks/${id(taskId)}`, { status, ...sparkClock() }),
-  defer: (taskId: string): Promise<SparkView> => api.post<SparkView>(`/me/spark/tasks/${id(taskId)}/defer`, sparkClock()),
+  add: (text: string): Promise<SparkView> =>
+    guardedPatient(() => api.post<SparkView>("/me/spark/tasks", { text, ...sparkClock() }, { timeoutMs: AGENT_TIMEOUT_MS })),
+  setStatus: (taskId: string, status: "TODO" | "DONE"): Promise<SparkView> =>
+    guardedPatient(() => api.patch<SparkView>(`/me/spark/tasks/${id(taskId)}`, { status, ...sparkClock() })),
+  defer: (taskId: string): Promise<SparkView> => guardedPatient(() => api.post<SparkView>(`/me/spark/tasks/${id(taskId)}/defer`, sparkClock())),
   setStep: (taskId: string, index: number, done: boolean): Promise<SparkView> =>
-    api.patch<SparkView>(`/me/spark/tasks/${id(taskId)}/steps/${index}`, { done, ...sparkClock() }),
-  remove: (taskId: string): Promise<SparkView> => api.delete<SparkView>(`/me/spark/tasks/${id(taskId)}`, { query: sparkClock() }),
-  focus: (minutes: number, taskId?: string): Promise<SparkView> => api.post<SparkView>("/me/spark/focus", { minutes, taskId, ...sparkClock() }),
+    guardedPatient(() => api.patch<SparkView>(`/me/spark/tasks/${id(taskId)}/steps/${index}`, { done, ...sparkClock() })),
+  remove: (taskId: string): Promise<SparkView> =>
+    guardedPatient(() => api.delete<SparkView>(`/me/spark/tasks/${id(taskId)}`, { query: sparkClock() })),
+  focus: (minutes: number, taskId?: string): Promise<SparkView> =>
+    guardedPatient(() => api.post<SparkView>("/me/spark/focus", { minutes, taskId, ...sparkClock() })),
 };
 
 export const ambiencesApi = {

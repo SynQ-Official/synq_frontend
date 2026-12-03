@@ -339,8 +339,16 @@ export type LibraryRecommendation =
 
 export type LibraryEventType = "OPENED" | "SAVED" | "USEFUL" | "SOMEWHAT_USEFUL" | "DISMISSED" | "NOT_USEFUL";
 
-// ── Spark (ADHD task assistant) ───────────────────────────────────────────────
+// ── Spark (daily task assistant) ──────────────────────────────────────────────
 
+/** The tracks Spark is offered to. Any other track gets no Spark (the API answers 403 SPARK_TRACK_REQUIRED). */
+export const SPARK_TRACKS: readonly PatientTrack[] = ["ADHD", "BIPOLAR", "SCHIZOPHRENIA"];
+export function hasSpark(track: string | undefined): boolean {
+  return (SPARK_TRACKS as readonly string[]).includes(track ?? "");
+}
+
+export type SparkGuardMode = "NORMAL" | "LOW_ENERGY" | "CALM";
+export type SparkSuggestion = "TAKE_MEDICATION" | "DRINK_WATER" | "SHORT_WALK" | "REST" | "BREATHE" | "DIM_LIGHTS";
 export type SparkBucket = "now" | "today" | "later";
 export type SparkStep = { text: string; done: boolean };
 export type SparkTask = {
@@ -365,6 +373,8 @@ export type SparkView = {
   notes: string[];
   capacity: { mode: "gentle" | "steady" | "strong"; confidence: "low" | "medium" | "high"; sprintMin: number; breakMin: number; dailyBudgetMin: number; maxToday: number; peakHours: number[] } | null;
   safety: { needsSupport: boolean; message: string | null; emergencyResources: string[] } | null;
+  /** From the check-in read at server time: CALM hides the plan and the timer; LOW_ENERGY keeps one task. */
+  guard: { mode: SparkGuardMode; suggestions: SparkSuggestion[] };
   tasks: SparkTask[];
   doneToday: { id: string; title: string; completedAt: string }[];
   stats: { openToday: number; doneToday: number; focusRoundsToday: number; focusMinutesToday: number };

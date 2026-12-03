@@ -2,9 +2,12 @@
 
 import { useCallback, useState } from "react";
 import { ApiError } from "@/lib/api/client";
-import { checkinsApi, type CheckinInput, type CheckinSchedule, type CheckinScheduleInput } from "@/lib/api/patient";
+import { checkinsApi, sparkApi, type CheckinInput, type CheckinSchedule, type CheckinScheduleInput } from "@/lib/api/patient";
 import type { Checkin, DailyReport, GoalStatus } from "@/lib/api/patient-types";
+import { saveCheckinThenSpark } from "@/lib/patient/checkin-spark";
 import { currentStreak, localDay } from "@/lib/patient/format";
+import type { SupportAnswer } from "@/lib/patient/support";
+import { usePatient } from "@/hooks/patient/usePatient";
 import { invalidatePatientData, usePatientResource } from "@/hooks/usePatientResource";
 
 /** Today's check-in, or null when the patient has not checked in yet. */
@@ -44,25 +47,33 @@ export function useMonthlyCheckinReport(year: number, month: number) {
   );
 }
 
+/**
+ * A crisis answer opens Crisis Mode from the API client (lib/api/patient.ts), so no caller has to handle it. After a
+ * saved check-in, Spark is re-planned from here (not from a mounted view), so it runs whatever screen is showing.
+ */
 export function useSubmitCheckin() {
   const [isSubmitting, setSubmitting] = useState(false);
   const [error, setError] = useState<ApiError | Error | null>(null);
+  const { profile } = usePatient();
+  const track = profile.track;
 
-  const submit = useCallback(async (input: CheckinInput): Promise<Checkin | null> => {
+  const submit = useCallback(async (input: CheckinInput): Promise<{ checkin: Checkin; support: SupportAnswer | null } | null> => {
     setSubmitting(true);
     setError(null);
     try {
-      const { data } = await checkinsApi.create({ ...input, date: localDay() });
-      invalidatePatientData("checkins");
-      invalidatePatientData("reports");
-      return data;
+      const { checkin, support } = await saveCheckinThenSpark({ ...input, date: localDay() }, track, {
+        create: checkinsApi.create,
+        invalidate: invalidatePatientData,
+        replan: sparkApi.replan,
+      });
+      return { checkin, support };
     } catch (caught) {
       setError(caught instanceof Error ? caught : new Error("Request failed"));
       return null;
     } finally {
       setSubmitting(false);
     }
-  }, []);
+  }, [track]);
 
   return { submit, isSubmitting, error, clearError: () => setError(null) };
 }

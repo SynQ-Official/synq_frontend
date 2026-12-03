@@ -6,6 +6,7 @@ import { familyApi, type FamilyNote, type MedicationAnswer, type ObsField, type 
 import { dayLabel, emptyCheckinForm, errorKind, fromObservation, groupByDay, isEmptyCheckin, localDate, toCheckinInput, type CheckinForm } from "@/lib/family/logic";
 import { cn } from "@/lib/utils";
 import { Badge, Card, CardTitle, choiceClass, Empty, inputClass, LoadError, Notice, PrimaryButton, SecondaryButton, skeletonClass, StatTile, useFamilyCopy, useLoad } from "./ui";
+import { ChildRoutine } from "./ChildRoutine";
 import { Face, ScaleChoice } from "./Faces";
 import { MEDICATIONS, Question, scale } from "./ParentFlow";
 
@@ -58,9 +59,16 @@ function Part({ icon: Icon, title, children }: { icon: LucideIcon; title: string
 export function CareToday({ childId, canCheckin, canJournal, onSaved }: { childId: string; canCheckin: boolean; canJournal: boolean; onSaved: () => void }) {
   const today = localDate();
   const saved = useLoad(() => (canCheckin ? familyApi.checkins(childId, today, today).then((r) => r.data.parent[0] ?? null) : Promise.resolve(null)), [childId, today, canCheckin]);
+  // A save can change today's routine: the routine card reloads with it.
+  const [routineVersion, setRoutineVersion] = useState(0);
   if (saved.error) return <LoadError error={saved.error} retry={saved.reload} />;
   if (saved.data === undefined) return <div aria-hidden className={cn(skeletonClass, "h-[44rem]")} />;
-  return <CareForm key={childId} childId={childId} saved={saved.data} canCheckin={canCheckin} canJournal={canJournal} onSaved={onSaved} />;
+  return (
+    <>
+      <CareForm key={childId} childId={childId} saved={saved.data} canCheckin={canCheckin} canJournal={canJournal} onSaved={() => { setRoutineVersion((n) => n + 1); onSaved(); }} />
+      <ChildRoutine key={`${childId}:${routineVersion}`} childId={childId} canCheckin={canCheckin} />
+    </>
+  );
 }
 
 function CareForm({ childId, saved, canCheckin, canJournal, onSaved }: { childId: string; saved: Observation | null; canCheckin: boolean; canJournal: boolean; onSaved: () => void }) {
@@ -87,11 +95,17 @@ function CareForm({ childId, saved, canCheckin, canJournal, onSaved }: { childId
     setBusy(true);
     setResult(null);
     const date = localDate();
+    let dayWritten = false;
     try {
-      if (hasDay) await familyApi.saveCheckin(childId, { ...toCheckinInput(form), date, ...(medication !== undefined ? { medication } : {}) });
+      if (hasDay) {
+        await familyApi.saveCheckin(childId, { ...toCheckinInput(form), date, ...(medication !== undefined ? { medication } : {}) });
+        dayWritten = true;
+      }
       if (hasEvening) await familyApi.saveEvening(childId, { date, sleepQuality: form.sleepQuality.value, medication: medication ?? null, crisisIntensity: crisis ?? null });
     } catch (error) {
       setBusy(false);
+      // The observation is saved even when the evening answer is not: the routine must still follow it.
+      if (dayWritten) onSaved();
       return setResult({ kind: "error", text: errorKind(error) === "denied" ? t.denied : t.error });
     }
     if (hasDay || hasEvening) {

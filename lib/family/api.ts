@@ -1,6 +1,8 @@
 "use client";
 
 import type { RoomConfig, RoomItemKey } from "@/lib/parent-pack/types";
+import { guardedFamily } from "@/lib/patient/crisis-store";
+import type { SupportAnswer } from "@/lib/patient/support";
 import { familyRequest } from "./session";
 
 /** Mirrors `synq_backend/src/modules/family` (parent portal). The server is the only judge of status and permissions. */
@@ -165,6 +167,12 @@ export interface RoomSceneConfig {
 }
 export interface Recommendations { room: SupportItem[]; activities: SupportItem[]; resources: SupportItem[]; roomScene: RoomSceneConfig | null; tonight?: { code: "CALM_EVENING" | "SLEEP_WIND_DOWN" } | null }
 export interface Sharing { shareWellbeingWithClinician: boolean; grantedAt: string | null }
+export type RoutineSlot = "MORNING" | "HOMEWORK" | "TRANSITION" | "BEDTIME";
+/** One routine step: `code` is the label key in the copy, never free text. */
+export interface RoutineStep { id: string; slot: RoutineSlot; code: string; doneAt: string | null }
+/** The mode the day's observation gives; null when the day has no observation yet. */
+export type RoutineMode = "NORMAL" | "LOW_ENERGY" | "CALM";
+export interface RoutineView { data: RoutineStep[]; meta: { day: string; mode: RoutineMode | null } }
 
 const child = (id: string) => `/parent/children/${encodeURIComponent(id)}`;
 type One<T> = { data: T };
@@ -195,10 +203,13 @@ export const familyApi = {
   withdraw: (id: string, reason?: string) => familyRequest<One<ChildLink>>("POST", `${child(id)}/withdraw`, { reason }),
 
   overview: (id: string) => familyRequest<One<Overview>>("GET", `${child(id)}/overview`),
-  saveCheckin: (id: string, input: CheckinInput) => familyRequest<One<Observation>>("PUT", `${child(id)}/checkins`, input),
+  /** Each family save reports a crisis answer to the SOS host (lib/patient/crisis-store) from here, so no screen has to. */
+  saveCheckin: (id: string, input: CheckinInput) =>
+    guardedFamily(() => familyRequest<One<Observation> & { support?: SupportAnswer }>("PUT", `${child(id)}/checkins`, input), id),
   checkins: (id: string, from?: string, to?: string) => familyRequest<{ data: { parent: Observation[]; child: ChildSelfCheckin[] | null } }>("GET", `${child(id)}/checkins`, undefined, { from, to }),
   removeCheckin: (id: string, date: string) => familyRequest<{ success: boolean }>("DELETE", `${child(id)}/checkins/${date}`),
-  writeNote: (id: string, content: string, title?: string) => familyRequest<One<FamilyNote>>("POST", `${child(id)}/journal`, { content, ...(title ? { title } : {}) }),
+  writeNote: (id: string, content: string, title?: string) =>
+    guardedFamily(() => familyRequest<One<FamilyNote>>("POST", `${child(id)}/journal`, { content, ...(title ? { title } : {}) }), id),
   notes: (id: string, page = 1) => familyRequest<{ data: FamilyNote[]; meta: { total: number; page: number; totalPages?: number } }>("GET", `${child(id)}/journal`, undefined, { page, limit: 20 }),
   removeNote: (id: string, noteId: string) => familyRequest<{ success: boolean }>("DELETE", `${child(id)}/journal/${noteId}`),
   report: (id: string, from?: string, to?: string) => familyRequest<One<Report>>("GET", `${child(id)}/report`, undefined, { from, to }),
@@ -208,7 +219,8 @@ export const familyApi = {
   safetyPlan: (id: string) => familyRequest<{ data: SafetyPlan | null; emergencyResources: string[] }>("GET", `${child(id)}/safety-plan`),
   saveSafetyPlan: (id: string, plan: SafetyPlan) => familyRequest<One<SafetyPlan>>("PUT", `${child(id)}/safety-plan`, plan),
 
-  saveEvening: (id: string, input: EveningInput) => familyRequest<{ data: Observation; note: FamilyNote | null }>("PUT", `${child(id)}/evening`, input),
+  saveEvening: (id: string, input: EveningInput) =>
+    guardedFamily(() => familyRequest<{ data: Observation; note: FamilyNote | null; support?: SupportAnswer }>("PUT", `${child(id)}/evening`, input), id),
   sosKit: (id: string) => familyRequest<One<SosKit>>("GET", `${child(id)}/sos/kit`),
   sosOpen: (id: string, input: { id: string; openedAt: string; date: string }) => familyRequest<unknown>("POST", `${child(id)}/sos`, input),
   sosClose: (id: string, eventId: string, closedAt: string) => familyRequest<unknown>("PATCH", `${child(id)}/sos/${encodeURIComponent(eventId)}`, { closedAt }),
@@ -219,7 +231,8 @@ export const familyApi = {
   wellbeing: (days = 30) => familyRequest<{ data: WellbeingDay[] }>("GET", "/parent/wellbeing", undefined, { days }),
   saveWellbeing: (input: WellbeingInput) => familyRequest<One<WellbeingDay>>("PUT", "/parent/wellbeing", input),
   /** The note text is private: it goes to this call only. An URGENT `support` answer must be shown at once. */
-  writeSelfNote: (content: string) => familyRequest<{ data: ParentNote; support: UrgentSupport | null }>("POST", "/parent/journal", { content }),
+  writeSelfNote: (content: string) =>
+    guardedFamily(() => familyRequest<{ data: ParentNote; support: UrgentSupport | null }>("POST", "/parent/journal", { content })),
   selfNotes: (page = 1) => familyRequest<{ data: ParentNote[]; meta: { total: number; page: number; totalPages?: number } }>("GET", "/parent/journal", undefined, { page, limit: 20 }),
   removeSelfNote: (noteId: string) => familyRequest<{ success: boolean }>("DELETE", `/parent/journal/${encodeURIComponent(noteId)}`),
   logMethod: (id: string, resourceId: string, applied: MethodApplied, date?: string) =>
@@ -230,4 +243,8 @@ export const familyApi = {
   recommendations: (id: string) => familyRequest<{ data: Recommendations; meta: { degraded: boolean; preview: boolean; ruleVersion: string | null; awaitingClinicalReview: number } }>("GET", `${child(id)}/recommendations`),
   sharing: (id: string) => familyRequest<One<Sharing>>("GET", `${child(id)}/sharing`),
   setSharing: (id: string, share: boolean) => familyRequest<One<Sharing>>("PUT", `${child(id)}/sharing`, { shareWellbeingWithClinician: share }),
+  /** The parent's routine steps for the child on one day (server default: today). */
+  routine: (id: string, date?: string) => familyRequest<RoutineView>("GET", `${child(id)}/routine`, undefined, { date }),
+  /** Answers the whole day again: a step un-ticked when the mode no longer plans it is removed, so the list is the truth. */
+  setRoutineStep: (id: string, itemId: string, done: boolean) => familyRequest<RoutineView>("PATCH", `${child(id)}/routine/${encodeURIComponent(itemId)}`, { done }),
 };

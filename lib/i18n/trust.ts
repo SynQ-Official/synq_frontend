@@ -60,9 +60,11 @@ const en: TrustCopy = {
       summary: "You decide what your clinician sees, and you can change it at any time.",
       points: [
         "Your check-ins, journal and orientation belong to you. A clinician sees them only if you agree, category by category: mood, sleep, medication, exercises and orientation results.",
-        "You choose how much of your journal is shared: nothing, only the excerpts you select, or the full text. Entries you mark private are never shared.",
+        "You choose how much of your journal is shared: nothing, only the excerpts you select, or the entries you choose to share in full. Entries you keep private are not shared as text.",
         "You can change or stop sharing at any time from your settings.",
         "Before a care relationship begins, a clinician sees a pseudonymous patient code, never a real name.",
+        "Your private entries are encrypted, analysed only for your personal follow-up and emergency detection, and stay invisible to your practitioner unless you agree.",
+        "If danger is detected, your practitioner receives an alert with no text at all.",
       ],
     },
     {
@@ -149,9 +151,11 @@ const ar: TrustCopy = {
       summary: "أنت تقرر ما يراه مختصك، ويمكنك تغيير ذلك في أي وقت.",
       points: [
         "فحوصاتك اليومية ومفكرتك وتوجيهك ملك لك. ولا يراها مختص إلا بموافقتك، فئةً فئة: المزاج والنوم والدواء والتمارين ونتائج التوجيه.",
-        "أنت تختار مقدار ما يُشارَك من مفكرتك: لا شيء، أو المقتطفات التي تختارها فقط، أو النص كاملاً. والمدخلات التي تجعلها خاصة لا تُشارَك أبداً.",
+        "أنت تختار مقدار ما يُشارَك من مفكرتك: لا شيء، أو المقتطفات التي تختارها فقط، أو المدخلات التي تختار مشاركتها كاملةً. والمدخلات التي تبقيها خاصة لا تُشارَك نصّاً.",
         "يمكنك تغيير المشاركة أو إيقافها في أي وقت من إعداداتك.",
         "قبل بدء العلاقة العلاجية، يرى المختص رمزاً مستعاراً للمريض ولا يرى اسماً حقيقياً.",
+        "مدخلاتك الخاصة مشفّرة، وتُحلَّل فقط لمتابعتك الشخصية ولاكتشاف حالات الطوارئ، وتبقى غير مرئية لمختصك ما لم توافق على ذلك.",
+        "عند رصد خطر، يتلقى مختصك تنبيهاً دون أي نص إطلاقاً.",
       ],
     },
     {

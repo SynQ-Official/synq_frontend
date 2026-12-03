@@ -1,4 +1,4 @@
-import type { PatientTrack } from "@/lib/api/patient-types";
+import { SPARK_TRACKS, type PatientTrack } from "@/lib/api/patient-types";
 
 /**
  * The home tour. One registry, filtered twice: by the patient's track (`tracks`) and by what is really on
@@ -22,7 +22,7 @@ const READING_TRACKS: readonly PatientTrack[] = ["BIPOLAR", "SCHIZOPHRENIA"];
 
 export const TOUR_STEPS: readonly TourStep[] = [
   { id: "welcome" },
-  { id: "spark", tracks: ["ADHD"] },
+  { id: "spark", tracks: SPARK_TRACKS },
   { id: "wellbeing" },
   { id: "trend" },
   { id: "plan" },
@@ -30,7 +30,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { id: "reads", tracks: READING_TRACKS },
   { id: "nav-checkin" },
   { id: "nav-journal" },
-  { id: "nav-spark", tracks: ["ADHD"] },
+  { id: "nav-spark", tracks: SPARK_TRACKS },
   { id: "nav-library", tracks: READING_TRACKS },
   { id: "nav-reports" },
 ];

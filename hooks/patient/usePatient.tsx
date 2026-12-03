@@ -12,6 +12,7 @@ import { ROUTES } from "@/lib/config/routes";
 import { hasSeenWelcome } from "@/lib/patient/onboarding";
 import { readCachedProfile, writeCachedProfile } from "@/lib/patient/profile-cache";
 import { LiveUpdates } from "@/components/patient/shell/LiveUpdates";
+import { CrisisHost } from "@/components/patient/safety/CrisisHost";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { clearPatientCache, seedPatientData, usePatientResource } from "@/hooks/usePatientResource";
 
@@ -182,6 +183,7 @@ export function PatientProvider({
   return (
     <PatientContext.Provider value={value}>
       {!signingOut && <LiveUpdates />}
+      <CrisisHost />
       {children}
     </PatientContext.Provider>
   );

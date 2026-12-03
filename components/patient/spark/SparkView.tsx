@@ -11,32 +11,40 @@ import { phoneOf } from "@/components/patient/ui/SupportCard";
 import { EmptyState, ErrorState, GlassCard, PageIntro, SectionTitle, Skeleton } from "@/components/patient/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { usePatient } from "@/hooks/patient/usePatient";
+import { useAmbiences } from "@/hooks/patient/useAmbiences";
 import { useSpark } from "@/hooks/patient/useSpark";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
+import { hasSpark } from "@/lib/api/patient-types";
+import { sparkPanels } from "@/lib/patient/spark-home";
 import { fill } from "@/lib/i18n/patient";
 import { cn } from "@/lib/utils";
 
 const LATER_PREVIEW = 3;
 const hourLabel = (hour: number) => `${String(hour % 24).padStart(2, "0")}:00`;
 
-/** Spark: tell it what is on your mind, and it sorts the day from how you are doing. ADHD track only. */
+/** Spark: tell it what is on your mind, and it sorts the day from how you are doing. ADHD, bipolar and schizophrenia tracks. */
 export function SparkView() {
   const copy = usePatientCopy().spark;
   const { profile } = usePatient();
   const router = useRouter();
-  const isAdhd = profile.track === "ADHD";
-  const spark = useSpark(isAdhd);
+  const enabled = hasSpark(profile.track);
+  const spark = useSpark(enabled);
+  const { available: hasAmbiences } = useAmbiences();
   const [text, setText] = useState("");
   const [showAllLater, setShowAllLater] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Spark belongs to the ADHD track: send a typed URL home instead of showing a dead page.
+  // Spark is not offered to every track: send a typed URL home instead of showing a dead page.
   useEffect(() => {
-    if (profile.track !== "UNSPECIFIED" && !isAdhd) router.replace("/dashboard");
-  }, [isAdhd, profile.track, router]);
-  if (!isAdhd) return null;
+    if (profile.track !== "UNSPECIFIED" && !enabled) router.replace("/dashboard");
+  }, [enabled, profile.track, router]);
+  if (!enabled) return null;
 
   const { view } = spark;
+  const calm = view?.guard.mode === "CALM";
+  const lowEnergy = view?.guard.mode === "LOW_ENERGY";
+  const suggestions = view?.guard.suggestions ?? [];
+  const panels = sparkPanels({ hasView: !!view, mode: view?.guard.mode, flagged: view?.safety?.needsSupport === true });
   const today = view?.tasks.filter((task) => task.bucket !== "later") ?? [];
   const later = view?.tasks.filter((task) => task.bucket === "later") ?? [];
   const first = today[0];
@@ -64,8 +72,10 @@ export function SparkView() {
     onDefer: (id: string) => void spark.defer(id),
     onRemove: (id: string) => void spark.remove(id),
     onTick: (id: string, index: number, done: boolean) => void spark.tick(id, index, done),
+    firstStepOnly: lowEnergy,
   };
-  const capacity = view?.capacity;
+  // CALM: no plan, no capacity and no timer (the API empties them too).
+  const capacity = calm ? null : view?.capacity;
   const peak = capacity && capacity.peakHours.length ? `${hourLabel(capacity.peakHours[0])}–${hourLabel(capacity.peakHours[capacity.peakHours.length - 1] + 1)}` : null;
 
   return (
@@ -103,7 +113,7 @@ export function SparkView() {
             {view?.safety?.needsSupport && (
               <section role="region" aria-label={copy.safety.title} className="rounded-[1.5rem] border border-rose-100 bg-rose-50/80 p-5">
                 <p className="flex items-center gap-2  text-rose-700"><HeartHandshake className="size-5" aria-hidden />{copy.safety.title}</p>
-                {view.safety.message && <p className="mt-2 text-sm leading-relaxed text-ink">{view.safety.message}</p>}
+                <p className="mt-2 text-sm leading-relaxed text-ink">{view.safety.message ?? copy.safety.body}</p>
                 {view.safety.emergencyResources.length > 0 && (
                   <ul className="mt-3 space-y-1.5 text-sm">
                     {view.safety.emergencyResources.map((resource) => {
@@ -119,13 +129,13 @@ export function SparkView() {
               </section>
             )}
 
-            {view?.degraded && <p role="status" className="rounded-2xl bg-gold-100/70 px-4 py-3 text-sm text-ink">{copy.degraded}</p>}
+            {view?.degraded && panels.notice && <p role="status" className="rounded-2xl bg-gold-100/70 px-4 py-3 text-sm text-ink">{copy.degraded}</p>}
 
             {/* Today, in order */}
             <GlassCard>
               <SectionTitle
                 title={copy.today.title}
-                subtitle={view?.headline ?? copy.today.subtitle}
+                subtitle={calm ? copy.guard.calmTitle : lowEnergy ? copy.guard.lowEnergy : view?.headline ?? copy.today.subtitle}
                 action={capacity && <span className="chip shrink-0">{copy.mode[capacity.mode]}</span>}
               />
               {!view ? (
@@ -133,6 +143,8 @@ export function SparkView() {
                   <Skeleton className="h-28 w-full rounded-2xl" />
                   <Skeleton className="h-16 w-full rounded-2xl" />
                 </div>
+              ) : calm ? (
+                <p className="text-sm leading-relaxed text-ink">{copy.guard.calmBody}</p>
               ) : today.length === 0 ? (
                 <EmptyState icon={Zap} title={copy.today.empty} />
               ) : (
@@ -147,6 +159,19 @@ export function SparkView() {
                 <ul className="mt-4 space-y-1 text-[0.8125rem] leading-snug text-muted-foreground">
                   {view.notes.map((note) => <li key={note}>· {note}</li>)}
                 </ul>
+              )}
+              {suggestions.length > 0 && (
+                <div className="mt-4 space-y-2">
+                  <p className="text-sm font-medium text-ink">{copy.guard.suggestionsTitle}</p>
+                  <ul className="space-y-1.5">
+                    {suggestions.map((code) => <li key={code} className="lm-inset px-3.5 py-2.5 text-sm text-ink-soft">{copy.guard.suggestions[code]}</li>)}
+                  </ul>
+                </div>
+              )}
+              {calm && hasAmbiences && (
+                <div className="mt-4">
+                  <Button asChild variant="outline" size="sm"><Link href="/dashboard/ambiances">{copy.guard.calmSounds}</Link></Button>
+                </div>
               )}
             </GlassCard>
 
@@ -171,6 +196,7 @@ export function SparkView() {
           </div>
 
           <aside className="min-w-0 space-y-5 lg:space-y-6">
+            {panels.timer && (
             <GlassCard>
               <SectionTitle title={copy.focus.title} />
               <FocusTimer
@@ -180,7 +206,9 @@ export function SparkView() {
                 onComplete={(minutes) => void spark.logFocus(minutes, first?.id)}
               />
             </GlassCard>
+            )}
 
+            {panels.how && (
             <GlassCard>
               <SectionTitle title={copy.how.title} subtitle={capacity ? copy.modeHint[capacity.mode] : undefined} />
               {capacity ? (
@@ -190,7 +218,7 @@ export function SparkView() {
                   {peak && <li>{fill(copy.how.peak, { a: peak.split("–")[0], b: peak.split("–")[1] })}</li>}
                 </ul>
               ) : (
-                <p className="text-sm text-muted-foreground">{view ? copy.degraded : ""}</p>
+                <p className="text-sm text-muted-foreground">{view?.degraded && panels.notice ? copy.degraded : ""}</p>
               )}
               {capacity?.confidence === "low" && (
                 <div className="mt-4 space-y-2 rounded-xl bg-gold-100/60 p-3.5 text-[0.8125rem] leading-snug text-ink">
@@ -200,6 +228,7 @@ export function SparkView() {
               )}
               <p className="mt-4 text-xs leading-snug text-muted-foreground">{copy.how.privacy}</p>
             </GlassCard>
+            )}
 
             <GlassCard>
               <SectionTitle title={copy.done.title} />
@@ -210,9 +239,11 @@ export function SparkView() {
                   {view.doneToday.map((task) => (
                     <li key={task.id} className={cn("lm-inset flex items-center gap-3 px-3.5 py-2.5")}>
                       <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground line-through">{task.title}</span>
-                      <Button size="sm" variant="ghost" onClick={() => void spark.reopen(task.id)} disabled={spark.busy} aria-label={`${copy.done.undo}: ${task.title}`}>
-                        <Undo2 aria-hidden /><span className="sr-only sm:not-sr-only">{copy.done.undo}</span>
-                      </Button>
+                      {panels.undo && (
+                        <Button size="sm" variant="ghost" onClick={() => void spark.reopen(task.id)} disabled={spark.busy} aria-label={`${copy.done.undo}: ${task.title}`}>
+                          <Undo2 aria-hidden /><span className="sr-only sm:not-sr-only">{copy.done.undo}</span>
+                        </Button>
+                      )}
                     </li>
                   ))}
                 </ul>

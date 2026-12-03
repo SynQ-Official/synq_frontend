@@ -243,7 +243,20 @@ const en = {
       count: "{n} / 12000",
     },
     goals: { title: "Goals achieved today", hint: "How much of what you intended did you get done?", low: "Barely anything", high: "Everything I planned", value: "{n} / 10" },
-    private: { title: "Keep this entry private", body: "Private entries are never analyzed or shared with your care team." },
+    share: {
+      title: "Share with my psychologist",
+      full: "If you share it, your psychologist will be able to read this entry.",
+      fullSome: "If you share it, only the psychologists you share your journal with can read this entry.",
+      excerpts: "If you share it, you can send your psychologist passages from it.",
+      excerptsSome: "If you share it, you can send passages from it to the psychologists you share your journal with.",
+      mixedSome: "Whether the psychologists you share your journal with read this entry or receive passages depends on your sharing choice in Settings.",
+      mixed: "Whether your psychologist reads this entry or receives passages depends on your sharing choice in Settings.",
+      loading: "Checking your sharing settings…",
+      off: "Sharing is set to nothing in Settings, so this entry stays with you. Change it there to share entries.",
+      noClinician: "Connect a psychologist to share entries with them. Until then, entries stay with you.",
+      privateNote: "Your private entries are encrypted, analysed only for your personal follow-up and emergency detection, and stay invisible to your practitioner unless you agree.",
+      privateAlert: "If danger is detected, your practitioner receives an alert with no text at all.",
+    },
     save: "Keep this entry", saving: "Saving…", needText: "Write a few words in your journal before saving.",
     saved: "Entry saved.", saveError: "We couldn't save your entry. Your text is still here.",
     page: {
@@ -252,7 +265,7 @@ const en = {
     promise: {
       title: "A safe place for your thoughts",
       items: [
-        "Mark any entry private — it will never be analyzed.",
+        "Your entries are private by default. You choose, entry by entry, whether your psychologist can see them.",
         "Patterns are read across weeks; a single day is never judged.",
         "Edit or delete any entry, any time. It's your story.",
       ],
@@ -274,7 +287,7 @@ const en = {
     affirm: ["You showed up for yourself today.", "A moment kept, safely.", "Thank you for taking this time for you."],
     analysis: {
       PENDING: "Reading…", COMPLETED: "Noticed {cues}", COMPLETED_NONE: "This entry has been read.",
-      FAILED: "The analysis didn't run.", SKIPPED: "Private — not analyzed", retry: "Retry analysis",
+      FAILED: "The analysis didn't run.", SKIPPED: "Not analysed this time", retry: "Retry analysis",
     },
     heavy: { title: "That sounded like a hard moment", body: "You don't have to carry it alone. A calming exercise is a tap away.", cta: "Try a calming exercise" },
     crisis: {
@@ -463,7 +476,7 @@ const en = {
       empty: "You're not connected to a care team. Everything you write stays private to you.",
       connect: "Connect a clinician",
       clinician: "{name}", pending: "Waiting for your approval", categories: { mood: "Mood", sleep: "Sleep", medication: "Medication", exercises: "Exercises", ambiences: "Comfort sounds", diagnostics: "Orientation results" },
-      journal: "Journal sharing", journalOptions: { NONE: "Nothing", FLAGGED_EXCERPTS: "Passages I choose", FULL: "Everything not marked private" },
+      journal: "Journal sharing", journalOptions: { NONE: "Nothing", FLAGGED_EXCERPTS: "Passages I choose", FULL: "Entries I choose to share" },
       accept: "Accept and start sharing", saveError: "We couldn't update that choice.",
       invite: {
         bannerTitle: "{name} is waiting for you", bannerBody: "Your clinician set up this link. Nothing is shared until you choose what to share and accept.", bannerCta: "Review and accept",
@@ -512,6 +525,17 @@ const en = {
     today: { title: "Today", subtitle: "In this order", now: "Start here", next: "Next", empty: "Nothing planned for today yet. Add what is on your mind above." },
     later: { title: "Later", subtitle: "Waiting, without pressure", show: "Show {n} more", hide: "Hide" },
     done: { title: "Done today", none: "Nothing finished yet. One small thing counts.", undo: "Undo" },
+    guard: {
+      calmTitle: "Today, go gently",
+      calmBody: "Your last check-in shows very little sleep with a lot of energy. Spark is resting today, so nothing is planned for you.",
+      lowEnergy: "Low energy today: one step at a time.",
+      suggestionsTitle: "For today",
+      calmSounds: "Calming sounds",
+      suggestions: {
+        TAKE_MEDICATION: "Take your medication as prescribed", DRINK_WATER: "Drink a glass of water", SHORT_WALK: "Take a short walk",
+        REST: "Rest for a few minutes", BREATHE: "Breathe slowly for a minute", DIM_LIGHTS: "Dim the lights",
+      },
+    },
     actions: {
       finish: "Done", notToday: "Not today", remove: "Remove", steps: "{a} of {b} steps", showSteps: "Show steps", hideSteps: "Hide steps",
       focus: "Focus on this", why: "Why here", round: "{n} rounds of {m} min",
@@ -533,7 +557,10 @@ const en = {
       title: "Focus round", start: "Start", pause: "Pause", reset: "Reset", minutes: "{n} min", running: "Focus on one step only",
       finished: "Round complete. Take a breath.", today: "Focus today: {m} min · {n}×", none: "No focus round yet today", suggested: "Suggested for today",
     },
-    safety: { title: "You matter more than this list" },
+    safety: {
+      title: "You matter more than this list",
+      body: "If you need help right now, use the SOS button or contact your local emergency services.",
+    },
     degraded: "Spark's helper is resting. Your list is safe and new tasks will work again soon.",
     errors: {
       unavailable: "Spark could not sort this right now. Please try again in a moment.", full: "Your list is full. Finish or clear a few tasks first.",
@@ -560,7 +587,7 @@ const en = {
     notForMe: "Not for me", notForMeLabel: "Hide this article: not for me", minutes: "{n} min read",
     writeEntry: "Write in your Journal",
     empty: {
-      NO_JOURNAL_ENTRIES: { title: "Your suggestions start with your Journal", body: "Articles are picked from what you write in your Smart Journal, so they will appear after a few entries. Private entries are never used." },
+      NO_JOURNAL_ENTRIES: { title: "Your suggestions start with your Journal", body: "Articles are picked from what you write in your Smart Journal, so they will appear after a few entries you share." },
       LIMITED_JOURNAL: { title: "A few more entries first", body: "We'd rather not guess from one or two entries. Keep writing and suggestions will appear once there is more to go on." },
       NO_JOURNAL_PATTERN: { title: "Nothing to suggest for now", body: "No topic keeps coming up in your recent Journal entries, so we won't suggest articles just to fill the page." },
       SUPPORT_HOLD: { title: "No articles to suggest right now", body: "Check back in a few days. If today feels hard, talking to someone you trust or your clinician can help." },
@@ -965,7 +992,20 @@ const ar: PatientCopy = {
       count: "{n} / 12000",
     },
     goals: { title: "الأهداف المُنجزة اليوم", hint: "كم أنجزتَ مما نويتَه؟", low: "لا شيء تقريبًا", high: "كل ما خططتُ له", value: "{n} / 10" },
-    private: { title: "أبقِ هذه التدوينة خاصة", body: "التدوينات الخاصة لا تُحلَّل ولا تُشارَك مع فريق رعايتك." },
+    share: {
+      title: "شارك مع مختصك النفسي",
+      full: "إن شاركتها، سيتمكن مختصك النفسي من قراءة هذه المدخلة.",
+      fullSome: "إن شاركتها، فلن يقرأها إلا المختصون الذين تشارك معهم مفكرتك.",
+      excerpts: "إن شاركتها، ستتمكن من إرسال مقاطع منها إلى مختصك النفسي.",
+      excerptsSome: "إن شاركتها، ستتمكن من إرسال مقاطع منها إلى المختصين الذين تشارك معهم مفكرتك.",
+      mixedSome: "هل يقرأ المختصون الذين تشارك معهم مفكرتك هذه المدخلة أم يتلقون مقاطع منها، يتوقف على اختيارك للمشاركة في الإعدادات.",
+      mixed: "هل يقرأ مختصك هذه المدخلة أم يتلقى مقاطع منها، يتوقف على اختيارك للمشاركة في الإعدادات.",
+      loading: "جارٍ التحقق من إعدادات المشاركة…",
+      off: "إعداد المشاركة في الإعدادات على «لا شيء»، لذا تبقى هذه المدخلة لك. غيّره هناك لمشاركة المدخلات.",
+      noClinician: "اربط مختصاً نفسياً لمشاركة المدخلات معه. حتى ذلك الحين تبقى المدخلات لك.",
+      privateNote: "مدخلاتك الخاصة مشفّرة، وتُحلَّل فقط لمتابعتك الشخصية ولاكتشاف حالات الطوارئ، وتبقى غير مرئية لمختصك ما لم توافق على ذلك.",
+      privateAlert: "عند رصد خطر، يتلقّى مختصك تنبيهاً دون أي نص إطلاقاً.",
+    },
     save: "احتفظ بهذه التدوينة", saving: "جارٍ الحفظ…", needText: "اكتب بضع كلمات في مذكراتك قبل الحفظ.",
     saved: "تم حفظ التدوينة.", saveError: "تعذّر حفظ التدوينة. نصّك ما زال هنا.",
     page: {
@@ -974,7 +1014,7 @@ const ar: PatientCopy = {
     promise: {
       title: "مكان آمن لأفكارك",
       items: [
-        "اجعل أي تدوينة خاصة — ولن تُحلَّل أبدًا.",
+        "تدويناتك خاصة افتراضيًا: أنت تختار، تدوينةً تدوينةً، ما إذا كان مختصك النفسي يطّلع عليها.",
         "تُقرأ الأنماط عبر الأسابيع ولا يُحكَم على يوم واحد.",
         "عدّل أو احذف أي تدوينة في أي وقت. إنها قصتك.",
       ],
@@ -996,7 +1036,7 @@ const ar: PatientCopy = {
     affirm: ["حضرتَ من أجل نفسك اليوم.", "لحظة محفوظة بأمان.", "شكرًا لأنك خصّصت هذا الوقت لنفسك."],
     analysis: {
       PENDING: "جارٍ القراءة…", COMPLETED: "لوحظ: {cues}", COMPLETED_NONE: "قُرئت هذه التدوينة.",
-      FAILED: "لم يكتمل التحليل.", SKIPPED: "خاصة — لم تُحلَّل", retry: "أعد التحليل",
+      FAILED: "لم يكتمل التحليل.", SKIPPED: "لم تُحلَّل هذه المرة", retry: "أعد التحليل",
     },
     heavy: { title: "بدت هذه لحظة صعبة", body: "لا يجب أن تحملها وحدك. تمرين مهدّئ على بُعد ضغطة.", cta: "جرّب تمرينًا مهدّئًا" },
     crisis: {
@@ -1185,7 +1225,7 @@ const ar: PatientCopy = {
       empty: "لستَ مرتبطًا بفريق رعاية. كل ما تكتبه يبقى خاصًا بك.",
       connect: "ربط مختص",
       clinician: "{name}", pending: "بانتظار موافقتك", categories: { mood: "المزاج", sleep: "النوم", medication: "الدواء", exercises: "التمارين", ambiences: "أصوات الراحة", diagnostics: "نتائج التوجيه" },
-      journal: "مشاركة المفكرة", journalOptions: { NONE: "لا شيء", FLAGGED_EXCERPTS: "مقاطع أختارها", FULL: "كل ما لم أجعله خاصًا" },
+      journal: "مشاركة المفكرة", journalOptions: { NONE: "لا شيء", FLAGGED_EXCERPTS: "مقاطع أختارها", FULL: "مدخلات أختار مشاركتها" },
       accept: "قبول وبدء المشاركة", saveError: "تعذّر تحديث هذا الخيار.",
       invite: {
         bannerTitle: "{name} بانتظارك", bannerBody: "أنشأ معالجك هذا الارتباط. لا يُشارَك شيء إلى أن تختار ما تشاركه وتوافق.", bannerCta: "مراجعة وموافقة",
@@ -1234,6 +1274,17 @@ const ar: PatientCopy = {
     today: { title: "اليوم", subtitle: "بهذا الترتيب", now: "ابدأ من هنا", next: "التالي", empty: "لا شيء مخطط لليوم بعد. أضف ما يشغل بالك في الأعلى." },
     later: { title: "لاحقًا", subtitle: "تنتظر بلا ضغط", show: "أظهر {n} أخرى", hide: "إخفاء" },
     done: { title: "أُنجز اليوم", none: "لم تنهِ شيئًا بعد. حتى الشيء الصغير يُحسب.", undo: "تراجع" },
+    guard: {
+      calmTitle: "اليوم، خذ الأمور بهدوء",
+      calmBody: "يُظهر آخر تسجيل لك نومًا قليلًا جدًا مع طاقة كبيرة. يرتاح سبارك اليوم، فلا شيء مخطط لك.",
+      lowEnergy: "طاقتك منخفضة اليوم: خطوة واحدة في كل مرة.",
+      suggestionsTitle: "لليوم",
+      calmSounds: "أصوات مهدئة",
+      suggestions: {
+        TAKE_MEDICATION: "تناول دواءك كما وُصف", DRINK_WATER: "اشرب كوب ماء", SHORT_WALK: "امشِ قليلًا",
+        REST: "استرح بضع دقائق", BREATHE: "تنفّس ببطء لدقيقة", DIM_LIGHTS: "خفّف الإضاءة",
+      },
+    },
     actions: {
       finish: "تم", notToday: "ليس اليوم", remove: "حذف", steps: "{a} من {b} خطوات", showSteps: "أظهر الخطوات", hideSteps: "أخفِ الخطوات",
       focus: "ركّز على هذه", why: "لماذا هنا", round: "{n} جولات من {m} د",
@@ -1255,7 +1306,10 @@ const ar: PatientCopy = {
       title: "جولة تركيز", start: "ابدأ", pause: "إيقاف مؤقت", reset: "إعادة", minutes: "{n} د", running: "ركّز على خطوة واحدة فقط",
       finished: "انتهت الجولة. خذ نفسًا.", today: "تركيز اليوم: {m} د · {n}×", none: "لا جولة تركيز اليوم بعد", suggested: "مقترحة لليوم",
     },
-    safety: { title: "أنت أهم من هذه القائمة" },
+    safety: {
+      title: "أنت أهم من هذه القائمة",
+      body: "إذا كنت بحاجة إلى مساعدة الآن، استخدم زر SOS أو تواصل مع خدمات الطوارئ المحلية.",
+    },
     degraded: "مساعد سبارك يستريح قليلًا. قائمتك بأمان وستعمل المهام الجديدة قريبًا.",
     errors: {
       unavailable: "تعذّر على سبارك الترتيب الآن. حاول بعد قليل.", full: "قائمتك ممتلئة. أنهِ بعض المهام أو احذفها أولًا.",
@@ -1282,7 +1336,7 @@ const ar: PatientCopy = {
     notForMe: "لا يناسبني", notForMeLabel: "إخفاء هذا المقال: لا يناسبني", minutes: "{n} د قراءة",
     writeEntry: "اكتب في مفكرتك",
     empty: {
-      NO_JOURNAL_ENTRIES: { title: "تبدأ اقتراحاتك من مفكرتك", body: "نختار المقالات مما تكتبه في مفكرتك الذكية، لذا ستظهر بعد بضع مدخلات. لا تُستخدم المدخلات الخاصة أبدًا." },
+      NO_JOURNAL_ENTRIES: { title: "تبدأ اقتراحاتك من مفكرتك", body: "نختار المقالات مما تكتبه في مفكرتك الذكية، لذا ستظهر بعد بضع مدخلات تشاركها." },
       LIMITED_JOURNAL: { title: "بضع مدخلات أخرى أولًا", body: "نفضّل ألّا نخمّن من مدخل أو مدخلين. واصل الكتابة وستظهر الاقتراحات حين تتوفر معلومات أكثر." },
       NO_JOURNAL_PATTERN: { title: "لا اقتراحات الآن", body: "لا يتكرر موضوع معيّن في مدخلات مفكرتك الأخيرة، لذا لن نقترح مقالات لمجرد ملء الصفحة." },
       SUPPORT_HOLD: { title: "لا مقالات مقترحة الآن", body: "عُد بعد بضعة أيام. وإن كان اليوم صعبًا، فقد يساعدك الحديث مع شخص تثق به أو مع معالجك." },

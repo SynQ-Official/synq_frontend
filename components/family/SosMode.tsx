@@ -21,7 +21,7 @@ const readMotion = () => window.matchMedia(REDUCED_MOTION).matches;
  * Calm full-screen mode: breathing, the care path's script, the emergency numbers and the safety plan. It renders at once
  * from the cached copy; the network only refreshes it. The opening is recorded; the clinician is alerted only on demand.
  */
-export function SosMode({ onClose, currentChildId }: { onClose: () => void; currentChildId?: string }) {
+export function SosMode({ onClose, currentChildId, auto = false }: { onClose: () => void; currentChildId?: string; auto?: boolean }) {
   const { t, lang, dir } = useFamilyCopy();
   const dialog = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -30,16 +30,23 @@ export function SosMode({ onClose, currentChildId }: { onClose: () => void; curr
   const [chosen, setChosen] = useState(currentChildId);
   const childId = chosen ?? (kits.length === 1 ? kits[0].childId : undefined);
   const kit = kits.find((k) => k.childId === childId);
-  const [eventId, setEventId] = useState<string | null>(null);
   const recorded = useRef<string | null>(null);
 
   useEffect(() => { void refreshKits().then(setKits); }, []);
   // Recorded as soon as the child is known, with the time SOS was opened. The ref keeps it to one record.
+  // `auto` (a crisis answer from a save) is not the parent opening SOS, so nothing is recorded for it.
   useEffect(() => {
-    if (!childId || recorded.current) return;
+    if (!childId || recorded.current || auto) return;
     recorded.current = recordSosOpen(childId, openedAt, localDate(openedAt));
-    setEventId(recorded.current);
-  }, [childId, openedAt]);
+  }, [childId, openedAt, auto]);
+
+  // The event the alert needs. An auto-opened SOS has none until the parent presses the alert: it is recorded then, once.
+  const ensureEvent = (): string => {
+    if (!recorded.current) {
+      recorded.current = recordSosOpen(childId as string, openedAt, localDate(openedAt));
+    }
+    return recorded.current;
+  };
 
   const close = () => {
     if (recorded.current) recordSosClose(recorded.current);
@@ -109,7 +116,7 @@ export function SosMode({ onClose, currentChildId }: { onClose: () => void; curr
           <EmergencyNumbers language={lang} headingLevel={3} />
         </section>
 
-        {eventId && childId && kit?.canAlert !== false && <AlertClinician key={eventId} childId={childId} eventId={eventId} />}
+        {childId && kit?.canAlert !== false && <AlertClinician childId={childId} ensureEvent={ensureEvent} />}
 
         <section aria-labelledby="sos-plan" className="space-y-4">
           <h3 id="sos-plan" className="text-base font-semibold">{t.sos.plan}</h3>
@@ -131,12 +138,13 @@ function PrimaryButtonLink({ phone, label }: { phone: string; label: string }) {
 }
 
 /** The explicit alert. Never queued for later: the parent is told at once whether it left and whether someone got it. */
-function AlertClinician({ childId, eventId }: { childId: string; eventId: string }) {
+function AlertClinician({ childId, ensureEvent }: { childId: string; ensureEvent: () => string }) {
   const { t } = useFamilyCopy();
   const [state, setState] = useState<"idle" | "alerting" | "alerted" | "notDelivered" | "offline">("idle");
   const send = async () => {
     setState("alerting");
     try {
+      const eventId = ensureEvent();
       await flushSos();
       const { data } = await familyApi.sosAlert(childId, eventId);
       setState(data.careTeamAlerted && data.delivery !== "ALERT_UNROUTED" ? "alerted" : "notDelivered");

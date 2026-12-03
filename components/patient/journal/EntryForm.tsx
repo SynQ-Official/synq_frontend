@@ -7,10 +7,12 @@ import { ScaleSlider } from "@/components/patient/ui/ScaleSlider";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useConsents } from "@/hooks/patient/useCare";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
 import { patientKey } from "@/lib/api/tokens";
 import { fill } from "@/lib/i18n/patient";
 import { formatDay } from "@/lib/patient/format";
+import { NEW_ENTRY_IS_PRIVATE, hasUnsharedClinician, resolvePrivacy, shareMode, switchDisabled } from "@/lib/patient/journal-privacy";
 import { EMOTION_KEYS, moodFor, type EmotionKey } from "@/lib/patient/moods";
 import { cn } from "@/lib/utils";
 import { LogoSpinner } from "@/components/shared/LogoLoader";
@@ -23,7 +25,7 @@ export type EntryValues = {
   isPrivate: boolean;
 };
 
-export const EMPTY_ENTRY: EntryValues = { content: "", moodScore: null, goalScore: null, emotions: [], isPrivate: false };
+export const EMPTY_ENTRY: EntryValues = { content: "", moodScore: null, goalScore: null, emotions: [], isPrivate: NEW_ENTRY_IS_PRIVATE };
 
 const DRAFT_KEY = "synq_journal_draft";
 
@@ -67,6 +69,7 @@ export function EntryForm({
   onCancel,
   variant = "plain",
   insert,
+  isNew = false,
 }: {
   initial?: EntryValues;
   submitLabel: string;
@@ -77,11 +80,17 @@ export function EntryForm({
   onCancel?: () => void;
   variant?: "page" | "plain";
   insert?: { text: string; nonce: number };
+  /** A new entry is kept private while sharing is not possible; an edit keeps the patient's choice (see resolvePrivacy). */
+  isNew?: boolean;
 }) {
   const copy = usePatientCopy();
   const { language } = useLanguage();
   const j = copy.journal;
   const page = variant === "page";
+  const consents = useConsents().data;
+  const mode = shareMode(consents);
+  // Some active clinician is at NONE: a "full" line would promise a reader this clinician is not.
+  const unshared = hasUnsharedClinician(consents);
   const [values, setValues] = useState<EntryValues>(initial);
   const [goalTouched, setGoalTouched] = useState(initial.goalScore !== null);
   const [attempted, setAttempted] = useState(false);
@@ -122,7 +131,8 @@ ${insert.text} ` : `${insert.text} ` }));
       document.getElementById("journal-text")?.focus();
       return;
     }
-    await onSubmit({ ...values, content: values.content.trim(), goalScore: goalTouched ? values.goalScore ?? 5 : null });
+    const isPrivate = resolvePrivacy({ isNew, isPrivate: values.isPrivate, mode });
+    await onSubmit({ ...values, isPrivate, content: values.content.trim(), goalScore: goalTouched ? values.goalScore ?? 5 : null });
   }
 
   const form = (
@@ -223,11 +233,26 @@ ${insert.text} ` : `${insert.text} ` }));
         <div className="flex min-w-0 items-start gap-3">
           <span className="stat-tile stat-tile-sage size-10 shrink-0"><LockKeyhole className="size-4" aria-hidden /></span>
           <div>
-            <label htmlFor="journal-private" className="text-sm  text-ink">{j.private.title}</label>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{j.private.body}</p>
+            <label htmlFor="journal-share" className="text-sm  text-ink">{j.share.title}</label>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              {{
+                UNKNOWN: j.share.loading,
+                NO_CLINICIAN: j.share.noClinician,
+                NONE: j.share.off,
+                FULL: unshared ? j.share.fullSome : j.share.full,
+                FLAGGED_EXCERPTS: unshared ? j.share.excerptsSome : j.share.excerpts,
+                MIXED: unshared ? j.share.mixedSome : j.share.mixed,
+              }[mode]}
+            </p>
+            {values.isPrivate && (
+              <>
+                <p className="mt-2 text-xs leading-relaxed text-ink-soft">{j.share.privateNote}</p>
+                <p className="mt-1 text-xs leading-relaxed text-ink-soft">{j.share.privateAlert}</p>
+              </>
+            )}
           </div>
         </div>
-        <Switch id="journal-private" checked={values.isPrivate} onCheckedChange={(checked) => update({ isPrivate: checked })} />
+        <Switch id="journal-share" checked={!values.isPrivate} disabled={switchDisabled({ isPrivate: values.isPrivate, mode })} onCheckedChange={(checked) => update({ isPrivate: !checked })} />
       </div>
 
       {attempted && !values.content.trim() && (

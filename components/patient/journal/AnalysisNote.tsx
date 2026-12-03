@@ -20,13 +20,13 @@ function Progress({ value }: { value?: number }) {
 
 /**
  * One line about the read of an entry: reading now (live, from the event stream), pending, done
- * (with the themes it found), failed or private.
+ * (with the themes it found), failed or skipped. Private entries are read too, for the patient alone.
  */
-export function AnalysisNote({ entry }: { entry: Pick<JournalEntry, "id" | "analysisStatus" | "analysis" | "isPrivate"> }) {
+export function AnalysisNote({ entry }: { entry: Pick<JournalEntry, "id" | "analysisStatus" | "analysis"> }) {
   const copy = usePatientCopy();
   const a = copy.journal.analysis;
   const job = useJob(entry.id);
-  if (entry.isPrivate || entry.analysisStatus === "SKIPPED") return <span>{a.SKIPPED}</span>;
+  if (entry.analysisStatus === "SKIPPED") return <span>{a.SKIPPED}</span>;
   if (job && (job.status === "running" || job.status === "queued")) {
     return (
       <span aria-live="polite">

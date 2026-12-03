@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { usePatient } from "@/hooks/patient/usePatient";
 import { useSpark } from "@/hooks/patient/useSpark";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
+import { hasSpark } from "@/lib/api/patient-types";
+import { lowEnergyHints, sparkCardState } from "@/lib/patient/spark-home";
 import { fill } from "@/lib/i18n/patient";
 import { EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -16,16 +18,17 @@ import { cn } from "@/lib/utils";
 const SHOWN = 3;
 
 /**
- * Spark on the home screen, ADHD patients only: a small view of today's tasks in the order Spark chose, with a
- * way to finish one and a way into the full page. Adding and sorting tasks lives on the Spark page.
+ * Spark on the home screen (ADHD, bipolar and schizophrenia tracks): a small view of today's tasks in the order Spark
+ * chose, with a way to finish one and a way into the full page. Adding and sorting tasks lives on the Spark page.
  */
 export function SparkCard() {
   const copy = usePatientCopy().home.spark;
+  const guardCopy = usePatientCopy().spark.guard;
   const { profile } = usePatient();
-  const isAdhd = profile.track === "ADHD";
-  const spark = useSpark(isAdhd);
+  const enabled = hasSpark(profile.track);
+  const spark = useSpark(enabled);
   const reasonOf = useReasonText();
-  if (!isAdhd) return null;
+  if (!enabled) return null;
 
   const { view } = spark;
   const today = view?.tasks.filter((task) => task.bucket !== "later") ?? [];
@@ -33,6 +36,9 @@ export function SparkCard() {
   const shown = today.slice(0, SHOWN);
   const done = view?.stats.doneToday ?? 0;
   const total = done + today.length;
+  const mode = view?.guard.mode;
+  const state = sparkCardState({ hasView: !!view, error: !!spark.error, mode, degraded: !!view?.degraded, todayCount: today.length });
+  const hints = lowEnergyHints(mode, view?.guard.suggestions ?? []);
 
   return (
     <GlassCard data-tour="spark" className="relative overflow-hidden">
@@ -40,21 +46,36 @@ export function SparkCard() {
       <div className="relative">
         <SectionTitle
           title={copy.title}
-          subtitle={view?.headline ?? copy.subtitle}
+          subtitle={state === "calm" ? guardCopy.calmTitle : view?.headline ?? copy.subtitle}
           action={<span className="chip shrink-0"><Zap className="size-3" aria-hidden />{copy.badge}</span>}
         />
 
-        {!view ? (
+        {state === "loading" ? (
           <div className="space-y-2.5" aria-busy>
             <Skeleton className="h-14 w-full rounded-2xl" />
             <Skeleton className="h-14 w-full rounded-2xl" />
           </div>
-        ) : spark.error || (view.degraded && today.length === 0) ? (
+        ) : state === "unavailable" ? (
           <p className="text-sm text-muted-foreground" role="status">{copy.unavailable}</p>
-        ) : shown.length === 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="min-w-0 flex-1 basis-56 text-sm text-ink-soft">{done > 0 ? copy.allDone : copy.empty}</p>
-            <Button asChild><Link href="/dashboard/spark"><Zap aria-hidden />{copy.add}</Link></Button>
+        ) : state === "calm" ? (
+          // CALM: no add, no progress, no count: only the calm message and what helps today.
+          <div className="space-y-3">
+            <p className="text-sm leading-relaxed text-ink">{guardCopy.calmBody}</p>
+            <ul className="space-y-1.5">
+              {(view?.guard.suggestions ?? []).map((code) => <li key={code} className="lm-inset px-3.5 py-2.5 text-sm text-ink-soft">{guardCopy.suggestions[code]}</li>)}
+            </ul>
+          </div>
+        ) : state === "empty" ? (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="min-w-0 flex-1 basis-56 text-sm text-ink-soft">{done > 0 ? copy.allDone : copy.empty}</p>
+              <Button asChild><Link href="/dashboard/spark"><Zap aria-hidden />{copy.add}</Link></Button>
+            </div>
+            {hints.length > 0 && (
+              <ul className="space-y-1.5">
+                {hints.map((code) => <li key={code} className="lm-inset px-3.5 py-2.5 text-sm text-ink-soft">{guardCopy.suggestions[code]}</li>)}
+              </ul>
+            )}
           </div>
         ) : (
           <div className="space-y-4">
@@ -97,6 +118,12 @@ export function SparkCard() {
               ))}
               </AnimatePresence>
             </ul>
+
+            {hints.length > 0 && (
+              <ul className="space-y-1.5">
+                {hints.map((code) => <li key={code} className="lm-inset px-3.5 py-2.5 text-sm text-ink-soft">{guardCopy.suggestions[code]}</li>)}
+              </ul>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-muted-foreground">{today.length > SHOWN ? fill(copy.more, { n: today.length - SHOWN }) : ""}</p>

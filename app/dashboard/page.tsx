@@ -14,6 +14,7 @@ import { CareTeamInvitationBanner, SharingReconfirmBanner } from "@/components/p
 import { HomeSidePanel } from "@/components/patient/home/HomePanels";
 import { usePatient } from "@/hooks/patient/usePatient";
 import { useCalmTrack } from "@/hooks/useCalmTrack";
+import { hasSpark } from "@/lib/api/patient-types";
 import { EASE_OUT } from "@/lib/motion";
 
 /** One card that settles into place a beat after the one before it (still, under reduced motion). */
@@ -32,10 +33,10 @@ function Cell({ index, children }: { index: number; children: ReactNode }) {
   );
 }
 
-/** Spark heads the main column for ADHD patients (nothing for every other track). */
+/** Spark heads the main column for the tracks it is offered to (nothing for the others). */
 function SparkSlot() {
   const { profile } = usePatient();
-  if (profile.track !== "ADHD") return null;
+  if (!hasSpark(profile.track)) return null;
   return <Cell index={0}><SparkCard /></Cell>;
 }
 

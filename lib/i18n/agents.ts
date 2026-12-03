@@ -284,7 +284,7 @@ const en: AgentPagesCopy = {
       items: [
         ["A simple welcome", "Opens on how you are today, not on a wall of numbers.", "Today"],
         ["Daily check-in", "Mood, energy, focus, stress and sleep. Seconds, not forms.", "Check-in"],
-        ["Smart journal", "Write in English, Gulf Arabic or both. Lumina's AI reads your entries to pick out themes and emotions; it never labels you. Your clinician sees those themes only if you switch sharing on. Entries you mark private are never analysed.", "Journal"],
+        ["Smart journal", "Write in English, Gulf Arabic or both. Lumina's AI reads your entries to pick out themes and emotions; it never labels you. Your clinician sees those themes only if you switch sharing on. Private entries are analysed only for your own follow-up and emergency detection.", "Journal"],
         ["Your usual range", "You, compared with you. It takes shape as your check-ins add up; until then, Lumina simply shows your days.", "Usual range"],
         ["Flexible goals", "Done, partly done or missed: every day counts and none of them judges you.", "Goals"],
         ["A monthly summary you control", "The month's trends, journal themes and goals, with what the data can and cannot show. Your clinician sees it only if you switch sharing on.", "Summary"],
@@ -343,10 +343,10 @@ const en: AgentPagesCopy = {
       },
       cards: [
         {
-          tag: "ADHD",
+          tag: "ADHD · Bipolar disorder · Psychosis",
           title: "Spark, your daily organiser",
-          line: "Spark is the AI assistant inside Lumina, designed for ADHD: it helps you structure your day and manage your tasks.",
-          points: ["Plan and prioritise your day", "Turn big tasks into small, doable steps", "Gentle reminders, never pressure", "Organising tips built for how ADHD works"],
+          line: "Spark is the AI assistant inside Lumina: it helps you structure your day and manage your tasks, and slows down when your sleep or energy call for rest.",
+          points: ["Plan and prioritise your day", "Turn big tasks into small, doable steps", "Gentle reminders, never pressure", "Lighter days when your energy is low"],
         },
         {
           tag: "Bipolar disorder · Psychosis",
@@ -695,7 +695,7 @@ const ar: AgentPagesCopy = {
       items: [
         ["استقبال بسيط", "تفتح على حالك اليوم، لا على جدار من الأرقام.", "اليوم"],
         ["الفحص اليومي", "المزاج والطاقة والتركيز والتوتر والنوم. ثوانٍ، لا استمارات.", "فحص"],
-        ["المفكرة الذكية", "اكتب بالعربية الخليجية أو الإنجليزية أو بهما معاً. يقرأ الذكاء الاصطناعي في لومينا مدخلاتك ليستخرج المواضيع والمشاعر، ولا يصنّفك أبداً. لا يرى مختصك هذه المواضيع إلا إن فعّلت المشاركة. ولا تُحلَّل المدخلات التي تجعلها خاصة.", "مفكرة"],
+        ["المفكرة الذكية", "اكتب بالعربية الخليجية أو الإنجليزية أو بهما معاً. يقرأ الذكاء الاصطناعي في لومينا مدخلاتك ليستخرج المواضيع والمشاعر، ولا يصنّفك أبداً. لا يرى مختصك هذه المواضيع إلا إن فعّلت المشاركة. والمدخلات التي تجعلها خاصة تُحلَّل لمتابعتك الشخصية ولاكتشاف الطوارئ فقط.", "مفكرة"],
         ["نطاقك المعتاد", "أنت مقارنةً بنفسك. يتشكّل مع تراكم فحوصاتك، وحتى ذلك الحين تعرض لومينا أيامك ببساطة.", "النطاق المعتاد"],
         ["أهداف مرنة", "منجزة أو جزئية أو فائتة: كل يوم يُحسب ولا حكم على أحد.", "أهداف"],
         ["ملخص شهري بيدك", "اتجاهات الشهر ومواضيع المفكرة والأهداف، مع ما تستطيع البيانات إظهاره وما لا تستطيع. لا يراه مختصك إلا إن فعّلت المشاركة.", "ملخص"],
@@ -754,10 +754,10 @@ const ar: AgentPagesCopy = {
       },
       cards: [
         {
-          tag: "فرط الحركة وتشتت الانتباه",
+          tag: "فرط الحركة وتشتت الانتباه · ثنائي القطب · الذهان",
           title: "سبارك، منظّمك اليومي",
-          line: "سبارك مساعد الذكاء الاصطناعي داخل لومينا، مصمَّم لاضطراب فرط الحركة وتشتت الانتباه: يساعدك على تنظيم يومك وإدارة مهامك.",
-          points: ["خطّط ورتّب أولويات يومك", "حوّل المهام الكبيرة إلى خطوات صغيرة قابلة للتنفيذ", "تذكيرات لطيفة دون أي ضغط", "نصائح تنظيم مبنية على طريقة عمل اضطراب فرط الحركة"],
+          line: "سبارك مساعد الذكاء الاصطناعي داخل لومينا: يساعدك على تنظيم يومك وإدارة مهامك، ويخفّف الإيقاع حين يحتاج نومك أو طاقتك إلى الراحة.",
+          points: ["خطّط ورتّب أولويات يومك", "حوّل المهام الكبيرة إلى خطوات صغيرة قابلة للتنفيذ", "تذكيرات لطيفة دون أي ضغط", "أيام أخف حين تكون طاقتك منخفضة"],
         },
         {
           tag: "ثنائي القطب · الذهان",

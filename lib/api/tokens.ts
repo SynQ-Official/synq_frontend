@@ -1,5 +1,6 @@
 "use client";
 
+import { resetCrisis } from "@/lib/patient/crisis-store";
 import { migrateLegacyKeys } from "@/lib/storage/migrate-keys";
 
 /**
@@ -175,7 +176,10 @@ export function saveTokens(tokens: AuthTokens) {
       // A different patient than the last one on this device (e.g. the previous session simply expired): nothing of
       // theirs may carry over. The same patient coming back keeps their draft and preferences.
       const owner = window.localStorage.getItem(OWNER_KEY);
-      if (tokens.user.id && owner && owner !== tokens.user.id) purgePatientData();
+      if (tokens.user.id && owner && owner !== tokens.user.id) {
+        purgePatientData();
+        resetCrisis(); // a crisis and its in-flight reports belong to the previous patient
+      }
       if (tokens.user.id) window.localStorage.setItem(OWNER_KEY, tokens.user.id);
       window.localStorage.setItem(USER_KEY, JSON.stringify(tokens.user));
     } catch {
@@ -189,6 +193,7 @@ export function saveTokens(tokens: AuthTokens) {
 /** Forget the session in this tab. (The cookie itself is cleared by the server: logout, or a failed refresh.) */
 export function clearTokens() {
   accessToken = null;
+  resetCrisis(); // every end of a patient session (sign-out, refused refresh) drops the crisis and its in-flight reports
   if (typeof window !== "undefined") {
     try {
       window.localStorage.removeItem(USER_KEY);

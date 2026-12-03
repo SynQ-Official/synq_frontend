@@ -56,7 +56,7 @@ export function JournalWrite({ onOpenInsights, insert }: { onOpenInsights: () =>
           </motion.div>
         )}
       </AnimatePresence>
-      <EntryForm key={formKey} variant="page" insert={insert} initial={EMPTY_ENTRY} persistDraft submitLabel={copy.journal.save} isSaving={isSaving} error={error} onSubmit={submit} />
+      <EntryForm key={formKey} variant="page" insert={insert} initial={EMPTY_ENTRY} isNew persistDraft submitLabel={copy.journal.save} isSaving={isSaving} error={error} onSubmit={submit} />
     </div>
   );
 }

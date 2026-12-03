@@ -7,6 +7,7 @@ import {
   ArrowLeft, ArrowRight, BookOpen, Check, Flame, HeartPulse, Info, Lock, Moon, PencilLine, Plus, Sparkles, Target,
   TrendingUp, Trash2, Zap,
 } from "lucide-react";
+import { SparkCard } from "@/components/patient/home/SparkCard";
 import { LuminaLogo } from "@/components/patient/ui/LuminaLogo";
 import { ErrorState, Skeleton } from "@/components/patient/ui/primitives";
 import { MoodPicker } from "@/components/patient/ui/MoodPicker";
@@ -15,8 +16,10 @@ import { ScaleSlider } from "@/components/patient/ui/ScaleSlider";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
 import type { CheckinInput } from "@/lib/api/patient";
-import type { Checkin, CheckinGoal, GoalStatus } from "@/lib/api/patient-types";
+import { hasSpark, type Checkin, type CheckinGoal, type GoalStatus } from "@/lib/api/patient-types";
 import { useCheckinHistory, useSetGoalStatus, useSubmitCheckin, useTodayCheckin } from "@/hooks/patient/useCheckin";
+import { usePatient } from "@/hooks/patient/usePatient";
+import { crisisSupport } from "@/lib/patient/support";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { fill } from "@/lib/i18n/patient";
@@ -68,12 +71,15 @@ const goalsLocked = (checkin: Checkin | null) => Boolean(checkin?.goals.some((go
  */
 export function CheckinFlow() {
   const today = useTodayCheckin();
+  // Held here, above the key below: saving refetches today's check-in, which remounts the stepper.
+  const [result, setResult] = useState<{ checkin: Checkin; crisis: boolean } | null>(null);
 
+  if (result) return <CheckinResultView checkin={result.checkin} showSpark={!result.crisis} />;
   if (today.error && today.data === undefined) return <ErrorState onRetry={() => void today.refresh()} />;
   if (today.data === undefined) return <CheckinSkeleton />;
 
   // Remounted per saved check-in so a stale answer set never leaks across days.
-  return <CheckinStepper key={today.data?.id ?? "new"} saved={today.data} />;
+  return <CheckinStepper key={today.data?.id ?? "new"} saved={today.data} onSaved={setResult} />;
 }
 
 function CheckinSkeleton() {
@@ -94,7 +100,7 @@ function MoodStage({ mood, children, className }: { mood: MoodLevel | null; chil
   );
 }
 
-function CheckinStepper({ saved }: { saved: Checkin | null }) {
+function CheckinStepper({ saved, onSaved }: { saved: Checkin | null; onSaved: (done: { checkin: Checkin; crisis: boolean }) => void }) {
   const copy = usePatientCopy();
   const { direction } = useLanguage();
   const reduce = useReducedMotion();
@@ -107,7 +113,6 @@ function CheckinStepper({ saved }: { saved: Checkin | null }) {
   const [goals, setGoals] = useState<string[]>(seed.goals);
   const [index, setIndex] = useState(0);
   const [heading, setHeading] = useState(1); // 1 = moving forward, -1 = back
-  const [result, setResult] = useState<Checkin | null>(null);
   const [editing, setEditing] = useState(false);
   const [started, setStarted] = useState(false);
 
@@ -117,8 +122,7 @@ function CheckinStepper({ saved }: { saved: Checkin | null }) {
   const mood = moodForLevel(answers.mood);
   const locked = goalsLocked(saved);
 
-  if (saved && !editing && !result) return <AlreadyDone checkin={saved} onEdit={() => { setEditing(true); setStarted(true); }} />;
-  if (result) return <CheckinResultView checkin={result} />;
+  if (saved && !editing) return <AlreadyDone checkin={saved} onEdit={() => { setEditing(true); setStarted(true); }} />;
   if (!started) return <StartCard onBegin={() => setStarted(true)} />;
 
   const answered = item.key === "goals" ? goals.some((title) => title.trim()) : touched.has(item.key);
@@ -142,7 +146,7 @@ function CheckinStepper({ saved }: { saved: Checkin | null }) {
       ...(locked ? {} : { goals: titles.map((title) => ({ title })) }),
     };
     const done = await submit(payload);
-    if (done) setResult(done);
+    if (done) onSaved({ checkin: done.checkin, crisis: crisisSupport({ support: done.support }) !== null });
   }
 
   function go(step: number) {
@@ -543,11 +547,14 @@ function Snapshot({ checkin }: { checkin: Checkin }) {
   );
 }
 
-function CheckinResultView({ checkin }: { checkin: Checkin }) {
+function CheckinResultView({ checkin, showSpark }: { checkin: Checkin; showSpark: boolean }) {
   const copy = usePatientCopy();
+  const { profile } = usePatient();
   const history = useCheckinHistory(30);
   const mood = moodForLevel(checkin.mood);
   const streak = Math.max(history.streak, 1);
+  // The re-plan is started by the save itself (lib/patient/checkin-spark.ts); this only shows its card, never on a crisis.
+  const withSpark = showSpark && hasSpark(profile.track);
 
   return (
     <MoodStage mood={mood} className="grid lg:grid-cols-[minmax(0,1fr)_21rem]">
@@ -573,6 +580,8 @@ function CheckinResultView({ checkin }: { checkin: Checkin }) {
         )}
 
         <CheckinRelevance />
+
+        {withSpark && <SparkCard />}
 
         <div className="flex flex-wrap gap-2.5">
           <Button asChild size="lg"><Link href="/dashboard/journal"><BookOpen aria-hidden />{copy.checkin.result.journal}</Link></Button>

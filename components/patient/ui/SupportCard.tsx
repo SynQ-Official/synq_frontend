@@ -26,7 +26,8 @@ export function phoneOf(resource: string): string | null {
   return digits.replace(/\D/g, "").length >= 3 ? digits : null;
 }
 
-function ResourceRow({ resource, labels }: { resource: string; labels: SupportLabels }) {
+/** One resource line with its call and copy actions; shared with Crisis Mode. */
+export function ResourceRow({ resource, labels }: { resource: string; labels: Pick<SupportLabels, "call" | "copy" | "copied"> }) {
   const [copied, setCopied] = useState(false);
   const phone = phoneOf(resource);
 

@@ -2,6 +2,7 @@
 
 import { apiUrl } from "@/lib/api/config";
 import { ApiError, apiErrorFrom, readJson, unwrapEnvelope } from "@/lib/api/errors";
+import { resetCrisis } from "@/lib/patient/crisis-store";
 
 /**
  * The parent's session, kept apart from the patient's (`lib/api/tokens.ts`): its own in-memory access token, its own
@@ -40,6 +41,16 @@ async function gateway(action: "login" | "login-2fa" | "register" | "refresh" | 
   return unwrapEnvelope(payload) as { access_token?: string; requires_2fa?: boolean; temp_token?: string };
 }
 
+/**
+ * A new parent session in this tab: whatever crisis the previous one left (open, or a report still in flight)
+ * belongs to that parent. Not done when a refresh is refused: a 5xx looks the same, and an outage wipes nothing.
+ */
+function establish(token: string | undefined) {
+  accessToken = token ?? null;
+  if (accessToken) resetCrisis();
+  set(!!accessToken);
+}
+
 /** The two-factor challenge: memory only, the API's token lasts 5 minutes. */
 let challenge: { token: string; expiresAt: number } | null = null;
 
@@ -49,8 +60,7 @@ export async function familySignIn(email: string, password: string): Promise<"si
     challenge = { token: temp_token, expiresAt: Date.now() + 5 * 60_000 };
     return "two_factor_required";
   }
-  accessToken = access_token ?? null;
-  set(!!accessToken);
+  establish(access_token);
   return "signed_in";
 }
 
@@ -59,20 +69,22 @@ export async function familyCompleteTwoFactor(code: string) {
   if (!challenge) throw new ApiError("Your sign-in expired. Please sign in again.", 401, "TWO_FACTOR_EXPIRED");
   const { access_token } = await gateway("login-2fa", { temp_token: challenge.token, token: code.trim() });
   challenge = null;
-  accessToken = access_token ?? null;
-  set(!!accessToken);
+  establish(access_token);
 }
 
 export async function familyRegister(input: { email: string; password: string; firstName: string; lastName: string; phone?: string; lang: "en" | "ar"; termsVersion: string }) {
   const { access_token } = await gateway("register", input);
-  accessToken = access_token ?? null;
-  set(!!accessToken);
+  establish(access_token);
 }
 
 export async function familySignOut() {
-  await gateway("logout");
-  accessToken = null;
-  set(false);
+  try {
+    await gateway("logout");
+    accessToken = null;
+    set(false);
+  } finally {
+    resetCrisis(); // sign-out and account deletion: the crisis goes even if the logout call fails
+  }
 }
 
 /** One refresh at a time (the rotating refresh token must not be spent twice at once). */

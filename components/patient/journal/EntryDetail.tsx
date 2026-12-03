@@ -153,7 +153,7 @@ function EntryBody({ entry, onClose }: { entry: JournalEntry; onClose: () => voi
           <Button size="sm" variant="ghost" className="text-rose-700 hover:bg-rose-50 hover:text-rose-700" onClick={() => setConfirming(true)}><Trash2 aria-hidden />{copy.common.delete}</Button>
         )}
         <div className="flex gap-2">
-          {entry.analysisStatus === "FAILED" && !entry.isPrivate && (
+          {entry.analysisStatus === "FAILED" && (
             <Button size="sm" variant="outline" onClick={() => void retryAnalysis(entry.id)}><RotateCcw aria-hidden />{copy.journal.analysis.retry}</Button>
           )}
           <Button size="sm" onClick={() => setMode("edit")}><Pencil aria-hidden />{copy.common.edit}</Button>

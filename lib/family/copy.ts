@@ -1,4 +1,4 @@
-import type { FamilyStatus, ObsField, ParentDifficulty, Permission, Relationship, Source } from "./api";
+import type { FamilyStatus, ObsField, ParentDifficulty, Permission, Relationship, RoutineSlot, Source } from "./api";
 
 /** Family portal copy (EN / AR). Plain words for parents: no clinical jargon, no scores. */
 const en = {
@@ -349,6 +349,17 @@ const en = {
     offline: "Not sent: check your connection. Call your emergency number if someone is in danger.",
   },
   sound: { play: "Play brown noise", pause: "Pause brown noise", volume: "Volume" },
+  routine: {
+    title: "Today's routine", lead: "Short steps for today, chosen from what you noticed. Tick each one when it is done.",
+    empty: "Record today's observation to get a routine for your child.", done: "Done", notDone: "Not done yet", saveError: "This step could not be saved. Try again.",
+    calmCare: "If short sleep with high energy continues, contact your child's care team.",
+    slots: { MORNING: "Morning", HOMEWORK: "Homework", TRANSITION: "Between activities", BEDTIME: "Bedtime" } satisfies Record<RoutineSlot, string>,
+    steps: {
+      morning_start: "Start the morning with the same first step", homework_short: "Homework in one short block", activity_change_reset: "A short reset when the activity changes",
+      bedtime_wind_down: "Wind down before bed, in the same order each night", morning_minimum: "Only the essentials this morning", bedtime_early: "Keep a steady, calm bedtime",
+      low_stimulation_start: "A quiet start with few choices", quiet_space: "Offer a quiet space and stay nearby", calm_bedtime: "A calm bedtime with dim lights",
+    } as Record<string, string>,
+  },
   denied: "Your care team has not enabled this for your family.",
   notActive: "This space is not open. Check the request status on the home page.",
   loading: "Loading…", retry: "Retry", error: "Something went wrong.",
@@ -703,6 +714,17 @@ const ar: FamilyCopy = {
     offline: "لم تُرسل: تحقق من الاتصال. اتصل برقم الطوارئ إذا كان أحد في خطر.",
   },
   sound: { play: "تشغيل الضوضاء البنية", pause: "إيقاف الضوضاء البنية", volume: "مستوى الصوت" },
+  routine: {
+    title: "روتين اليوم", lead: "خطوات قصيرة لليوم، مختارة مما لاحظته. ضع علامة على كل خطوة عند إنجازها.",
+    empty: "سجّل ملاحظة اليوم لتظهر خطوات الروتين لطفلك.", done: "تم", notDone: "لم تُنجز بعد", saveError: "تعذّر حفظ هذه الخطوة. حاول مرة أخرى.",
+    calmCare: "إذا استمر قصر النوم مع طاقة مرتفعة، تواصل مع فريق رعاية طفلك.",
+    slots: { MORNING: "الصباح", HOMEWORK: "الواجب", TRANSITION: "بين الأنشطة", BEDTIME: "وقت النوم" } satisfies Record<RoutineSlot, string>,
+    steps: {
+      morning_start: "ابدأ الصباح بالخطوة الأولى نفسها", homework_short: "الواجب في فترة قصيرة واحدة", activity_change_reset: "استراحة قصيرة عند تغيّر النشاط",
+      bedtime_wind_down: "تهدئة قبل النوم بالترتيب نفسه كل ليلة", morning_minimum: "الضروري فقط هذا الصباح", bedtime_early: "حافظ على وقت نوم ثابت وهادئ",
+      low_stimulation_start: "بداية هادئة بخيارات قليلة", quiet_space: "وفّر مكاناً هادئاً وابقَ قريباً", calm_bedtime: "نوم هادئ مع إضاءة خافتة",
+    } as Record<string, string>,
+  },
   denied: "لم يفعّل فريق الرعاية هذا لعائلتك.",
   notActive: "هذه المساحة غير مفتوحة. تحقق من حالة الطلب في الصفحة الرئيسية.",
   loading: "جارٍ التحميل…", retry: "إعادة المحاولة", error: "حدث خطأ.",
