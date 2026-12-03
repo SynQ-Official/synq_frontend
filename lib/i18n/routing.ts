@@ -1,4 +1,5 @@
 import { ROUTES } from "@/lib/config/routes";
+import { CONDITION_SLUGS } from "@/lib/config/conditions";
 import type { Lang } from "@/lib/i18n/config";
 
 /**
@@ -11,11 +12,13 @@ export const LOCALIZED_PATHS: readonly string[] = [
   ROUTES.lumina,
   ROUTES.psy,
   ROUTES.tracks,
+  ...CONDITION_SLUGS.map((slug) => `${ROUTES.tracks}/${slug}`),
   ROUTES.privacy,
   ROUTES.help,
   ROUTES.invite,
   ROUTES.clinicAccess,
   ROUTES.support,
+  ROUTES.familyRegister,
 ];
 
 /** Request header the proxy sets on a localized page: the URL decides its language, not the cookie. */

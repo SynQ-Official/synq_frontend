@@ -43,8 +43,8 @@ const en: HelpCopy = {
   limit: "SynQ cannot respond to emergencies. If you can, tell someone near you.",
   bannerLead: "In danger right now?",
   bannerLimit: "SynQ cannot respond to emergencies.",
-  seoTitle: "Need help now",
-  seoDescription: "Emergency and psychological support numbers in the UAE and Tunisia. SynQ cannot respond to emergencies.",
+  seoTitle: "Mental health crisis numbers: UAE and Tunisia",
+  seoDescription: "Emergency and psychological support phone numbers in the UAE and Tunisia. Call them now if you need urgent help. SynQ cannot respond to emergencies.",
   backHome: "Back to home",
 };
 
@@ -65,8 +65,8 @@ const ar: HelpCopy = {
   limit: "لا تستطيع SynQ الاستجابة لحالات الطوارئ. إن أمكن، أخبر شخصاً قريباً منك.",
   bannerLead: "في خطر الآن؟",
   bannerLimit: "لا تستطيع SynQ الاستجابة لحالات الطوارئ.",
-  seoTitle: "تحتاج مساعدة الآن",
-  seoDescription: "أرقام الطوارئ والدعم النفسي في الإمارات وتونس. لا تستطيع SynQ الاستجابة لحالات الطوارئ.",
+  seoTitle: "أرقام أزمات الصحة النفسية: الإمارات وتونس",
+  seoDescription: "أرقام الطوارئ والدعم النفسي في الإمارات وتونس. اتصل بها الآن إذا احتجت مساعدة عاجلة. لا تستطيع SynQ الاستجابة لحالات الطوارئ.",
   backHome: "العودة إلى الرئيسية",
 };
 

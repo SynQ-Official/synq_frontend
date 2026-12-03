@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { serializeJsonLd } from "@/lib/config/json-ld";
 import { ORGANIZATION_NODE, WEBSITE_NODE, homeMetadata } from "@/lib/config/site";
 import { HomeExperience } from "@/components/home/HomeExperience";
 import { requestLanguage } from "@/lib/server/request-language";
@@ -15,7 +16,7 @@ export default async function Page() {
       <script
         type="application/ld+json"
         // Static, server-built object: nothing user-controlled is serialised.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <HomeExperience />
     </>

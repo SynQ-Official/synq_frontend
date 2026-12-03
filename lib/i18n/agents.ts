@@ -168,9 +168,9 @@ export type AgentPagesCopy = {
 const en: AgentPagesCopy = {
   mira: {
     seo: {
-      title: "Mira: 2-minute orientation for ADHD, bipolar and psychosis",
+      title: "Mira: 2-minute ADHD, bipolar & psychosis orientation",
       description:
-        "Mira is SynQ's AI assistant: a 2-minute guided questionnaire built on the ASRS, MDQ and PQ-B screening tools for ADHD, bipolar disorder and psychosis. Not a diagnosis.",
+        "A 2-minute guided questionnaire for ADHD, bipolar disorder and psychosis, built on the ASRS, MDQ and PQ-B screening tools. Orientation, not a diagnosis.",
     },
     hero: {
       eyebrow: "Mira · AI orientation assistant",
@@ -260,9 +260,9 @@ const en: AgentPagesCopy = {
   },
   lumina: {
     seo: {
-      title: "Lumina: daily check-in, private journal and monthly summary",
+      title: "Lumina: daily mood tracker and private journal",
       description:
-        "Lumina is SynQ's daily app: a 30-second check-in on mood, energy, focus, stress and sleep, a private journal, and a monthly summary shared only if you choose.",
+        "Track mood, energy, focus, stress and sleep in 30 seconds a day, keep a private journal, and share a monthly summary only if you choose.",
     },
     hero: {
       eyebrow: "Lumina · Daily check-in and journal",
@@ -407,7 +407,7 @@ const en: AgentPagesCopy = {
   },
   psy: {
     seo: {
-      title: "Clinical Hub for ADHD, bipolar and psychosis care",
+      title: "Software for ADHD, bipolar and psychosis clinicians",
       description:
         "Clinical Hub for licensed clinicians in the UAE and Tunisia: see only what each patient chose to share, plus safety alerts with their evidence. No diagnosis.",
     },
@@ -671,9 +671,9 @@ const ar: AgentPagesCopy = {
   },
   lumina: {
     seo: {
-      title: "لومينا: فحص يومي ومفكرة خاصة وملخص شهري",
+      title: "لومينا: متابعة يومية للمزاج ومفكرة خاصة",
       description:
-        "لومينا تطبيق SynQ اليومي: فحص في 30 ثانية للمزاج والطاقة والتركيز والتوتر والنوم، ومفكرة خاصة، وملخص شهري لا يُشارَك إلا إن اخترت.",
+        "تابع مزاجك وطاقتك وتركيزك وتوترك ونومك في 30 ثانية يومياً، واحتفظ بمفكرة خاصة، وشارك ملخصاً شهرياً متى اخترت.",
     },
     hero: {
       eyebrow: "لومينا · الفحص اليومي والمفكرة",
@@ -818,7 +818,7 @@ const ar: AgentPagesCopy = {
   },
   psy: {
     seo: {
-      title: "المركز السريري لرعاية فرط الحركة وثنائي القطب والذهان",
+      title: "برنامج للمختصين في فرط الحركة وثنائي القطب والذهان",
       description:
         "المركز السريري للمختصين المرخّصين في الإمارات وتونس: لا ترى إلا ما اختار كل مريض مشاركته، مع تنبيهات السلامة وأدلتها. وليس تشخيصاً أبداً.",
     },

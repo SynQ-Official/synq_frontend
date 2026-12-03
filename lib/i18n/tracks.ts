@@ -44,9 +44,9 @@ export type TracksCopy = {
 
 const en: TracksCopy = {
   seo: {
-    title: "Care paths for ADHD, bipolar disorder and psychosis",
+    title: "ADHD, bipolar and psychosis: signs and care paths",
     description:
-      "What ADHD, bipolar disorder and psychosis are, how each can show up in daily life, and which tools each SynQ care path adds.",
+      "What ADHD, bipolar disorder and psychosis are, how each can show up in daily life, and the tools each SynQ care path adds. In English and Arabic.",
   },
   hero: {
     eyebrow: "Care paths",

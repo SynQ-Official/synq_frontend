@@ -47,7 +47,7 @@ function Film({ src, label, active, playing }: { src: string; label: string; act
       muted
       playsInline
       loop={false}
-      preload={active ? "auto" : "metadata"}
+      preload={playing ? "auto" : "metadata"}
       onEnded={(event) => {
         hasEnded.current = true;
         event.currentTarget.pause();

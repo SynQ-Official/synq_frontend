@@ -3,6 +3,8 @@ import { BRAND, CONTACT, SOCIAL_PROFILES } from "@/lib/config/brand";
 import { ROUTES } from "@/lib/config/routes";
 import type { Lang } from "@/lib/i18n/config";
 import { isLocalizedPath, localizedPath } from "@/lib/i18n/routing";
+import { CONDITION_SLUGS } from "@/lib/i18n/conditions";
+import { teamCopy } from "@/lib/i18n/team";
 
 /**
  * Public origin used for canonical URLs, the sitemap and social previews.
@@ -21,14 +23,14 @@ export const OG_SIZE = { width: 1200, height: 630 } as const;
  */
 export const SITE_COPY: Record<Lang, { title: string; description: string }> = {
   en: {
-    title: `${BRAND.name} — Clinic-led support for ADHD, bipolar and psychosis`,
+    title: `${BRAND.name} — ADHD, bipolar & psychosis support with your clinician`,
     description:
-      "Support between appointments for people living with ADHD, bipolar disorder or psychosis. Start on your own; connect your clinician when you choose.",
+      "Support between appointments for ADHD, bipolar disorder and psychosis, in English and Arabic. For adults, parents and clinicians in the UAE and Tunisia.",
   },
   ar: {
-    title: `${BRAND.name} — متابعة بإشراف العيادة لفرط الحركة وثنائي القطب والذهان`,
+    title: `${BRAND.name} — دعم فرط الحركة وثنائي القطب والذهان مع مختصك`,
     description:
-      "دعم بين المواعيد للأشخاص المصابين باضطراب فرط الحركة وتشتت الانتباه أو الاضطراب ثنائي القطب أو الذهان. ابدأ بنفسك، واربط حسابك بمختصك متى اخترت.",
+      "دعم بين المواعيد لفرط الحركة وتشتت الانتباه والاضطراب ثنائي القطب والذهان، بالعربية والإنجليزية. للبالغين والأهل والمختصين في الإمارات وتونس.",
   },
 };
 
@@ -53,6 +55,11 @@ export const ORGANIZATION_NODE = {
   name: BRAND.name,
   url: SITE.url,
   description: BRAND.description,
+  areaServed: [
+    { "@type": "Country", name: "United Arab Emirates" },
+    { "@type": "Country", name: "Tunisia" },
+  ],
+  founder: teamCopy.en.members.map(({ name, role }) => ({ "@type": "Person", name, jobTitle: role })),
   logo: { "@type": "ImageObject", url: `${SITE.url}/assets/icon-512.png`, width: 512, height: 512 },
   // The support page is the real contact channel; the email is added only once the owner provides it.
   contactPoint: {
@@ -70,6 +77,7 @@ export const WEBSITE_NODE = {
   "@id": `${SITE.url}/#website`,
   url: SITE.url,
   name: BRAND.name,
+  alternateName: ["SynQAE", "synqae.com"],
   description: SITE.description,
   inLanguage: ["en", "ar"],
   dateModified: SITE_MODIFIED,
@@ -93,7 +101,7 @@ export function softwareApplicationNode({ path, name, description }: { path: str
 }
 
 /** Next replaces (does not merge) `openGraph`/`twitter` when a page sets them, so each page restates the shared parts. */
-const OG_IMAGE = { url: "/og", ...OG_SIZE, alt: SITE.title };
+const OG_IMAGE = { url: "/og", ...OG_SIZE };
 
 /** Open Graph wants underscores (ar_AE); <html lang> uses the short form. */
 const OG_LOCALE: Record<Lang, string> = { en: "en_US", ar: "ar_AE" };
@@ -108,7 +116,7 @@ function social(title: string, description: string, path: string, lang: Lang = "
       title,
       description,
       url: path,
-      images: [OG_IMAGE],
+      images: [{ ...OG_IMAGE, alt: SITE_COPY[lang].title }],
     },
     twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
   };
@@ -172,18 +180,18 @@ type SitemapRoute = { path: string; modified: string; priority: number; changeFr
  * that page copy, not on every deploy, or search engines learn to ignore it.
  */
 export const SITEMAP_ROUTES: ReadonlyArray<SitemapRoute> = [
-  { path: ROUTES.home, modified: "2026-12-02", priority: 1, changeFrequency: "weekly" },
-  { path: ROUTES.mira, modified: "2026-11-21", priority: 0.8, changeFrequency: "monthly" },
-  { path: ROUTES.lumina, modified: "2026-11-21", priority: 0.8, changeFrequency: "monthly" },
-  { path: ROUTES.psy, modified: "2026-11-21", priority: 0.7, changeFrequency: "monthly" },
-  { path: ROUTES.tracks, modified: "2026-11-21", priority: 0.8, changeFrequency: "monthly" },
+  { path: ROUTES.home, modified: "2026-12-03", priority: 1, changeFrequency: "weekly" },
+  { path: ROUTES.mira, modified: "2026-12-03", priority: 0.8, changeFrequency: "monthly" },
+  { path: ROUTES.lumina, modified: "2026-12-03", priority: 0.8, changeFrequency: "monthly" },
+  { path: ROUTES.psy, modified: "2026-12-03", priority: 0.7, changeFrequency: "monthly" },
+  { path: ROUTES.tracks, modified: "2026-12-03", priority: 0.8, changeFrequency: "monthly" },
   ...(PRIVACY_NOINDEX ? [] : [{ path: ROUTES.privacy, modified: "2026-11-21", priority: 0.7, changeFrequency: "monthly" } satisfies SitemapRoute]),
-  { path: ROUTES.help, modified: "2026-11-21", priority: 0.5, changeFrequency: "monthly" },
+  { path: ROUTES.help, modified: "2026-12-03", priority: 0.5, changeFrequency: "monthly" },
   { path: ROUTES.invite, modified: "2026-11-21", priority: 0.6, changeFrequency: "monthly" },
-  { path: ROUTES.clinicAccess, modified: "2026-11-21", priority: 0.6, changeFrequency: "monthly" },
-  { path: ROUTES.support, modified: "2026-11-21", priority: 0.6, changeFrequency: "monthly" },
-  // English only for now (no /ar twin): parents land here from the home page and search.
-  { path: ROUTES.familyRegister, modified: "2026-11-21", priority: 0.6, changeFrequency: "monthly" },
+  { path: ROUTES.clinicAccess, modified: "2026-12-03", priority: 0.6, changeFrequency: "monthly" },
+  { path: ROUTES.support, modified: "2026-12-03", priority: 0.6, changeFrequency: "monthly" },
+  ...CONDITION_SLUGS.map((slug) => ({ path: `${ROUTES.tracks}/${slug}`, modified: "2026-12-03", priority: 0.8, changeFrequency: "monthly" as const })),
+  { path: ROUTES.familyRegister, modified: "2026-12-03", priority: 0.6, changeFrequency: "monthly" },
 ];
 
 /** Paths crawlers must not fetch: API, signed-in app, auth flows and personal orientation results. */

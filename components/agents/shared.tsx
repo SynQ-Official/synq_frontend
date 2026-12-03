@@ -213,7 +213,7 @@ export function Closing({ agent, tone }: { agent: AgentId; tone: "deep" | "champ
           <h2 id="start-title" className={cn(SERIF, "mt-8 text-[clamp(3rem,6.6vw+0.5rem,7rem)] font-light leading-[0.98] tracking-[-0.04em] rtl:tracking-normal", deep ? "text-white" : "text-ink")}>
             <span className="block">
               <WordReveal>{cta.titleA}</WordReveal>
-            </span>
+            </span>{" "}
             <span className="block">
               <WordReveal className={deep ? " text-white" : " text-teal-900"} delay={0.15}>
                 {cta.titleB}

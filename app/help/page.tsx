@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AgentJsonLd } from "@/components/agents/AgentJsonLd";
 import { EmergencyNumbers } from "@/components/help/EmergencyNumbers";
 import { MinimalFooter } from "@/components/layout/MinimalFooter";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -23,6 +24,7 @@ export default async function HelpPage() {
   const dir = LANGS.find((item) => item.code === lang)!.dir;
   return (
     <div dir={dir} className="flex min-h-dvh flex-col bg-canvas text-ink">
+      <AgentJsonLd path={ROUTES.help} lang={lang} name={copy.seoTitle} description={copy.seoDescription} />
       <SiteHeader variant="public" />
       <main className="page-container flex-1 pb-16 pt-8 sm:pt-12">
         <div className="mx-auto max-w-xl">

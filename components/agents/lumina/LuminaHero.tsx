@@ -127,7 +127,7 @@ export function LuminaHero() {
           <h1 id="agent-title" className={cn(SERIF, "mt-6 text-[clamp(2.75rem,4.2vw+1rem,4.75rem)] font-light leading-[1.02] tracking-[-0.035em] text-ink rtl:tracking-normal")}>
             <span className="block">
               <WordReveal>{page.hero.titleA}</WordReveal>
-            </span>
+            </span>{" "}
             <span className="block">
               <WordReveal className={ACCENT_LIGHT} delay={0.12}>
                 {page.hero.titleB}

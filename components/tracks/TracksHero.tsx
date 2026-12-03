@@ -38,7 +38,7 @@ export function TracksHero() {
           <h1 id="tracks-title" className={cn(DISPLAY_XL, "mt-7 text-[clamp(2.5rem,3.6vw+0.75rem,4.75rem)] text-ink")}>
             <span className="block">
               <WordReveal>{hero.titleA}</WordReveal>
-            </span>
+            </span>{" "}
             <span className="block">
               <WordReveal className={ACCENT_LIGHT} delay={0.15}>
                 {hero.titleB}
