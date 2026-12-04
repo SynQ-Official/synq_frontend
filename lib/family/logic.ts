@@ -1,10 +1,26 @@
 import { ApiError } from "@/lib/api/errors";
 import { familyCopy } from "./copy";
-import type { CheckinInput, Localized, MethodApplied, MethodLog, ObsField, Overview, Permissions, RoomSceneConfig, Source, StrainBand, WellbeingDay } from "./api";
+import type { CheckinInput, FamilyStatus, Localized, MethodApplied, MethodLog, ObsField, Overview, Permissions, RoomSceneConfig, Source, StrainBand, WellbeingDay } from "./api";
 
 export type FamilyTab = "today" | "space" | "progress" | "crisis";
 /** The parts of "Today" that open one at a time. */
 export type TodaySection = "evening" | "checkin" | "journal";
+
+/** Only an ACTIVE link has a clinician following the child: the clinical views (coverage, sounds, sharing) are theirs. */
+export const clinicianFollows = (status: FamilyStatus) => status === "ACTIVE";
+/** An open space: followed by a clinician (ACTIVE), or begun without one (`autonomous`, whatever the request status since). */
+export const hasOpenSpace = (link: { status: FamilyStatus; autonomous: boolean }) => link.status === "ACTIVE" || link.autonomous;
+/** The SOS alert is offered only when the kit can alert and no crisis said nobody was notified. */
+export const alertAllowed = (kit: { canAlert: boolean } | undefined, noClinician: boolean) => kit?.canAlert === true && !noClinician;
+/** alert: offered; refused: nobody is notified (the kit or a crisis says so); unavailable: no kit cached yet, so say so. */
+export const alertState = (kit: { canAlert: boolean } | undefined, noClinician: boolean): "alert" | "refused" | "unavailable" =>
+  noClinician ? "refused" : kit === undefined ? "unavailable" : kit.canAlert ? "alert" : "refused";
+/** Connecting a clinician is offered only from the autonomous status: a request already sent has its own card. */
+export const connectOffered = (status: FamilyStatus) => status === "AUTONOMOUS";
+/** The grant the clinician set: a request sent from autonomy keeps the autonomous `permissions`, so its grant comes from `grantedPermissions`. */
+export const grantedOf = (link: { permissions: Permissions | null; grantedPermissions?: Permissions | null }) => link.grantedPermissions ?? link.permissions;
+/** Orientation is shown only when the API says it is available (it answers 404 with available: false while off). */
+export const orientationOffered = (res: { available?: boolean } | null | undefined) => res?.available === true;
 
 /** Tabs follow what the clinician granted. Hiding is for clarity only: the API refuses anything not granted anyway. */
 export function visibleTabs(p: Permissions): FamilyTab[] {
@@ -73,7 +89,7 @@ export function fromObservation(o: Partial<Record<ObsField, number | null>> & { 
   return form;
 }
 
-export type FamilyErrorKind = "not-active" | "denied" | "not-found" | "stale" | "clinician" | "consent" | "adult" | "legal" | "exists" | "invalid" | "network" | "unverified" | "other";
+export type FamilyErrorKind = "not-active" | "denied" | "not-found" | "stale" | "clinician" | "consent" | "adult" | "legal" | "exists" | "invalid" | "network" | "unverified" | "no-clinician" | "other";
 
 export function errorKind(error: unknown): FamilyErrorKind {
   if (!(error instanceof ApiError)) return "other";
@@ -87,6 +103,7 @@ export function errorKind(error: unknown): FamilyErrorKind {
   if (code === "CHILD_IS_ADULT") return "adult";
   if (code === "LEGAL_REPRESENTATIVE_REQUIRED") return "legal";
   if (code === "EMAIL_NOT_VERIFIED") return "unverified";
+  if (code === "NO_CLINICIAN") return "no-clinician";
   if (error.status === 404) return "not-found";
   if (error.status === 409) return "exists";
   if (error.status === 401 || error.status === 400) return "invalid";

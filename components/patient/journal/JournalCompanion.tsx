@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Feather, Flame, LockKeyhole, PencilLine, Sparkles, Wind } from "lucide-react";
+import { Feather, LockKeyhole, PencilLine, Sparkles, Wind } from "lucide-react";
 import { GlassCard, Skeleton } from "@/components/patient/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { useJournalInsights } from "@/hooks/patient/useJournal";
@@ -33,18 +33,17 @@ function WritingStats() {
     <GlassCard aria-label={s.title}>
       <p className="text-sm  text-ink">{s.title}</p>
       {!totals ? (
-        <div className="mt-3 grid grid-cols-3 gap-2"><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
+        <div className="mt-3 grid grid-cols-2 gap-2"><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
       ) : totals.entries === 0 ? (
         <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-ink-soft"><Feather className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden />{s.first}</p>
       ) : (
-        <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+        <dl className="mt-3 grid grid-cols-2 gap-2 text-center">
           {[
             { label: s.entries, value: totals.entries },
-            { label: s.streak, value: totals.currentStreak, icon: <Flame className="size-4 text-gold-600" aria-hidden /> },
             { label: s.days, value: totals.activeDays },
           ].map((stat) => (
             <div key={stat.label} className="rounded-2xl bg-white/70 px-2 py-3">
-              <dd className="flex items-center justify-center gap-1 text-xl  tabular-nums text-ink">{stat.icon}{stat.value}</dd>
+              <dd className="flex items-center justify-center gap-1 text-xl  tabular-nums text-ink">{stat.value}</dd>
               <dt className="mt-0.5 text-[0.6875rem] leading-tight text-muted-foreground">{stat.label}</dt>
             </div>
           ))}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { careApi, clinicalApi, profileApi, type ConsentInput } from "@/lib/api/patient";
 import { CONSENT_VERSION } from "@/lib/patient/consent";
 import { addDaysLocal, localDay } from "@/lib/patient/format";
+import type { CareCoverage } from "@/lib/care-coverage";
 import type { AssignedExercise, Consent, Conversation, Exercise, IntakeStatus, Medication, MedicationIntake, OrientationConsent } from "@/lib/api/patient-types";
 import { invalidatePatientData, usePatientResource } from "@/hooks/usePatientResource";
 
@@ -35,6 +36,11 @@ export function useCompleteExercise() {
     }
   }, []);
   return { complete, busyId };
+}
+
+/** Who covers the clinician while she is away (empty when nobody is away). A failed read leaves `data` unset: nothing shows. */
+export function useCareCoverage() {
+  return usePatientResource<CareCoverage>("care:coverage", async (signal) => careApi.coverage(signal), { staleMs: 60_000 });
 }
 
 /** The prescriptions the care team made. The patient reads them and logs doses; nothing here writes a prescription. */

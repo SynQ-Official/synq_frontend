@@ -24,7 +24,7 @@ export const LANGS: {
 
 const arabicHomeLanding = {
   nav: { home: "الرئيسية", features: "الميزات", process: "كيف نعمل", getStarted: "ابدأ الآن", menu: "فتح القائمة", close: "إغلاق القائمة" },
-  hero: { titleA: "رعاية تستمر", titleB: "بين المواعيد.", subtitle: "لمن يعيشون مع اضطراب فرط الحركة وتشتت الانتباه أو الاضطراب ثنائي القطب أو الذهان. ميرا ترشدك في خطوتك الأولى، ولومينا تحفظ فحصك اليومي ومفكرتك، وأنت من يقرّر ما يراه مختصك.", audiences: { clinicians: "المركز السريري", parents: "للأهل", adults: "للبالغين" }, discover: "اكتشف المزيد", preview: "معاينة مباشرة", dashboard: ["لوحة التحكم", "التحليلات", "الدعم", "المذكرات", "الإعدادات"], stats: ["مؤشر العافية", "التتابع", "الجلسات"], scoreChange: "+4.2٪", days: "أيام", thisMonth: "هذا الشهر", baseline: "نطاقك المعتاد", last30: "آخر 30 يوماً", stable: "مستقر", insight: "بين موعدين", pattern: "لا يضيع شيء مهم", encrypted: "خاص في التصميم — أنت تختار ما يُشارَك" },
+  hero: { titleA: "رعاية تستمر", titleB: "بين المواعيد.", subtitle: "لمن يعيشون مع اضطراب فرط الحركة وتشتت الانتباه أو الاضطراب ثنائي القطب أو الذهان. ميرا ترشدك في خطوتك الأولى، ولومينا تحفظ فحصك اليومي ومفكرتك، وأنت من يقرّر ما يراه مختصك.", audiences: { clinicians: "المركز السريري", parents: "للأهل", adults: "للبالغين" }, discover: "اكتشف المزيد", preview: "معاينة مباشرة", dashboard: ["لوحة التحكم", "التحليلات", "الدعم", "المذكرات", "الإعدادات"], stats: ["مؤشر العافية", "الجلسات"], scoreChange: "+4.2٪", days: "أيام", thisMonth: "هذا الشهر", baseline: "نطاقك المعتاد", last30: "آخر 30 يوماً", stable: "مستقر", insight: "بين موعدين", pattern: "لا يضيع شيء مهم", encrypted: "خاص في التصميم — أنت تختار ما يُشارَك" },
   cta: { eyebrow: "البداية مع ميرا", titleA: "هل أنت مستعد", titleB: "للخطوة التالية؟", body: "أنشئ حسابك وابدأ التوجيه، واربطه بمختصك متى شئت.", primary: "ابدأ الآن", demo: "للمختصين: قدّموا طلب انضمام", benefits: ["التوجيه مشمول في حسابك", "أنت من يقرّر ما يُشارَك"] },
   footer: {
     product: "المنتج",
@@ -129,7 +129,7 @@ const baseCopy = {
         discover: "Discover",
         preview: "Live preview",
         dashboard: ["Dashboard", "Analytics", "Therapy", "Journal", "Settings"],
-        stats: ["Wellness score", "Streak", "Sessions"],
+        stats: ["Wellness score", "Sessions"],
         scoreChange: "+4.2%",
         days: "days",
         thisMonth: "this month",

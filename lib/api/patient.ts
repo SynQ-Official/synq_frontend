@@ -1,5 +1,6 @@
 import { AGENT_TIMEOUT_MS, api, apiDownload, sendOnClose } from "./client";
 import { profileSchema } from "./schemas";
+import type { CareCoverage } from "@/lib/care-coverage";
 import { guardedPatient } from "@/lib/patient/crisis-store";
 import type { SupportAnswer } from "@/lib/patient/support";
 import type {
@@ -32,6 +33,7 @@ import type {
   OrientationConsent,
   OrientationStatus,
   SosResult,
+  SafetyPlan,
   SosStatus,
   SparkView,
 } from "./patient-types";
@@ -57,8 +59,8 @@ export type CheckinInput = {
   mood: number;
   /** 1–5 */
   energy: number;
-  /** 1–5 */
-  focus: number;
+  /** 1–5. Omit the key when not answered: an explicit null is refused. */
+  focus?: number;
   /** Hours slept last night, 0–24. */
   sleepHours: number;
   /** Up to 3 goals; replaced as a whole, and only while none is resolved. */
@@ -127,8 +129,12 @@ export const checkinsApi = {
   /** `support` comes only when the safety rules were met after the save: show it at once. */
   create: (input: CheckinInput): Promise<{ data: Checkin; support?: SupportAnswer }> =>
     guardedPatient(() => api.post<{ data: Checkin; support?: SupportAnswer }>("/me/checkins", input, { timeoutMs: AGENT_TIMEOUT_MS })),
-  today: (date?: LocalDay, signal?: AbortSignal): Promise<{ data: Checkin | null }> =>
-    api.get<{ data: Checkin | null }>("/me/checkins/today", { date }, { signal }),
+  /** `lastCheckinDate`: the latest check-in before that day (null when first-ever; absent when the server could not read it). */
+  today: (date?: LocalDay, signal?: AbortSignal): Promise<{ data: Checkin | null; canRepeatYesterday?: boolean; lastCheckinDate?: string | null }> =>
+    api.get<{ data: Checkin | null; canRepeatYesterday?: boolean; lastCheckinDate?: string | null }>("/me/checkins/today", { date }, { signal }),
+  /** "Same as yesterday": the server copies the values; a refusal is a 404 or 409 with a code (see lib/patient/checkin-repeat). */
+  repeatYesterday: (date: LocalDay): Promise<{ data: Checkin; support?: SupportAnswer }> =>
+    guardedPatient(() => api.post<{ data: Checkin; support?: SupportAnswer }>("/me/checkins/same-as-yesterday", { date }, { timeoutMs: AGENT_TIMEOUT_MS })),
   list: (range: DayRange = {}, signal?: AbortSignal): Promise<CheckinList> => api.get<CheckinList>("/me/checkins", range, { signal }),
   /** Resolve a goal during the day (or put it back to PENDING). */
   setGoal: (goalId: string, status: GoalStatus): Promise<{ data: CheckinGoal }> =>
@@ -177,6 +183,14 @@ export const journalApi = {
 
 export type ExerciseCompletionToday = { id: string; exerciseId: string; assignmentId: string | null; completedAt: string };
 
+/** The safety plan (`/me/safety-plan`): the trusted contact, the clinician's instructions and the emergency sound. */
+export const safetyPlanApi = {
+  get: (signal?: AbortSignal): Promise<SafetyPlan> => api.get<SafetyPlan>("/me/safety-plan", undefined, { signal }),
+  /** Sets the trusted contact, or removes it with `null`. The clinician's instructions cannot be written from here. */
+  update: (trustedContact: { name: string; phone: string; relation?: string } | null): Promise<SafetyPlan> =>
+    api.put<SafetyPlan>("/me/safety-plan", { trustedContact }),
+};
+
 export const careApi = {
   exercises: (signal?: AbortSignal): Promise<{ data: AssignedExercise[] }> => api.get<{ data: AssignedExercise[] }>("/me/exercises", undefined, { signal }),
   exerciseCatalog: (signal?: AbortSignal): Promise<{ data: Exercise[] }> => api.get<{ data: Exercise[] }>("/me/exercises/catalog", undefined, { signal }),
@@ -184,6 +198,8 @@ export const careApi = {
     api.get<{ data: ExerciseCompletionToday[] }>("/me/exercises/completions/today", undefined, { signal }),
   completeExercise: (input: { exerciseId: string; assignmentId?: string; durationSeconds?: number }): Promise<{ id: string; completedAt: string }> =>
     api.post<{ id: string; completedAt: string }>("/me/exercises/completions", input),
+  /** While the clinician is away: who covers and when (empty when nobody is away). */
+  coverage: (signal?: AbortSignal): Promise<CareCoverage> => api.get<CareCoverage>("/me/care-coverage", undefined, { signal }),
   /** Active prescriptions. Read only: the app never creates or changes one. */
   medications: (signal?: AbortSignal): Promise<{ data: Medication[] }> => api.get<{ data: Medication[] }>("/me/medications", undefined, { signal }),
   /** The dose log (90 days at most). */
@@ -199,7 +215,7 @@ export const careApi = {
   unreadMessages: (signal?: AbortSignal): Promise<{ data: { unread: number } }> => api.get<{ data: { unread: number } }>("/me/messages/unread", undefined, { signal }),
   /** `support` is present when the message was flagged: emergency resources to show at once. */
   sendMessage: (input: { assignmentId: string; content: string }): Promise<{ monitoringNotice: MessagingNotice; data: SecureMessage; support?: UrgentSupport }> =>
-    api.post<{ monitoringNotice: MessagingNotice; data: SecureMessage; support?: UrgentSupport }>("/me/messages", input),
+    guardedPatient(() => api.post<{ monitoringNotice: MessagingNotice; data: SecureMessage; support?: UrgentSupport }>("/me/messages", input)),
 };
 
 export type ReportList = { data: ReportListItem[]; meta: { firstWeek: string; currentWeek: string; count: number } };

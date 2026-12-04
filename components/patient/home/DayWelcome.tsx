@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Flame, Moon, Sun, Sunrise, Sunset, type LucideIcon } from "lucide-react";
+import { ArrowRight, Moon, Sun, Sunrise, Sunset, type LucideIcon } from "lucide-react";
 import { Magnetic, WordReveal } from "@/components/home/AnimationUtilities";
 import { DISPLAY_M } from "@/components/home/typography";
 import { LuminaLogo } from "@/components/patient/ui/LuminaLogo";
@@ -14,7 +14,6 @@ import { useCheckinHistory, useTodayCheckin } from "@/hooks/patient/useCheckin";
 import { usePatient } from "@/hooks/patient/usePatient";
 import { useCalmTrack } from "@/hooks/useCalmTrack";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
-import { fill } from "@/lib/i18n/patient";
 import { dayPart, formatDay, type DayPart } from "@/lib/patient/format";
 import { EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -143,12 +142,6 @@ export function DayWelcome() {
 
           <motion.div {...enter(0.3)} className="mt-6 flex flex-wrap items-center gap-3">
             {calm ? cta : <Magnetic>{cta}</Magnetic>}
-            {history.streak >= 2 && (
-              <span className="lm-welcome-chip">
-                <Flame className="size-3.5" style={{ color: "var(--color-teal-600)" }} aria-hidden />
-                {fill(hero.streak, { n: history.streak })}
-              </span>
-            )}
           </motion.div>
         </div>
 
@@ -164,9 +157,8 @@ export function DayWelcome() {
         </div>
       </div>
 
-      <motion.div {...enter(0.45)} className="relative grid grid-cols-3 gap-4 divide-x divide-ink/10 bg-white/45 px-6 py-4 sm:px-7 lg:px-8[&>*:not(:first-child)]:ps-4 sm:[&>*:not(:first-child)]:ps-8">
+      <motion.div {...enter(0.45)} className="relative grid grid-cols-2 gap-4 divide-x divide-ink/10 bg-white/45 px-6 py-4 sm:px-7 lg:px-8[&>*:not(:first-child)]:ps-4 sm:[&>*:not(:first-child)]:ps-8">
         <Stat value={history.error ? null : history.data?.length ?? 0} label={w.stats.checkins} loading={history.isLoading} />
-        <Stat value={history.error ? null : history.streak} label={w.stats.streak} loading={history.isLoading} />
         <Stat value={together} label={w.stats.together} loading={false} />
       </motion.div>
     </section>

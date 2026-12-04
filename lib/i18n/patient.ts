@@ -78,7 +78,6 @@ const en = {
       doneBody: "You showed up for yourself today. That is what progress looks like.",
       doneCta: "Write in your journal",
       safe: "Safe & steady",
-      streak: "{n}-day streak",
     },
     wellbeing: { title: "Today's wellbeing", subtitle: "At a glance", notYet: "Not yet today", checkinFirst: "Check in to see today's picture." },
     trend: {
@@ -129,8 +128,6 @@ const en = {
       empty: "Tell Spark what is on your mind and it will sort your day.", add: "Add tasks",
       allDone: "Today's list is done. Well done.", unavailable: "Spark is resting for a moment. Your tasks are safe.", next: "Start here", min: "{n} min",
     },
-    progress: { title: "Consistency builds clarity", body: "You've checked in {n} of the last 7 days. Each check-in sharpens your picture — keep the rhythm going.", moodTrend: "Mood trend",
-      bodyZero: "No check-ins in the last 7 days yet. One today starts your picture — there is nothing to catch up on." },
     reads: {
       title: "Reading to help you feel lighter", subtitle: "Trusted articles matched to what comes up in your Journal — from WHO, NIMH, NICE and the NHS.",
       curated: "Library", all: "See all articles", count: "{n} articles", disclaimer: "General information, not medical advice.",
@@ -139,7 +136,7 @@ const en = {
       readyLine: "One quiet minute shows you how today is going.",
       doneLine: "You've already shown up for yourself today. That is real progress.",
       motif: { ADHD: "Focus · Momentum", BIPOLAR: "Balance · Rhythm", SCHIZOPHRENIA: "Calm · Grounding", UNSPECIFIED: "Care · Clarity" },
-      stats: { checkins: "Check-ins this month", streak: "Day streak", together: "Days with SynQ" },
+      stats: { checkins: "Check-ins this month", together: "Days with SynQ" },
     },
   },
   tour: {
@@ -170,18 +167,20 @@ const en = {
     title: "Daily check-in", subtitle: "A quiet minute for you. There are no right answers.",
     step: "Question {a} of {b}", why: "Why we ask", skip: "Skip this one", next: "Continue", back: "Back",
     finish: "Finish check-in", saving: "Saving…", edit: "Update today's check-in",
-    answerFirst: "Answer the first four questions to finish.",
-    steps: { mood: "Mood", energy: "Energy", focus: "Focus", sleep: "Sleep", goals: "Goals" },
+    answerFirst: "Answer the required questions to finish.",
+    repeat: { button: "Same as yesterday", failed: "We couldn't save your check-in. Please try again." },
+    fullCheckin: "Answer every question",
+    doseUnrecorded: "Your check-in is saved. Your medicine answer was not recorded.", retry: "Try again",
+    steps: { mood: "Mood", energy: "Energy", focus: "Focus", sleep: "Sleep", medication: "Medicine", goals: "Goals" },
     start: {
       title: "Ready when you are", duration: "About a minute · {n} quick questions", covers: "What we'll look at today",
       value: "Each answer becomes a point on your trends and your reports.",
-      begin: "Begin check-in", streak: "{n}-day streak — keep it going",
+      begin: "Begin check-in",
     },
     stepDone: "answered", stepCurrent: "current", stepNext: "upcoming",
     alreadyTitle: "You've already checked in today", alreadyBody: "You can update your answers whenever something changes, and settle your goals as the day goes.",
     intro: {
       FIRST_CHECKIN: "Welcome — let's take a first look at how today feels.",
-      STREAK: "{n} days in a row — that consistency makes your trends clearer.",
       DEFAULT: "Let's take a moment to see how today feels.",
     },
     moods: ["Low", "A little low", "Okay", "Good", "Very good"],
@@ -194,13 +193,17 @@ const en = {
         title: "What would you like to get done today?", why: "A few small goals give your day a shape — you can settle them as the day goes.",
         placeholder: "Read for 20 minutes", label: "Goal {n}", add: "Add a goal", remove: "Remove this goal", hint: "Up to {n} goals. This step is optional.",
       },
+      medication: {
+        title: "Did you take your medicines today?", why: "Knowing what you took helps your care team read your week. You can skip this.",
+        taken: "Taken", missed: "Missed", skipped: "Skipped", logged: "Logged today", notYet: "Skip if it isn't time yet",
+      },
     },
     goalsToday: "Today's goals", goalsLater: "Tap a goal later to mark how it went.",
     goalStatus: { PENDING: "Not yet", COMPLETED: "Done", PARTIAL: "Partly", MISSED: "Not today" },
     goalsTracked: "Your goals are already being tracked today, so they stay as they are.",
     result: {
       title: "Check-in complete", saved: "Your check-in is saved.",
-      streak: "{n}-day streak", snapshot: "Today's snapshot", journal: "Write in your journal", home: "Back to Home",
+      snapshot: "Today's snapshot", journal: "Write in your journal", home: "Back to Home",
     },
     error: "We couldn't save your check-in. Your answers are still here — please try again.",
     companion: {
@@ -257,7 +260,7 @@ const en = {
       privateNote: "Your private entries are encrypted, analysed only for your personal follow-up and emergency detection, and stay invisible to your practitioner unless you agree.",
       privateAlert: "If danger is detected, your practitioner receives an alert with no text at all.",
     },
-    save: "Keep this entry", saving: "Saving…", needText: "Write a few words in your journal before saving.",
+    save: "Keep this entry", saving: "Saving…", needText: "Add a few words, an emotion or a mood before saving.", noText: "No written text",
     saved: "Entry saved.", saveError: "We couldn't save your entry. Your text is still here.",
     page: {
       feel: "How are you, really?", words: "In your own words", wordsHint: "There's no right way to do this. A single line is enough.",
@@ -283,7 +286,7 @@ const en = {
         "What is one kind thing you did for yourself?",
       ],
     },
-    stats: { title: "Your writing so far", entries: "Entries", streak: "Day streak", days: "Days written", first: "Your first entry starts your story." },
+    stats: { title: "Your writing so far", entries: "Entries", days: "Days written", first: "Your first entry starts your story." },
     affirm: ["You showed up for yourself today.", "A moment kept, safely.", "Thank you for taking this time for you."],
     analysis: {
       PENDING: "Reading…", COMPLETED: "Noticed {cues}", COMPLETED_NONE: "This entry has been read.",
@@ -313,7 +316,7 @@ const en = {
     },
     result: {
       title: "How this fits your picture", perDay: "Your entries are read over time — a single one is a moment, not a trend.",
-      entries: "Entries in the last 30 days", streak: "Writing streak", mood: "Average mood", goals: "Average goals", noticed: "What we noticed", openInsights: "See all insights",
+      entries: "Entries in the last 30 days", mood: "Average mood", goals: "Average goals", noticed: "What we noticed", openInsights: "See all insights",
     },
     history: {
       title: "Your entries", ranges: { "7": "Last 7 days", "30": "Last 30 days", "90": "Last 90 days" },
@@ -331,12 +334,12 @@ const en = {
         ESTABLISHED: "Based on {n} days of writing.",
       },
       moodTrend: "Mood trend", goalTrend: "Goal progress", consistency: "Consistency", emotions: "Emotions you name most", themes: "Themes in your entries", hardMoments: "Harder moments: {n}",
-      weekly: "Week by week", entries: "{n} entries", streak: "Current streak", longest: "Longest streak", activeDays: "Days written", average: "Average",
+      weekly: "Week by week", entries: "{n} entries", activeDays: "Days written", average: "Average",
       trend: { UP: "Rising", DOWN: "Dipping", STEADY: "Steady", UNKNOWN: "Not enough yet" },
       signals: {
         MOOD_UP: "Your mood has been rising.", MOOD_DOWN: "Your mood has been dipping lately — be kind to yourself.",
         GOALS_UP: "You're getting more of your goals done.", GOALS_DOWN: "Goals have felt harder lately.",
-        STREAK: "You've built a writing streak.", CONSISTENT: "Journaling has become a steady habit.", SPARSE: "Entries have been sparse — even a line counts.",
+        CONSISTENT: "Journaling has become a steady habit.", SPARSE: "Entries have been sparse — even a line counts.",
       },
       empty: "Insights appear once you've written a few entries.", last7: "This week", prev7: "Previous week", loadError: "We couldn't load your insights.",
     },
@@ -433,6 +436,18 @@ const en = {
       ended: "This care relationship has ended.", cancelled: "Your request was cancelled.",
       notOpen: "This relationship is no longer open. The list has been updated.",
       endError: "We couldn't end this relationship. Please try again.",
+    },
+  },
+  safety: {
+    trusted: { title: "Someone you trust", call: "Call {name}" },
+    instructions: "What your clinician asked you to do",
+    grounding: "Breathe out slowly, a little longer than you breathe in. Name three things you can see around you. You do not have to be alone: you can call one of the numbers above.",
+    audio: { title: "A calm sound", play: "Play", pause: "Pause", failed: "This sound can't play right now." },
+    settings: {
+      title: "Someone to call in a crisis", body: "Name one person you trust. Crisis Mode shows their name and number, so you can reach them with one tap.",
+      name: "Name", phone: "Phone number", relation: "Relation (optional)", save: "Save", remove: "Remove",
+      saved: "Saved.", removed: "Removed.", nameInvalid: "Enter a name of 80 characters at most.", phoneInvalid: "Enter a number you can dial, with at least 3 digits.",
+      error: "We couldn't save this.", hint: "This is kept on your account. A copy stays on this device while you are signed in, so Crisis Mode can show it.",
     },
   },
   sos: {
@@ -827,7 +842,6 @@ const ar: PatientCopy = {
       doneBody: "حضرتَ لأجل نفسك اليوم. هذا هو التقدم بعينه.",
       doneCta: "اكتب في مفكرتك",
       safe: "آمن ومستقر",
-      streak: "{n} أيام متتالية",
     },
     wellbeing: { title: "عافيتك اليوم", subtitle: "نظرة سريعة", notYet: "لم يُسجَّل اليوم بعد", checkinFirst: "أجرِ الفحص اليومي لتظهر صورة اليوم." },
     trend: {
@@ -878,8 +892,6 @@ const ar: PatientCopy = {
       empty: "أخبر سبارك بما يشغل بالك وسيرتب يومك.", add: "أضف مهامًا",
       allDone: "انتهت قائمة اليوم. أحسنت.", unavailable: "سبارك يستريح قليلًا. مهامك بأمان.", next: "ابدأ من هنا", min: "{n} د",
     },
-    progress: { title: "الانتظام يصنع الوضوح", body: "أجريتَ الفحص {n} من آخر 7 أيام. كل فحص يزيد صورتك وضوحًا — حافظ على الإيقاع.", moodTrend: "اتجاه المزاج",
-      bodyZero: "لا فحوصات في آخر 7 أيام بعد. فحص واحد اليوم يبدأ صورتك — لا شيء عليك تعويضه." },
     reads: {
       title: "قراءات تساعدك على الشعور بالخفّة", subtitle: "مقالات موثوقة تناسب ما يظهر في مفكرتك — من منظمة الصحة العالمية وNIMH وNICE وNHS.",
       curated: "المكتبة", all: "عرض كل المقالات", count: "{n} مقالًا", disclaimer: "معلومات عامة وليست نصيحة طبية.",
@@ -888,7 +900,7 @@ const ar: PatientCopy = {
       readyLine: "دقيقة هادئة تُريك كيف يسير يومك.",
       doneLine: "حضرتَ لأجل نفسك اليوم. وهذا تقدّم حقيقي.",
       motif: { ADHD: "تركيز · زخم", BIPOLAR: "توازن · إيقاع", SCHIZOPHRENIA: "هدوء · ثبات", UNSPECIFIED: "عناية · وضوح" },
-      stats: { checkins: "فحوصات هذا الشهر", streak: "أيام متتالية", together: "أيام مع SynQ" },
+      stats: { checkins: "فحوصات هذا الشهر", together: "أيام مع SynQ" },
     },
   },
   tour: {
@@ -919,18 +931,20 @@ const ar: PatientCopy = {
     title: "الفحص اليومي", subtitle: "دقيقة هادئة لك. لا توجد إجابات صحيحة.",
     step: "السؤال {a} من {b}", why: "لماذا نسأل", skip: "تخطَّ هذا السؤال", next: "متابعة", back: "رجوع",
     finish: "إنهاء الفحص", saving: "جارٍ الحفظ…", edit: "تحديث فحص اليوم",
-    answerFirst: "أجب عن الأسئلة الأربعة الأولى لتتمكن من الإنهاء.",
-    steps: { mood: "المزاج", energy: "الطاقة", focus: "التركيز", sleep: "النوم", goals: "الأهداف" },
+    answerFirst: "أجب عن الأسئلة المطلوبة لتتمكن من الإنهاء.",
+    repeat: { button: "مثل الأمس", failed: "تعذّر حفظ فحصك. حاول مرة أخرى." },
+    fullCheckin: "أجب عن كل الأسئلة",
+    doseUnrecorded: "تم حفظ فحصك. لم يُسجَّل جوابك عن الدواء.", retry: "أعد المحاولة",
+    steps: { mood: "المزاج", energy: "الطاقة", focus: "التركيز", sleep: "النوم", medication: "الدواء", goals: "الأهداف" },
     start: {
       title: "جاهز متى شئت", duration: "نحو دقيقة · {n} أسئلة سريعة", covers: "ما سننظر فيه اليوم",
       value: "تتحول كل إجابة إلى نقطة في اتجاهاتك وتقاريرك.",
-      begin: "ابدأ الفحص", streak: "{n} أيام متتالية — واصل",
+      begin: "ابدأ الفحص",
     },
     stepDone: "تمت الإجابة", stepCurrent: "الحالي", stepNext: "قادم",
     alreadyTitle: "أجريتَ فحص اليوم بالفعل", alreadyBody: "يمكنك تحديث إجاباتك متى تغيّر شيء، وحسم أهدافك مع مرور اليوم.",
     intro: {
       FIRST_CHECKIN: "أهلًا بك — لنلقِ نظرة أولى على حالك اليوم.",
-      STREAK: "{n} أيام متتالية — هذا الانتظام يجعل اتجاهاتك أوضح.",
       DEFAULT: "لنأخذ لحظة لنرى كيف تشعر اليوم.",
     },
     moods: ["منخفض", "منخفض قليلًا", "عادي", "جيد", "جيد جدًا"],
@@ -943,13 +957,17 @@ const ar: PatientCopy = {
         title: "ما الذي تودّ إنجازه اليوم؟", why: "بضعة أهداف صغيرة تمنح يومك شكلًا — ويمكنك حسمها مع مرور اليوم.",
         placeholder: "القراءة لمدة 20 دقيقة", label: "الهدف {n}", add: "أضف هدفًا", remove: "احذف هذا الهدف", hint: "حتى {n} أهداف. هذه الخطوة اختيارية.",
       },
+      medication: {
+        title: "هل تناولت أدويتك اليوم؟", why: "معرفة ما تناولته تساعد فريق رعايتك على قراءة أسبوعك. يمكنك تخطّي هذا.",
+        taken: "تناولته", missed: "فاتني", skipped: "تخطّيته", logged: "مسجّل اليوم", notYet: "تخطَّ إن لم يحن وقته بعد",
+      },
     },
     goalsToday: "أهداف اليوم", goalsLater: "اضغط على هدف لاحقًا لتحدد كيف سار.",
     goalStatus: { PENDING: "ليس بعد", COMPLETED: "تم", PARTIAL: "جزئيًا", MISSED: "ليس اليوم" },
     goalsTracked: "أهدافك قيد المتابعة اليوم، لذا تبقى كما هي.",
     result: {
       title: "اكتمل الفحص", saved: "تم حفظ فحصك.",
-      streak: "{n} أيام متتالية", snapshot: "لمحة اليوم", journal: "اكتب في مفكرتك", home: "العودة إلى الرئيسية",
+      snapshot: "لمحة اليوم", journal: "اكتب في مفكرتك", home: "العودة إلى الرئيسية",
     },
     error: "تعذّر حفظ فحصك. إجاباتك ما زالت هنا — حاول مرة أخرى.",
     companion: {
@@ -1006,7 +1024,7 @@ const ar: PatientCopy = {
       privateNote: "مدخلاتك الخاصة مشفّرة، وتُحلَّل فقط لمتابعتك الشخصية ولاكتشاف حالات الطوارئ، وتبقى غير مرئية لمختصك ما لم توافق على ذلك.",
       privateAlert: "عند رصد خطر، يتلقّى مختصك تنبيهاً دون أي نص إطلاقاً.",
     },
-    save: "احتفظ بهذه التدوينة", saving: "جارٍ الحفظ…", needText: "اكتب بضع كلمات في مذكراتك قبل الحفظ.",
+    save: "احتفظ بهذه التدوينة", saving: "جارٍ الحفظ…", needText: "أضف بضع كلمات أو شعورًا أو مزاجًا قبل الحفظ.", noText: "لا نص مكتوب",
     saved: "تم حفظ التدوينة.", saveError: "تعذّر حفظ التدوينة. نصّك ما زال هنا.",
     page: {
       feel: "كيف حالك حقًا؟", words: "بكلماتك", wordsHint: "لا توجد طريقة صحيحة لهذا. سطر واحد يكفي.",
@@ -1032,7 +1050,7 @@ const ar: PatientCopy = {
         "ما الشيء اللطيف الذي فعلته لنفسك؟",
       ],
     },
-    stats: { title: "كتابتك حتى الآن", entries: "التدوينات", streak: "أيام متتالية", days: "أيام الكتابة", first: "تدوينتك الأولى تبدأ قصتك." },
+    stats: { title: "كتابتك حتى الآن", entries: "التدوينات", days: "أيام الكتابة", first: "تدوينتك الأولى تبدأ قصتك." },
     affirm: ["حضرتَ من أجل نفسك اليوم.", "لحظة محفوظة بأمان.", "شكرًا لأنك خصّصت هذا الوقت لنفسك."],
     analysis: {
       PENDING: "جارٍ القراءة…", COMPLETED: "لوحظ: {cues}", COMPLETED_NONE: "قُرئت هذه التدوينة.",
@@ -1062,7 +1080,7 @@ const ar: PatientCopy = {
     },
     result: {
       title: "كيف تتناسب مع صورتك", perDay: "تُقرأ تدويناتك عبر الزمن — تدوينة واحدة لحظة، لا اتجاه.",
-      entries: "التدوينات في آخر 30 يومًا", streak: "تتابع الكتابة", mood: "متوسط المزاج", goals: "متوسط الأهداف", noticed: "ما لاحظناه", openInsights: "عرض كل الرؤى",
+      entries: "التدوينات في آخر 30 يومًا", mood: "متوسط المزاج", goals: "متوسط الأهداف", noticed: "ما لاحظناه", openInsights: "عرض كل الرؤى",
     },
     history: {
       title: "تدويناتك", ranges: { "7": "آخر 7 أيام", "30": "آخر 30 يومًا", "90": "آخر 90 يومًا" },
@@ -1080,12 +1098,12 @@ const ar: PatientCopy = {
         ESTABLISHED: "مبنية على {n} يومًا من الكتابة.",
       },
       moodTrend: "اتجاه المزاج", goalTrend: "تقدّم الأهداف", consistency: "الانتظام", emotions: "المشاعر التي تذكرها أكثر", themes: "المواضيع في تدويناتك", hardMoments: "لحظات أصعب: {n}",
-      weekly: "أسبوعًا بعد أسبوع", entries: "{n} تدوينات", streak: "التتابع الحالي", longest: "أطول تتابع", activeDays: "أيام الكتابة", average: "المتوسط",
+      weekly: "أسبوعًا بعد أسبوع", entries: "{n} تدوينات", activeDays: "أيام الكتابة", average: "المتوسط",
       trend: { UP: "في ارتفاع", DOWN: "في انخفاض", STEADY: "مستقر", UNKNOWN: "لا بيانات كافية بعد" },
       signals: {
         MOOD_UP: "مزاجك في ارتفاع.", MOOD_DOWN: "مزاجك في انخفاض مؤخرًا — كن رفيقًا بنفسك.",
         GOALS_UP: "تُنجز من أهدافك أكثر.", GOALS_DOWN: "بدت الأهداف أصعب مؤخرًا.",
-        STREAK: "بنيتَ تتابعًا في الكتابة.", CONSISTENT: "أصبحت الكتابة عادة منتظمة.", SPARSE: "التدوينات قليلة — حتى سطر واحد يُحتسب.",
+        CONSISTENT: "أصبحت الكتابة عادة منتظمة.", SPARSE: "التدوينات قليلة — حتى سطر واحد يُحتسب.",
       },
       empty: "تظهر الرؤى بعد أن تكتب بضع تدوينات.", last7: "هذا الأسبوع", prev7: "الأسبوع السابق", loadError: "تعذّر تحميل رؤاك.",
     },
@@ -1182,6 +1200,18 @@ const ar: PatientCopy = {
       ended: "انتهت علاقة الرعاية هذه.", cancelled: "أُلغي طلبك.",
       notOpen: "لم تعد هذه العلاقة مفتوحة. تم تحديث القائمة.",
       endError: "تعذّر إنهاء هذه العلاقة. حاول مرة أخرى.",
+    },
+  },
+  safety: {
+    trusted: { title: "شخص تثق به", call: "اتصل بـ {name}" },
+    instructions: "ما طلبه منك معالجك",
+    grounding: "تنفّس ببطء، واجعل الزفير أطول قليلًا من الشهيق. سمِّ ثلاثة أشياء تراها حولك. لستَ مضطرًا لأن تكون وحدك: يمكنك الاتصال بأحد الأرقام أعلاه.",
+    audio: { title: "صوت مهدِّئ", play: "تشغيل", pause: "إيقاف مؤقت", failed: "لا يمكن تشغيل هذا الصوت الآن." },
+    settings: {
+      title: "شخص تتصل به في الأزمات", body: "اختر شخصًا تثق به. يعرض وضع الأزمات اسمه ورقمه، فتصل إليه بضغطة واحدة.",
+      name: "الاسم", phone: "رقم الهاتف", relation: "صلة القرابة (اختياري)", save: "حفظ", remove: "إزالة",
+      saved: "تم الحفظ.", removed: "تمت الإزالة.", nameInvalid: "أدخل اسمًا من 80 حرفًا كحد أقصى.", phoneInvalid: "أدخل رقمًا يمكن الاتصال به، من 3 أرقام على الأقل.",
+      error: "تعذّر حفظ هذا.", hint: "يُحفظ هذا في حسابك. تبقى نسخة منه على هذا الجهاز ما دمت مسجّلًا الدخول، ليعرضها وضع الأزمات.",
     },
   },
   sos: {

@@ -126,4 +126,15 @@ describe("guarded requests: a report that resolves after sign-out is dropped", (
     const failure = new Error("offline");
     await expect(guardedPatient(() => Promise.reject(failure))).rejects.toBe(failure);
   });
+
+  it("a flagged care message (URGENT, as sendMessage answers) opens the patient crisis", async () => {
+    const URGENT = { level: "URGENT", emergencyResources: ["Samaritans 116 123"] };
+    await guardedPatient(async () => ({ monitoringNotice: {}, data: {}, support: URGENT }));
+    expect(getCrisis()).toMatchObject({ surface: "patient", resources: URGENT.emergencyResources });
+  });
+
+  it("an ordinary care message opens nothing", async () => {
+    await guardedPatient(async () => ({ monitoringNotice: {}, data: {} }));
+    expect(getCrisis()).toBeNull();
+  });
 });

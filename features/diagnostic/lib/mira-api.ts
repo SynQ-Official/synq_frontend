@@ -30,7 +30,7 @@ const optionalText = z.string().nullish().transform((value) => value ?? undefine
 /** v2 signal level of one area; an unknown value is dropped. */
 const level = z.enum(MIRA_SIGNAL_LEVELS).optional().catch(undefined);
 
-const safetySchema: Schema<MiraSafety> = z.object({ level: z.enum(["routine", "urgent"]), flags: list(z.string()) });
+const safetySchema: Schema<MiraSafety> = z.object({ level: z.enum(["routine", "urgent", "needs_clarification"]), flags: list(z.string()) });
 
 export const miraResultSchema: Schema<MiraAssessmentResult> = z.object({
   assessment_complete: z.boolean().default(true),

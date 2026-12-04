@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Flame, HeartPulse, Moon, Target, Zap, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, HeartPulse, Moon, Target, Zap, type LucideIcon } from "lucide-react";
 import { ErrorState, GlassCard, SectionTitle, Skeleton } from "@/components/patient/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -83,7 +83,7 @@ function Body({ report }: { report: DailyReport }) {
   return (
     <>
       <p className="flex items-center gap-2 rounded-2xl border border-teal-100 bg-teal-50/80 px-4 py-3 text-sm text-teal-800">
-        <Flame className="size-4 shrink-0" aria-hidden />
+        <CalendarDays className="size-4 shrink-0" aria-hidden />
         {fill(m.availability, { a: report.availability.checkins, b: report.availability.days })}
       </p>
 

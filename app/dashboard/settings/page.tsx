@@ -1,7 +1,7 @@
 "use client";
 
 import { SlidersHorizontal } from "lucide-react";
-import { DataSection, PrivacySection, ProfileSection, ReminderSection, SessionSection, TwoFactorSection } from "@/components/patient/settings/SettingsSections";
+import { DataSection, PrivacySection, ProfileSection, ReminderSection, SessionSection, TrustedContactSection, TwoFactorSection } from "@/components/patient/settings/SettingsSections";
 import { PageIntro } from "@/components/patient/ui/primitives";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
 
@@ -13,6 +13,7 @@ export default function SettingsPage() {
       <div className="grid items-start gap-5 xl:grid-cols-2">
         <div className="space-y-5">
           <ProfileSection />
+          <TrustedContactSection />
           <ReminderSection />
           <TwoFactorSection />
           <SessionSection />

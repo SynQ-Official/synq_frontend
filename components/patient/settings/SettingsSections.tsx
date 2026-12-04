@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Bell, Download, KeyRound, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { Bell, Download, KeyRound, LogOut, Phone, ShieldCheck, UserRound } from "lucide-react";
 import { TwoFactorSettings } from "@/components/auth/TwoFactor";
 import { twoFactorCopy } from "@/lib/two-factor";
 import { EmptyState, ErrorState, GlassCard, Skeleton } from "@/components/patient/ui/primitives";
@@ -20,10 +20,11 @@ import { usePatient } from "@/hooks/patient/usePatient";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
 import { ApiError } from "@/lib/api/client";
 import { accountApi, profileApi, type JournalShareLevel } from "@/lib/api/patient";
-import type { Consent } from "@/lib/api/patient-types";
+import type { Consent, TrustedContact } from "@/lib/api/patient-types";
 import { fill } from "@/lib/i18n/patient";
 import { formatDay } from "@/lib/patient/format";
 import { saveReminderPrefs } from "@/lib/patient/reminders";
+import { isDialable, readCachedSafetyPlan, refreshSafetyPlan, saveTrustedContact } from "@/lib/patient/safety-plan";
 import { cn } from "@/lib/utils";
 import { LogoSpinner } from "@/components/shared/LogoLoader";
 
@@ -140,6 +141,107 @@ export function ProfileSection() {
           </Button>
           <span role="status" className={cn("text-sm", state === "saved" ? "text-sage-700" : "text-rose-700")}>
             {state === "saved" ? p.saved : state === "taken" ? p.taken : state === "badPhone" ? p.phoneInvalid : state === "error" ? p.error : ""}
+          </span>
+        </div>
+      </form>
+    </Section>
+  );
+}
+
+/** The one person Crisis Mode shows, with their number. Kept with the safety plan: the screen reads it from this device. */
+export function TrustedContactSection() {
+  const copy = usePatientCopy();
+  const s = copy.safety.settings;
+  const [contact, setContact] = useState<TrustedContact | null>(() => readCachedSafetyPlan()?.trustedContact ?? null);
+  const [name, setName] = useState(contact?.name ?? "");
+  const [phone, setPhone] = useState(contact?.phone ?? "");
+  const [relation, setRelation] = useState(contact?.relation ?? "");
+  const [state, setState] = useState<"idle" | "saving" | "saved" | "removed" | "badName" | "badPhone" | "error">("idle");
+  /** Once the patient has typed, a late answer from the mount refresh must not overwrite what they are editing. */
+  const edited = useRef(false);
+
+  function show(next: TrustedContact | null) {
+    setContact(next);
+    setName(next?.name ?? "");
+    setPhone(next?.phone ?? "");
+    setRelation(next?.relation ?? "");
+  }
+
+  // The stored plan is the truth: the form shows it once the server has answered (a failed or stale read keeps what is shown).
+  useEffect(() => {
+    void refreshSafetyPlan().then((plan) => {
+      if (plan && !edited.current) show(plan.trustedContact);
+    });
+  }, []);
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    if (state === "saving") return;
+    const cleanName = name.trim();
+    const cleanPhone = phone.trim();
+    if (cleanName.length < 1 || cleanName.length > 80) return setState("badName");
+    if (cleanPhone.length > 32 || !isDialable(cleanPhone)) return setState("badPhone");
+    setState("saving");
+    try {
+      const cleanRelation = relation.trim();
+      const plan = await saveTrustedContact({ name: cleanName, phone: cleanPhone, ...(cleanRelation ? { relation: cleanRelation } : {}) });
+      show(plan.trustedContact);
+      setState("saved");
+    } catch {
+      setState("error");
+    }
+  }
+
+  async function remove() {
+    if (state === "saving") return;
+    setState("saving");
+    try {
+      const plan = await saveTrustedContact(null);
+      show(plan.trustedContact);
+      setState("removed");
+    } catch {
+      setState("error");
+    }
+  }
+
+  return (
+    <Section icon={<Phone className="size-[1.125rem]" aria-hidden />} title={s.title} body={s.body}>
+      <form onSubmit={save} className="space-y-4">
+        <div>
+          <label htmlFor="trusted-name" className="mb-1.5 block text-sm font-medium text-ink">{s.name}</label>
+          <Input id="trusted-name" value={name} onChange={(event) => { edited.current = true; setName(event.target.value); setState("idle"); }} maxLength={80} aria-invalid={state === "badName"} className="field-soft px-4" />
+        </div>
+        <div>
+          <label htmlFor="trusted-phone" className="mb-1.5 block text-sm font-medium text-ink">{s.phone}</label>
+          <Input
+            id="trusted-phone"
+            type="tel"
+            inputMode="tel"
+            dir="ltr"
+            autoComplete="off"
+            value={phone}
+            onChange={(event) => { edited.current = true; setPhone(event.target.value); setState("idle"); }}
+            maxLength={32}
+            aria-invalid={state === "badPhone"}
+            aria-describedby="trusted-phone-hint"
+            className="field-soft px-4"
+          />
+          <p id="trusted-phone-hint" className="mt-1 text-xs text-muted-foreground">{s.hint}</p>
+        </div>
+        <div>
+          <label htmlFor="trusted-relation" className="mb-1.5 block text-sm font-medium text-ink">{s.relation}</label>
+          <Input id="trusted-relation" value={relation} onChange={(event) => { edited.current = true; setRelation(event.target.value); setState("idle"); }} maxLength={60} className="field-soft px-4" />
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={state === "saving"}>
+            {state === "saving" && <LogoSpinner size={18} />}
+            {s.save}
+          </Button>
+          {contact && (
+            <Button type="button" variant="outline" disabled={state === "saving"} onClick={() => void remove()}>{s.remove}</Button>
+          )}
+          <span role="status" className={cn("text-sm", state === "saved" || state === "removed" ? "text-sage-700" : "text-rose-700")}>
+            {state === "saved" ? s.saved : state === "removed" ? s.removed : state === "badName" ? s.nameInvalid : state === "badPhone" ? s.phoneInvalid : state === "error" ? s.error : ""}
           </span>
         </div>
       </form>

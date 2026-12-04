@@ -1,7 +1,7 @@
 import { crisisSupport, type SupportAnswer } from "./support";
 
 /** What a response asks for: Crisis Mode in the patient app, or the SOS screen in the family app. */
-export type CrisisRequest = { surface: "patient"; resources: string[] } | { surface: "family"; childId?: string };
+export type CrisisRequest = { surface: "patient"; resources: string[] } | { surface: "family"; childId?: string; clinicianNotified?: false };
 export type CrisisState = CrisisRequest & { opener: HTMLElement | null };
 
 /** The `support` property of a response object, whatever its other fields (undefined when absent). */
@@ -24,8 +24,11 @@ export function patientCrisisFrom(response: object): CrisisRequest | null {
  * (`support`), a journal note inside `data`, an evening's note inside `note`. Null when none is a crisis.
  */
 export function familyCrisisFrom(response: object, childId?: string): CrisisRequest | null {
-  const found = [supportOf(response), supportOf((response as { data?: unknown }).data), supportOf((response as { note?: unknown }).note)].some(isCrisis);
-  return found ? { surface: "family", childId } : null;
+  const supports = [supportOf(response), supportOf((response as { data?: unknown }).data), supportOf((response as { note?: unknown }).note)];
+  if (!supports.some(isCrisis)) return null;
+  // An autonomous child with nobody notified: the answer says so, and the SOS screen must not offer an alert.
+  const refused = supports.some((s) => isCrisis(s) && (s as SupportAnswer).clinicianNotified === false);
+  return refused ? { surface: "family", childId, clinicianNotified: false } : { surface: "family", childId };
 }
 
 let current: CrisisState | null = null;

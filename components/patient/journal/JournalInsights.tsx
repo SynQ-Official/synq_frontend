@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Flame, Info, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { Info, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { EmptyState, ErrorState, GlassCard, SectionTitle, Skeleton } from "@/components/patient/ui/primitives";
 import { TrendChart } from "@/components/patient/ui/TrendChart";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -107,17 +107,9 @@ function Loaded({ data, days, moodSeries, goalSeries }: { data: Insights; days: 
 
         <GlassCard aria-label={i.consistency}>
           <SectionTitle title={i.consistency} subtitle={i.window.replace("{n}", String(days))} />
-          <div className="mb-4 grid grid-cols-3 gap-3 text-center">
-            {[
-              { label: i.streak, value: data.totals.currentStreak, icon: true },
-              { label: i.longest, value: data.totals.longestStreak },
-              { label: i.activeDays, value: data.totals.activeDays },
-            ].map((stat) => (
-              <div key={stat.label} className="rounded-2xl bg-white/65 px-2 py-3">
-                <p className="flex items-center justify-center gap-1 text-2xl  tabular-nums text-ink">{stat.icon && <Flame className="size-4 text-gold-600" aria-hidden />}{stat.value}</p>
-                <p className="mt-0.5 text-[0.6875rem] leading-tight text-muted-foreground">{stat.label}</p>
-              </div>
-            ))}
+          <div className="mb-4 rounded-2xl bg-white/65 px-2 py-3 text-center">
+            <p className="text-2xl  tabular-nums text-ink">{data.totals.activeDays}</p>
+            <p className="mt-0.5 text-[0.6875rem] leading-tight text-muted-foreground">{i.activeDays}</p>
           </div>
           <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${days <= 7 ? 7 : days <= 30 ? 10 : 15}, minmax(0, 1fr))` }} dir="ltr">
             {data.calendar.map((cell, index) => {

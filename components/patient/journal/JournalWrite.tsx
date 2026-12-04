@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { LocaleLink as Link } from "@/components/shared/LocaleLink";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, Flame, HeartHandshake, Lightbulb, RotateCcw, ShieldAlert, Sparkles, Wind } from "lucide-react";
+import { ArrowRight, Check, HeartHandshake, Lightbulb, RotateCcw, ShieldAlert, Sparkles, Wind } from "lucide-react";
 import { AnalysisNote } from "@/components/patient/journal/AnalysisNote";
 import { EMPTY_ENTRY, EntryForm, saveDraft, type EntryValues } from "@/components/patient/journal/EntryForm";
 import { Skeleton } from "@/components/patient/ui/primitives";
@@ -156,12 +156,11 @@ function SavedResult({ entry, onDismiss, onOpenInsights }: { entry: JournalEntry
         </div>
         <p className="mt-0.5 text-xs text-muted-foreground">{j.result.perDay}</p>
         {insights.isLoading || !totals ? (
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4"><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
+          <div className="mt-3 grid grid-cols-3 gap-3"><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
         ) : (
           <>
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mt-3 grid grid-cols-3 gap-3">
               <Stat label={j.result.entries} value={String(totals.entries)} />
-              <Stat label={j.result.streak} value={String(totals.currentStreak)} icon={<Flame className="size-4 text-gold-600" aria-hidden />} />
               <Stat label={j.result.mood} value={insights.data?.mood.average !== null && insights.data?.mood.average !== undefined ? `${toFiveScale(insights.data.mood.average)}/5` : "—"} />
               <Stat label={j.result.goals} value={insights.data?.goals.average !== null && insights.data?.goals.average !== undefined ? `${insights.data.goals.average}` : "—"} />
             </div>
@@ -175,10 +174,10 @@ function SavedResult({ entry, onDismiss, onOpenInsights }: { entry: JournalEntry
   );
 }
 
-function Stat({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
+function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-white/75 px-3 py-3">
-      <p className="flex items-center gap-1 text-xl  tabular-nums text-ink">{icon}{value}</p>
+      <p className="text-xl  tabular-nums text-ink">{value}</p>
       <p className="mt-0.5 text-[0.6875rem] leading-tight text-muted-foreground">{label}</p>
     </div>
   );

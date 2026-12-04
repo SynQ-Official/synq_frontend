@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { HeartHandshake } from "lucide-react";
+import { CareCoverageNotice } from "@/components/patient/care/CareCoverageNotice";
 import { CareRelationships, CareRequestCard } from "@/components/patient/care/CareRelationships";
 import { MedicationsPanel } from "@/components/patient/care/MedicationsPanel";
 import { MessagesPanel } from "@/components/patient/care/MessagesPanel";
@@ -20,6 +21,7 @@ export default function CarePage() {
     <div className="lm-rise">
       <PageIntro eyebrow={copy.shell.eyebrows.care} icon={HeartHandshake} title={copy.care.title} subtitle={copy.care.subtitle} />
 
+      <CareCoverageNotice />
       <CareRequestCard />
       <CareRelationships />
 

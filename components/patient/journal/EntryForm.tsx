@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, LockKeyhole, Save } from "lucide-react";
+import { DictationControl } from "@/components/patient/journal/DictationControl";
 import { MoodPicker } from "@/components/patient/ui/MoodPicker";
 import { ScaleSlider } from "@/components/patient/ui/ScaleSlider";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { useConsents } from "@/hooks/patient/useCare";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
 import { patientKey } from "@/lib/api/tokens";
 import { fill } from "@/lib/i18n/patient";
+import { appendDictation, hasEntryContent } from "@/lib/patient/dictation";
 import { formatDay } from "@/lib/patient/format";
 import { NEW_ENTRY_IS_PRIVATE, hasUnsharedClinician, resolvePrivacy, shareMode, switchDisabled } from "@/lib/patient/journal-privacy";
 import { EMOTION_KEYS, moodFor, type EmotionKey } from "@/lib/patient/moods";
@@ -28,6 +30,7 @@ export type EntryValues = {
 export const EMPTY_ENTRY: EntryValues = { content: "", moodScore: null, goalScore: null, emotions: [], isPrivate: NEW_ENTRY_IS_PRIVATE };
 
 const DRAFT_KEY = "synq_journal_draft";
+const MAX_TEXT = 12000;
 
 /**
  * A half-written entry survives a refresh or a dropped connection (text only, on this device). It is stored under
@@ -54,8 +57,8 @@ export function saveDraft(text: string) {
 
 /**
  * The Smart Journal entry: mood, the emotions in the mix, the day in the patient's words and how
- * much of their intentions they achieved. Used to write and to edit. Nothing here is required
- * except a few words — ratings the patient skips stay unrecorded rather than defaulted.
+ * much of their intentions they achieved. Used to write and to edit. Nothing is required, but an
+ * entry must hold something: text, a tag, an emotion or a mood. Ratings the patient skips stay unrecorded.
  * `variant="page"` is today's page: dated, on ruled paper, in the light of the chosen mood.
  * `insert` appends a prompt (from the companion column) to the text.
  */
@@ -70,6 +73,7 @@ export function EntryForm({
   variant = "plain",
   insert,
   isNew = false,
+  tags = [],
 }: {
   initial?: EntryValues;
   submitLabel: string;
@@ -82,6 +86,8 @@ export function EntryForm({
   insert?: { text: string; nonce: number };
   /** A new entry is kept private while sharing is not possible; an edit keeps the patient's choice (see resolvePrivacy). */
   isNew?: boolean;
+  /** Tags the entry already carries (shown, not edited here). They count as content. */
+  tags?: string[];
 }) {
   const copy = usePatientCopy();
   const { language } = useLanguage();
@@ -94,6 +100,8 @@ export function EntryForm({
   const [values, setValues] = useState<EntryValues>(initial);
   const [goalTouched, setGoalTouched] = useState(initial.goalScore !== null);
   const [attempted, setAttempted] = useState(false);
+  const canSave = hasEntryContent({ ...values, tags });
+  const dictate = useCallback((text: string) => setValues((current) => ({ ...current, content: appendDictation(current.content, text, MAX_TEXT) })), []);
 
   useEffect(() => {
     if (!persistDraft) return;
@@ -126,7 +134,7 @@ ${insert.text} ` : `${insert.text} ` }));
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setAttempted(true);
-    if (!values.content.trim()) {
+    if (!canSave) {
       // Nothing is sent: bring the patient back to the page they still need to write.
       document.getElementById("journal-text")?.focus();
       return;
@@ -174,6 +182,7 @@ ${insert.text} ` : `${insert.text} ` }));
       </fieldset>
 
       <div>
+        {tags.length > 0 && <div className="mb-3 flex flex-wrap gap-1.5">{tags.map((tag) => <span key={tag} className="chip" dir="auto">{tag}</span>)}</div>}
         <label htmlFor="journal-text" className="text-base  text-ink">{page ? j.page.words : j.describe.title}</label>
         {page && <p className="mt-0.5 text-sm text-muted-foreground">{j.page.wordsHint}</p>}
         <div className="mb-3 mt-2 flex flex-wrap gap-2">
@@ -193,22 +202,23 @@ ${insert.text} ` : `${insert.text} ` }));
           value={values.content}
           onChange={(event) => update({ content: event.target.value })}
           rows={page ? 9 : 7}
-          maxLength={12000}
+          maxLength={MAX_TEXT}
           dir="auto"
           placeholder={j.describe.placeholder}
-          aria-invalid={attempted && !values.content.trim()}
+          aria-invalid={attempted && !canSave}
           aria-describedby="journal-count"
           className={cn(
             page
               ? "lm-paper w-full resize-y text-base text-ink outline-none placeholder:text-muted-foreground"
               : "field-soft w-full resize-y px-4 py-3 text-[0.9375rem] leading-relaxed text-ink outline-none placeholder:text-muted-foreground",
-            attempted && !values.content.trim() && "border-rose-700",
+            attempted && !canSave && "border-rose-700",
           )}
         />
         <div className="mt-1 flex items-center justify-between text-xs" id="journal-count">
-          <span className="text-rose-700" role="alert">{attempted && !values.content.trim() ? j.needText : ""}</span>
+          <span className="text-rose-700" role="alert">{attempted && !canSave ? j.needText : ""}</span>
           <span className="text-muted-foreground tabular-nums">{fill(j.describe.count, { n: values.content.length })}</span>
         </div>
+        <DictationControl language={language} onText={dictate} paused={isSaving} full={values.content.length >= MAX_TEXT} />
       </div>
 
       <fieldset>
@@ -255,7 +265,7 @@ ${insert.text} ` : `${insert.text} ` }));
         <Switch id="journal-share" checked={!values.isPrivate} disabled={switchDisabled({ isPrivate: values.isPrivate, mode })} onCheckedChange={(checked) => update({ isPrivate: !checked })} />
       </div>
 
-      {attempted && !values.content.trim() && (
+      {attempted && !canSave && (
         <p role="alert" className="flex items-start gap-2.5 rounded-xl border border-gold-100 bg-gold-50 px-4 py-3 text-sm font-medium text-gold-700">
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />{j.needText}
         </p>

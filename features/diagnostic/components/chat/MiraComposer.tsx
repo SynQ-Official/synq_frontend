@@ -4,7 +4,9 @@ import { motion } from "framer-motion";
 import { ChartNoAxesColumn, Heart, Info, Lock, Mic, MicOff, Paperclip, SendHorizontal, ShieldCheck, Sparkle, Square, X } from "lucide-react";
 import type { ComponentType } from "react";
 import { Button } from "@/components/ui/button";
+import { DictationConsentDialog } from "@/components/shared/DictationConsentDialog";
 import { copy, type Lang } from "@/lib/i18n/config";
+import { dictationCopy } from "@/lib/i18n/dictation";
 import { fill } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
 import type { Composer, ComposerRefs } from "../../hooks/useComposer";
@@ -64,22 +66,29 @@ function SendOrStop({ canStop, canSend, onStop, onSend, language }: { canStop: b
 
 function DictateButton({ composer, disabled, language }: { composer: Composer; disabled: boolean; language: Lang }) {
   const diagnostic = copy[language].diagnostic;
-  const { dictating, supported, toggle } = composer.dictation;
+  const { dictating, supported, toggle, consent } = composer.dictation;
   const label = dictating ? diagnostic.composerDictationLive : diagnostic.composerDictate;
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      onClick={toggle}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      aria-pressed={dictating}
-      className={cn("size-10 rounded-full", dictating ? "bg-rose-50 text-rose-700 hover:bg-rose-50 hover:text-rose-700" : "text-ink-muted hover:bg-sage-50 hover:text-teal-800")}
-    >
-      {dictating ? <Square className="fill-current" aria-hidden /> : supported ? <Mic aria-hidden /> : <MicOff aria-hidden />}
-    </Button>
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        onClick={toggle}
+        disabled={disabled}
+        aria-label={label}
+        title={label}
+        className={cn("size-10 rounded-full", dictating ? "bg-rose-50 text-rose-700 hover:bg-rose-50 hover:text-rose-700" : "text-ink-muted hover:bg-sage-50 hover:text-teal-800")}
+      >
+        {dictating ? <Square className="fill-current" aria-hidden /> : supported ? <Mic aria-hidden /> : <MicOff aria-hidden />}
+      </Button>
+      {consent.consented && (
+        <Button type="button" variant="ghost" size="icon" onClick={consent.withdraw} aria-label={dictationCopy(language).withdraw} title={dictationCopy(language).withdraw} className="size-10 rounded-full text-ink-muted hover:bg-sage-50 hover:text-teal-800">
+          <MicOff aria-hidden />
+        </Button>
+      )}
+      <DictationConsentDialog open={consent.asking} language={language} onOpenChange={consent.setAsking} onConfirm={consent.confirm} />
+    </>
   );
 }
 

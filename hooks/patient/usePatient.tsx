@@ -11,6 +11,7 @@ import { clearTokens, purgePatientData } from "@/lib/api/tokens";
 import { ROUTES } from "@/lib/config/routes";
 import { hasSeenWelcome } from "@/lib/patient/onboarding";
 import { readCachedProfile, writeCachedProfile } from "@/lib/patient/profile-cache";
+import { refreshSafetyPlan } from "@/lib/patient/safety-plan";
 import { LiveUpdates } from "@/components/patient/shell/LiveUpdates";
 import { CrisisHost } from "@/components/patient/safety/CrisisHost";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -89,6 +90,12 @@ export function PatientProvider({
   useEffect(() => {
     if (profile) writeCachedProfile(profile);
   }, [profile]);
+
+  // Crisis Mode reads the safety plan from this device, so it is fetched once the patient session is ready.
+  const planOwner = profile?.id;
+  useEffect(() => {
+    if (planOwner) void refreshSafetyPlan();
+  }, [planOwner]);
 
   // The app tints itself to the patient's track (see "PATIENT TRACK THEMES" in globals.css). The track comes from
   // the profile only — the server's answer, or this patient's own cached copy on a reload — never from a separate

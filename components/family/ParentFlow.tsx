@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HeartPulse, Headphones, Moon } from "lucide-react";
 import { LocaleLink as Link } from "@/components/shared/LocaleLink";
+import { ApiError } from "@/lib/api/errors";
 import { useBrownNoise } from "@/hooks/family/useBrownNoise";
 import { familyApi, type MedicationAnswer } from "@/lib/family/api";
 import { localDate } from "@/lib/family/logic";
@@ -51,6 +52,10 @@ export function TonightCard({ childId, version }: { childId: string; version?: s
 export function SmartAudio({ childId, allowNoise }: { childId: string; allowNoise: boolean }) {
   const { t, lang } = useFamilyCopy();
   const sounds = useLoad(() => familyApi.ambiences(childId).then((r) => r.data), [childId]);
+  // The API refuses sounds for some children (a neutral 403): shown as unavailable, never as a load error.
+  if (sounds.error instanceof ApiError && sounds.error.code === "SOUNDS_UNAVAILABLE") {
+    return <Card><CardTitle icon={Headphones} title={t.audio.title} /><p className="text-sm text-ink-muted">{t.audio.unavailable}</p></Card>;
+  }
   if (sounds.error) return <LoadError error={sounds.error} retry={sounds.reload} />;
   if (!sounds.data) return <div aria-hidden className={cn(skeletonClass, "h-32")} />;
   const playable = MEDIA_URL ? sounds.data : [];
