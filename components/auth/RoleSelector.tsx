@@ -3,14 +3,14 @@
 import { Users, UserRound } from "lucide-react";
 import { authRoleCopy } from "@/lib/i18n/authRole";
 import type { AuthRole } from "@/lib/config/auth-role";
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 /**
  * "How would you like to sign in?": two native radios (arrow keys, focus and screen readers for free). Nothing is
  * pre-selected unless the URL says so: the visitor states which account they use, SynQ never guesses.
  */
-export function RoleSelector({ role, onChange, language }: { role: AuthRole | null; onChange: (role: AuthRole) => void; language: Lang }) {
+export function RoleSelector({ role, onChange, language }: { role: AuthRole | null; onChange: (role: AuthRole) => void; language: SiteLang }) {
   const copy = authRoleCopy[language];
   const options = [
     { value: "patient", icon: UserRound, ...copy.patient },

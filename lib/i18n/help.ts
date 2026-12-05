@@ -88,7 +88,7 @@ const fr: HelpCopy = {
   bannerLead: "En danger en ce moment\u00A0?",
   bannerLimit: "SynQ ne peut pas répondre aux urgences.",
   seoTitle: "Numéros de crise en santé mentale\u00A0: Émirats et Tunisie",
-  seoDescription: "Numéros d'urgence et de soutien psychologique aux Émirats arabes unis et en Tunisie. Appelez-les maintenant en cas de besoin urgent. SynQ ne peut pas répondre aux urgences.",
+  seoDescription: "Numéros d'urgence et de soutien psychologique aux Émirats et en Tunisie. Appelez-les en cas de besoin urgent. SynQ ne peut pas répondre aux urgences.",
   backHome: "Retour à l'accueil",
 };
 

@@ -117,9 +117,9 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
-  const { dictionary, direction, language } = useLanguage();
+  const { dictionary, direction, language, siteLanguage } = useLanguage();
   const auth = dictionary.auth;
-  const signupCopy = accountVerificationCopy[language].signup;
+  const signupCopy = accountVerificationCopy[siteLanguage].signup;
   const isSignUp = mode === "signup";
   // Birth date and country are sign-up only: the API refuses anyone under 18 and needs an ISO country code.
   const [birthDate, setBirthDate] = useState("");
@@ -129,7 +129,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
   // UTC calendar day, the same day the server counts age on.
   const today = mounted ? new Date().toISOString().slice(0, 10) : "";
   const birthState = birthDateStatus(birthDate, today);
-  const countries = useMemo(() => (mounted ? countryOptions(language) : []), [mounted, language]);
+  const countries = useMemo(() => (mounted ? countryOptions(siteLanguage) : []), [mounted, siteLanguage]);
   // Sign-up is the patient's; sign-in serves two independent accounts and needs the visitor's explicit choice (`?role=`).
   const role: AuthRole | null = isSignUp ? "patient" : parseRole(searchParams.get("role"));
   const isParent = role === "parent";
@@ -216,7 +216,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
       }
       if (err.status === 401) {
         // A clinician-created account whose temporary password ran out: its own message, not "wrong password".
-        if (err.code === "TEMPORARY_PASSWORD_EXPIRED") return { message: accountAccessCopy[language].signIn.temporaryPasswordExpired };
+        if (err.code === "TEMPORARY_PASSWORD_EXPIRED") return { message: accountAccessCopy[siteLanguage].signIn.temporaryPasswordExpired };
         return { message: isSignUp ? auth.errors.generic : auth.errors.invalidCredentials };
       }
       if (err.status === 403) return { message: auth.errors.forbidden };
@@ -246,7 +246,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
     if (isSignUp && passwordTooLong(values.password)) return fail("password", auth.errors.passwordTooLong);
     if (isSignUp && values.password !== values.confirmPassword) return fail("confirmPassword", auth.errors.confirmPassword);
     if (isSignUp && !consent) return fail("consent", auth.errors.consent);
-    if (isSignUp && !agreed) return fail("terms", legalUi[language].agreeError);
+    if (isSignUp && !agreed) return fail("terms", legalUi[siteLanguage].agreeError);
 
     startTransition(() => {
       (async () => {
@@ -308,7 +308,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
   };
 
   const phoneState = phoneStatus(phone);
-  const phoneCountry = countryName(phone.country, language);
+  const phoneCountry = countryName(phone.country, siteLanguage);
   const birthDateMessage = (state: BirthDateStatus) =>
     state === "minor" ? signupCopy.under18 : state === "empty" ? signupCopy.birthDateRequired : signupCopy.birthDateInvalid;
   const phoneMessage = (state: ReturnType<typeof phoneStatus>) =>
@@ -341,7 +341,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
   }
   if (isSignUp) carried.set("role", "patient");
   const switchHref = `${isSignUp ? ROUTES.signIn : ROUTES.signUp}${carried.size ? `?${carried}` : ""}`;
-  const roleCopy = authRoleCopy[language];
+  const roleCopy = authRoleCopy[siteLanguage];
   // Switching account type keeps only a destination that is valid for the new type, and never a typed password.
   const chooseRole = (next: AuthRole) => {
     setSwitched(true);
@@ -373,7 +373,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
         return;
       }
     } catch (failure) {
-      const { message, expired } = twoFactorError(failure, language);
+      const { message, expired } = twoFactorError(failure, siteLanguage);
       if (!expired) throw failure;
       leaveTwoFactor(message);
       return;
@@ -407,7 +407,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
         <p className="mt-4 text-pretty text-[1rem] leading-7 text-ink-soft">
           {isSignUp ? auth.subtitleSignUp : role === null ? roleCopy.choose : isParent ? roleCopy.parentSubtitle : auth.subtitleWelcome}
         </p>
-        {!isSignUp && <RoleSelector role={role} onChange={chooseRole} language={language} />}
+        {!isSignUp && <RoleSelector role={role} onChange={chooseRole} language={siteLanguage} />}
       </header>
 
       {notice && (
@@ -519,7 +519,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
                 value={phone}
                 onChange={(next) => { setPhone(next); if (errorField === "phone") { setError(""); setErrorField(null); } }}
                 onBlur={() => touch("phone")}
-                language={language}
+                language={siteLanguage}
                 placeholder={auth.phonePlaceholder}
                 invalid={!!fieldError("phone")}
                 valid={phoneState === "valid"}
@@ -700,10 +700,10 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
               {/* Not a <label>: a click on the two links must open the pages, not toggle the box. */}
               <p id="auth-terms-label">
                 <LinkedText
-                  template={legalUi[language].agree + (LEGAL.version ? legalUi[language].agreeVersion.replace("{version}", LEGAL.version) : "")}
+                  template={legalUi[siteLanguage].agree + (LEGAL.version ? legalUi[siteLanguage].agreeVersion.replace("{version}", LEGAL.version) : "")}
                   links={{
-                    terms: <Link href={ROUTES.terms} target="_blank" className={LINK_CLASS}>{legalUi[language].terms}</Link>,
-                    privacy: <Link href={ROUTES.privacy} target="_blank" className={LINK_CLASS}>{legalUi[language].privacyPolicy}</Link>,
+                    terms: <Link href={ROUTES.terms} target="_blank" className={LINK_CLASS}>{legalUi[siteLanguage].terms}</Link>,
+                    privacy: <Link href={ROUTES.privacy} target="_blank" className={LINK_CLASS}>{legalUi[siteLanguage].privacyPolicy}</Link>,
                   }}
                 />
               </p>

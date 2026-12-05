@@ -15,7 +15,7 @@ import { EmergencyNumbers } from "./EmergencyNumbers";
  * is interactive. Radix gives the focus trap, Escape and aria-modal; focus returns to this link on close.
  * Deliberately sends no analytics event: opening it or calling a number is never recorded.
  */
-export function HelpNow({ className, label = "full" }: { className?: string; label?: "full" | "short" }) {
+export function HelpNow({ className, label = "full" }: { className?: string; label?: "full" | "short" | "nav" }) {
   const { siteLanguage: language, direction } = useLanguage();
   const copy = helpCopy[language];
   const [open, setOpen] = useState(false);
@@ -38,7 +38,7 @@ export function HelpNow({ className, label = "full" }: { className?: string; lab
         )}
       >
         <LifeBuoy className="size-4 shrink-0 text-teal-700" strokeWidth={1.75} aria-hidden />
-        <span className={cn(label === "short" && "sr-only sm:not-sr-only")}>{copy.button}</span>
+        <span className={cn(label === "short" && "sr-only sm:not-sr-only", label === "nav" && "sr-only sm:not-sr-only lg:sr-only xl:not-sr-only")}>{copy.button}</span>
       </Link>
 
       <Dialog.Root open={open} onOpenChange={setOpen}>

@@ -990,9 +990,9 @@ const ar: AgentPagesCopy = {
 const fr: AgentPagesCopy = {
   mira: {
     seo: {
-      title: "Mira : orientation TDAH, bipolaire et psychose en 2 minutes",
+      title: "Mira : orientation TDAH, bipolaire, psychose en 2 min",
       description:
-        "Un questionnaire guidé de 2 minutes sur le TDAH, le trouble bipolaire et la psychose, fondé sur les outils de dépistage ASRS, MDQ et PQ-B. Une orientation, pas un diagnostic.",
+        "Questionnaire guidé de 2 minutes sur le TDAH, le trouble bipolaire et la psychose, fondé sur les outils ASRS, MDQ et PQ-B. Une orientation, pas un diagnostic.",
     },
     hero: {
       eyebrow: "Mira · Assistante d'orientation par IA",
@@ -1004,7 +1004,7 @@ const fr: AgentPagesCopy = {
     },
     stats: [
       ["~2", "minutes"],
-      ["3", "troubles couverts"],
+      ["3", "domaines explorés"],
       ["1", "fois, au départ"],
     ],
     role: {
@@ -1036,7 +1036,7 @@ const fr: AgentPagesCopy = {
       eyebrow: "Des limites claires",
       titleA: "Une orientation,",
       titleB: "pas un diagnostic.",
-      doesTitle: "Mira fait",
+      doesTitle: "Ce que fait Mira",
       does: ["Des questions fondées sur des outils reconnus", "Un résumé en langage clair", "Une suggestion d'étape suivante", "Affiche les numéros d'urgence dès que vous pourriez être en danger"],
       doesNotTitle: "Mira ne fait jamais",
       doesNot: ["De diagnostic", "De recommandation de traitement ou de médicament", "De remplacement d'un clinicien", "De partage sans votre consentement"],
@@ -1044,7 +1044,7 @@ const fr: AgentPagesCopy = {
     },
     handoff: { eyebrow: "Après Mira", title: "Découvrez Lumina.", body: "Votre espace au quotidien : point quotidien, journal, votre plage habituelle.", cta: "Découvrir Lumina" },
     cta: {
-      eyebrow: "Commencez quand vous êtes prêt",
+      eyebrow: "Commencez quand vous le souhaitez",
       titleA: "Deux minutes,",
       titleB: "puis une conversation avec votre clinicien.",
       body: "Créez votre compte, donnez votre consentement, et l'orientation s'ouvre aussitôt. Reliez un clinicien plus tard, quand vous le souhaitez.",
@@ -1073,7 +1073,7 @@ const fr: AgentPagesCopy = {
           areas: ["Humeur et énergie", "Concentration et attention", "Perceptions et croyances"],
           levels: ["Signal plus marqué", "Signal modéré", "Signal limité"],
           note: "Ce n'est pas un diagnostic. Un clinicien le lit avec vous.",
-          review: "Revue par un clinicien",
+          review: "Relecture par un clinicien",
           reviewValue: "Recommandée",
           download: "Télécharger le rapport",
         },
@@ -1084,7 +1084,7 @@ const fr: AgentPagesCopy = {
     seo: {
       title: "Lumina : suivi quotidien de l'humeur et journal privé",
       description:
-        "Suivez humeur, énergie, concentration, stress et sommeil en 30 secondes par jour, tenez un journal privé et ne partagez un résumé mensuel que si vous le souhaitez.",
+        "Suivez humeur, énergie, concentration, stress et sommeil en 30 secondes par jour, tenez un journal privé et partagez un résumé mensuel si vous le souhaitez.",
     },
     hero: {
       eyebrow: "Lumina · Point quotidien et journal",
@@ -1106,7 +1106,7 @@ const fr: AgentPagesCopy = {
       items: [
         ["Un accueil simple", "S'ouvre sur votre état du jour, pas sur un mur de chiffres.", "Aujourd'hui"],
         ["Point quotidien", "Humeur, énergie, concentration, stress et sommeil. Quelques secondes, pas des formulaires.", "Point quotidien"],
-        ["Journal intelligent", "Écrivez en anglais, en arabe du Golfe ou les deux. L'IA de Lumina lit vos notes pour repérer des thèmes et des émotions ; elle ne vous étiquette jamais. Votre clinicien ne voit ces thèmes que si vous activez le partage. Les notes privées ne sont analysées que pour votre propre suivi et la détection des urgences.", "Journal"],
+        ["Journal assisté par IA", "Écrivez en anglais, en arabe du Golfe ou les deux. L'IA de Lumina lit vos notes pour repérer des thèmes et des émotions ; elle ne vous étiquette jamais. Votre clinicien ne voit ces thèmes que si vous activez le partage. Les notes privées ne sont analysées que pour votre propre suivi et la détection des urgences.", "Journal"],
         ["Votre plage habituelle", "Vous, comparé à vous-même. Elle se dessine à mesure que vos points quotidiens s'accumulent ; d'ici là, Lumina affiche simplement vos journées.", "Plage habituelle"],
         ["Des objectifs souples", "Atteint, en partie ou manqué : chaque jour compte et aucun ne vous juge.", "Objectifs"],
         ["Un résumé mensuel que vous contrôlez", "Les tendances du mois, les thèmes du journal et les objectifs, avec ce que les données peuvent et ne peuvent pas montrer. Votre clinicien ne le voit que si vous activez le partage.", "Résumé"],
@@ -1128,7 +1128,7 @@ const fr: AgentPagesCopy = {
       eyebrow: "Vos données, votre choix",
       titleA: "Ce que fait Lumina,",
       titleB: "et ne fait jamais.",
-      doesTitle: "Lumina fait",
+      doesTitle: "Ce que fait Lumina",
       does: ["Vous compare à vous-même", "Montre sur quoi repose chaque résumé", "Décrit des schémas, pas des causes", "Ne partage qu'avec votre consentement"],
       doesNotTitle: "Lumina ne fait jamais",
       doesNot: ["De diagnostic ni d'étiquette", "De comparaison avec les autres", "De remplacement de votre clinicien", "De partage de votre journal sans votre consentement"],
@@ -1144,10 +1144,10 @@ const fr: AgentPagesCopy = {
       benefits: ["Point quotidien et journal", "Privé par conception", "Vous décidez de ce qui est partagé"],
     },
     tracks: {
-      eyebrow: "Trois troubles, un fil quotidien",
+      eyebrow: "Trois parcours, un fil quotidien",
       titleA: "Pensé autour de",
       titleB: "votre façon de vivre.",
-      intro: "Lumina s'adapte aux trois troubles pris en charge par SynQ. Quel que soit le trouble, le rythme quotidien reste le même, et un clinicien garde la responsabilité des soins.",
+      intro: "Lumina s'adapte aux trois situations que SynQ accompagne. Quel que soit le trouble, le rythme quotidien reste le même, et un clinicien garde la responsabilité des soins.",
       sharedTitle: "Le même socle quotidien, pour tous",
       sharedLine: "TDAH, trouble bipolaire et psychose partagent une même routine simple.",
       mood: {
@@ -1203,9 +1203,9 @@ const fr: AgentPagesCopy = {
       saved: "Enregistré",
       greeting: "Bonsoir",
       views: {
-        checkin: { title: "Point du jour" },
+        checkin: { title: "Point quotidien" },
         journal: {
-          title: "Journal intelligent",
+          title: "Journal assisté par IA",
           entry: "Mal dormi encore, mais la marche du matin m'a aidé. Le travail pèse toujours.",
           themes: ["Sommeil", "Travail", "Marche"],
           note: "Des thèmes et des émotions, jamais un diagnostic",
@@ -1229,9 +1229,9 @@ const fr: AgentPagesCopy = {
   },
   psy: {
     seo: {
-      title: "Logiciel pour cliniciens : TDAH, bipolaire et psychose",
+      title: "Espace clinique SynQ : TDAH, bipolaire, psychose",
       description:
-        "Espace clinique pour professionnels de santé habilités aux Émirats arabes unis et en Tunisie : seul ce que chaque patient partage, et des alertes de sécurité avec leurs preuves.",
+        "Espace clinique pour professionnels habilités aux Émirats et en Tunisie : seul ce que chaque patient partage, et des alertes de sécurité avec leurs preuves.",
     },
     hero: {
       eyebrow: "Espace clinique · Soins fondés sur le consentement",
@@ -1275,7 +1275,7 @@ const fr: AgentPagesCopy = {
       eyebrow: "Des limites claires",
       titleA: "Un appui pour votre jugement,",
       titleB: "jamais un substitut.",
-      doesTitle: "L'Espace clinique fait",
+      doesTitle: "Ce que fait l'Espace clinique",
       does: ["N'affiche que ce que les patients partagent", "Signale des alertes avec leurs preuves", "Compare chaque patient à sa propre plage habituelle", "Conserve vos notes et annotations"],
       doesNotTitle: "L'Espace clinique ne fait jamais",
       doesNot: ["De diagnostic", "De prescription ni de conseil thérapeutique", "De substitution au jugement d'un clinicien", "De partage de données sans consentement"],
@@ -1300,28 +1300,28 @@ const fr: AgentPagesCopy = {
       nav: [
         ["Espace de travail", ["Vue d'ensemble", "Demandes", "Alertes", "Patients", "Séances"]],
         ["Dossiers cliniques", ["Évaluations", "Rapports mensuels", "Notes"]],
-        ["Cabinet", ["Suppléance", "Notifications"]],
+        ["Clinique", ["Suppléance", "Notifications"]],
       ],
       settings: "Paramètres",
       triage: ["3 alertes en attente de tri", "Ouvrir la file de tri"],
       actions: ["Tri", "Planifier"],
       period: "30 j",
       kpis: [
-        ["Alertes ouvertes", "3", "2 nouvelles vs 30 j préc."],
-        ["Patients actifs", "12", "9 engagés vs 30 j préc."],
-        ["Séances réalisées", "38", "vs 30 j préc."],
-        ["Revues en attente", "4", "2 évaluations · 2 rapports mensuels"],
+        ["Alertes ouvertes", "3", "2 nouvelles sur 30 j"],
+        ["Patients actifs", "12", "9 engagés sur 30 j"],
+        ["Séances réalisées", "38", "sur 30 j"],
+        ["Relectures en attente", "4", "2 évaluations · 2 rapports mensuels"],
       ],
       activity: { title: "Activité clinique", description: "30 derniers jours", tabs: ["Séances", "Alertes", "Activité des patients"], legend: ["Réalisées", "Planifiées", "Annulées"] },
       risk: { title: "File active par statut", description: "12 patients dans votre suivi", labels: ["Prioritaire", "À suivre", "Stable"], worsened: "1 patient s'est dégradé depuis la semaine dernière" },
       attention: {
         title: "À votre attention",
-        description: "Alertes, rapports prioritaires et revues en attente",
+        description: "Alertes, rapports prioritaires et relectures en attente",
         items: [
           ["Sommeil 2 h sous l'habituel, 5 nuits de suite", `${DEMO_PATIENT.shortName.en} · il y a 2 heures`, "Élevée"],
           ["Aucun point quotidien depuis 7 jours", "Omar R. · il y a 5 heures", "Modérée"],
           ["Rapport mensuel prioritaire", "Lina B. · il y a 1 jour", "Prioritaire"],
-          ["Évaluation en attente de revue", "Orientation Mira · il y a 1 jour", "Revue"],
+          ["Évaluation en attente de relecture", "Orientation Mira · il y a 1 jour", "Relecture"],
         ],
       },
       agenda: {

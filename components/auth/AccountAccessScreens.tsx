@@ -136,9 +136,9 @@ const noSubscription = () => () => undefined;
  */
 export function ChangePasswordScreen() {
   const router = useRouter();
-  const { language, dictionary } = useLanguage();
+  const { siteLanguage, dictionary } = useLanguage();
   const auth = dictionary.auth;
-  const copy = accountAccessCopy[language].changePassword;
+  const copy = accountAccessCopy[siteLanguage].changePassword;
   // null on the server, then true / false on the client: the proof exists in this tab's memory or it does not.
   const held = useSyncExternalStore(noSubscription, hasPendingPasswordChange, () => null);
   const [password, setPassword] = useState("");
@@ -235,9 +235,9 @@ export function ChangePasswordScreen() {
  */
 export function AdultConsentScreen() {
   const router = useRouter();
-  const { language, dictionary } = useLanguage();
+  const { siteLanguage, dictionary } = useLanguage();
   const auth = dictionary.auth;
-  const copy = accountAccessCopy[language].adultConsent;
+  const copy = accountAccessCopy[siteLanguage].adultConsent;
   const held = useSyncExternalStore(noSubscription, hasPendingAdultConsent, () => null);
   const [accepted, setAccepted] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -353,10 +353,10 @@ type InvitationField = "nickname" | "birthDate" | PasswordField | "terms";
  */
 export function InvitationScreen({ view }: { view: InvitationView }) {
   const router = useRouter();
-  const { language, dictionary } = useLanguage();
+  const { language, siteLanguage, dictionary } = useLanguage();
   const auth = dictionary.auth;
-  const copy = accountAccessCopy[language].invitation;
-  const signupCopy = accountVerificationCopy[language].signup;
+  const copy = accountAccessCopy[siteLanguage].invitation;
+  const signupCopy = accountVerificationCopy[siteLanguage].signup;
   const [nickname, setNickname] = useState("");
   const [birthDate, setBirthDate] = useState("");
   // UTC calendar day, the same day the server counts age on.
@@ -401,7 +401,7 @@ export function InvitationScreen({ view }: { view: InvitationView }) {
     if (birthState !== "adult") return fail("birthDate", birthDateMessage(birthState));
     const found = checkPasswords(password, confirmation, copy.mismatch, auth.errors);
     if (found) return fail(found.field, found.message);
-    if (!agreed) return fail("terms", legalUi[language].agreeError);
+    if (!agreed) return fail("terms", legalUi[siteLanguage].agreeError);
 
     setPending(true);
     try {
@@ -577,10 +577,10 @@ export function InvitationScreen({ view }: { view: InvitationView }) {
             {/* Not a <label>: a click on the two links must open the pages, not toggle the box. */}
             <p id="invite-terms-label">
               <LinkedText
-                template={legalUi[language].agree + (LEGAL.version ? legalUi[language].agreeVersion.replace("{version}", LEGAL.version) : "")}
+                template={legalUi[siteLanguage].agree + (LEGAL.version ? legalUi[siteLanguage].agreeVersion.replace("{version}", LEGAL.version) : "")}
                 links={{
-                  terms: <Link href={ROUTES.terms} target="_blank" className={LINK_CLASS}>{legalUi[language].terms}</Link>,
-                  privacy: <Link href={ROUTES.privacy} target="_blank" className={LINK_CLASS}>{legalUi[language].privacyPolicy}</Link>,
+                  terms: <Link href={ROUTES.terms} target="_blank" className={LINK_CLASS}>{legalUi[siteLanguage].terms}</Link>,
+                  privacy: <Link href={ROUTES.privacy} target="_blank" className={LINK_CLASS}>{legalUi[siteLanguage].privacyPolicy}</Link>,
                 }}
               />
             </p>

@@ -36,6 +36,9 @@ export const FR_PATHS: readonly string[] = [
   ROUTES.help,
 ];
 
+/** Unprefixed pages that also show French when the saved choice is French: the sign-in and account screens. They follow the cookie, like the app, so they have no /fr URL. */
+export const FR_AUTH_PATHS: readonly string[] = [ROUTES.signIn, ROUTES.signUp, ROUTES.forgotPassword, ROUTES.resetPassword, ROUTES.verifyEmail, ROUTES.changePassword, ROUTES.adultConsent];
+
 /** Request header the proxy sets on a localized page: the URL decides its language, not the cookie. */
 export const LANG_HEADER = "x-synq-lang";
 
@@ -50,6 +53,11 @@ export function isLocalizedPath(path: string) {
 /** Whether a public page exists in this language (English: every localized page). */
 export function hasTwin(path: string, lang: SiteLang) {
   return lang === "fr" ? FR_PATHS.includes(path) : isLocalizedPath(path);
+}
+
+/** Whether this page can show French: a /fr public page, or an account screen. */
+export function offersFrench(path: string) {
+  return hasTwin(path, "fr") || FR_AUTH_PATHS.includes(path);
 }
 
 /** `/mira` → `/ar/mira` in Arabic, `/fr/mira` in French; `/` → `/ar`. Paths without that language are returned unchanged. */

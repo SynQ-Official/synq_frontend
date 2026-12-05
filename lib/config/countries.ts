@@ -1,3 +1,5 @@
+import type { SiteLang } from "@/lib/i18n/config";
+
 /**
  * ISO 3166-1 alpha-2 codes that are officially assigned (the list the sign-up country field offers). Names are not stored
  * here: they come from Intl.DisplayNames in the visitor's language, so the list never goes stale in translation.
@@ -33,7 +35,7 @@ export const COUNTRY_CODES: readonly string[] = [
 export type CountryOption = { code: string; name: string };
 
 /** Every country, named in `lang` and sorted by that language's collation (so Arabic sorts by Arabic letters). */
-export function countryOptions(lang: "en" | "ar"): CountryOption[] {
+export function countryOptions(lang: SiteLang): CountryOption[] {
   const names = new Intl.DisplayNames([lang], { type: "region" });
   const collator = new Intl.Collator(lang, { sensitivity: "base" });
   return COUNTRY_CODES.map((code) => ({ code, name: names.of(code) ?? code })).sort((a, b) => collator.compare(a.name, b.name));
