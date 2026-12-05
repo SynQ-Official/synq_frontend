@@ -21,7 +21,7 @@ const PHOTOS = [
 
 /** The founders: tall editorial portraits on a soft tint, the second set lower so the pair reads as a spread. */
 export const TeamSection = () => {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   const copy = teamCopy[language];
 
   return (

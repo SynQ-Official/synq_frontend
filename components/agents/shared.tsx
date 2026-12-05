@@ -26,7 +26,7 @@ const ARROW = "size-4 transition-transform duration-300 ease-out-soft group-hove
 
 /** Everything a page needs about its agent: copy in the visitor's language, identity, tokens and where the button leads. */
 export function useAgentPage(agent: AgentId) {
-  const { dictionary, language } = useLanguage();
+  const { dictionary, siteLanguage: language } = useLanguage();
   const { signedIn } = useAuthSession();
   const copy = agentPagesCopy[language];
   // Without the clinician app's URL the button opens the access form: its label must say so.

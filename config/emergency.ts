@@ -6,6 +6,8 @@
  * and must never appear here (see lib/emergency.test.ts).
  */
 
+import type { SiteLang } from "@/lib/i18n/config";
+
 export type EmergencyCountry = "AE" | "TN";
 
 export type EmergencyLine = {
@@ -88,11 +90,12 @@ export const EMERGENCY_LINES: readonly EmergencyLine[] = [
  * Country order by interface language. Never by IP geolocation: a person in crisis must not be routed by a guess.
  * Both languages are used in both markets, so the order is a product choice, kept here to change in one place.
  */
-export const COUNTRY_ORDER: Record<"en" | "ar", readonly EmergencyCountry[]> = {
+export const COUNTRY_ORDER: Record<SiteLang, readonly EmergencyCountry[]> = {
   en: ["AE", "TN"],
   ar: ["AE", "TN"],
+  fr: ["AE", "TN"],
 };
 
-export function linesByCountry(language: "en" | "ar") {
+export function linesByCountry(language: SiteLang) {
   return COUNTRY_ORDER[language].map((country) => ({ country, lines: EMERGENCY_LINES.filter((line) => line.country === country) }));
 }

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 /** Links from the care paths overview to each condition page, with the page's own title as the link text. */
 export function TracksReadMore() {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   const { ui, pages } = conditionsCopy[language];
   const { eyebrow } = tracksCopy[language].hero;
 

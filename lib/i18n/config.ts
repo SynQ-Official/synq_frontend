@@ -1,4 +1,9 @@
 export type Lang = "en" | "ar";
+/**
+ * Languages of the public pages (lib/i18n/routing.ts FR_PATHS). French covers those pages only for now: the signed-in
+ * app, its dictionaries and the API stay on `Lang`, and a French reader sees the app in English.
+ */
+export type SiteLang = Lang | "fr";
 
 /** Shared by the client (localStorage + cookie) and the server (root layout) so SSR renders the right language. */
 export const LANGUAGE_STORAGE_KEY = "synq-language";
@@ -7,6 +12,10 @@ export const LEGACY_LANGUAGE_STORAGE_KEY = "vitamind-language";
 
 export function normalizeLanguage(value: string | null | undefined): Lang {
   return value === "ar" ? "ar" : "en";
+}
+
+export function normalizeSiteLanguage(value: string | null | undefined): SiteLang {
+  return value === "fr" ? "fr" : normalizeLanguage(value);
 }
 
 import { BRAND } from "@/lib/config/brand";
@@ -21,6 +30,12 @@ export const LANGS: {
     { code: "en", label: "English", flag: "EN", bcp47: "en-US", dir: "ltr" },
     { code: "ar", label: "العربية", flag: "AR", bcp47: "ar", dir: "rtl" },
   ];
+
+/** The language options of a public page that has a French version. */
+export const SITE_LANGS: { code: SiteLang; label: string; flag: string; bcp47: string; dir: "ltr" | "rtl" }[] = [
+  ...LANGS,
+  { code: "fr", label: "Français", flag: "FR", bcp47: "fr-FR", dir: "ltr" },
+];
 
 const arabicHomeLanding = {
   nav: { home: "الرئيسية", features: "الميزات", process: "كيف نعمل", getStarted: "ابدأ الآن", menu: "فتح القائمة", close: "إغلاق القائمة" },
@@ -1122,13 +1137,147 @@ const arabicCopy = {
   },
 } as const;
 
+/**
+ * French only for what the public pages show (header, menus, home, footer); every other key is the English app copy,
+ * which a French reader never sees on a page of their language (see `SiteLang`).
+ */
+const frenchCopy = {
+  ...baseCopy.en,
+  common: {
+    close: "Fermer",
+    loading: "Chargement…",
+    retry: "Réessayer",
+  },
+  nav: {
+    badge: "Interface dynamique de santé mentale",
+    language: "Langue",
+    support: "Assistance",
+    mainNav: "Navigation principale",
+    signIn: "Se connecter",
+    signUp: "Créer un compte",
+    invite: "J'ai une invitation de cabinet",
+    diagnostic: "Commencer l'orientation",
+    backHome: "Retour à l'accueil",
+    back: "Retour",
+    backToDashboard: "Retour au tableau de bord",
+  },
+  header: {
+    links: { product: "Compagnons", tracks: "Parcours de soins", trust: "Confidentialité et conditions", support: "Assistance" },
+    menu: { title: "Produit" },
+    agents: {
+      items: {
+        mira: {
+          name: "Mira",
+          role: "Agent d'orientation",
+          status: "Disponible maintenant",
+          description:
+            "Mira mène une conversation structurée autour de trois domaines (TDAH, trouble bipolaire et symptômes psychotiques), avec des questions inspirées d'outils de dépistage reconnus, pour faire ressortir les signaux dont il vaut la peine de parler avec un professionnel.",
+          impact: "Elle suggère une prochaine étape et prépare une synthèse pour votre clinicien. Un diagnostic est toujours posé par un professionnel de santé habilité.",
+          meta: "Pour les adultes · Une seule fois, au départ",
+          cta: "Commencer avec Mira",
+          tagline: "Une orientation guidée qui accompagne l'évaluation clinique.",
+        },
+        lumina: {
+          name: "Lumina",
+          role: "Votre espace quotidien",
+          status: "Avec votre compte",
+          description:
+            "Votre espace quotidien une fois votre compte créé et Mira rencontrée : un point quotidien rapide, un journal privé et quelques objectifs simples, lus par rapport à votre plage habituelle.",
+          impact: "Au fil des semaines, vous voyez comment vous évoluez, et vous ne le partagez avec votre clinicien que si vous le décidez.",
+          cta: "Entrer dans Lumina",
+          meta: "Pour les adultes · Quotidien et privé",
+          tagline: "Point quotidien, journal et objectifs : vos journées réunies dans un lieu privé.",
+        },
+        psy: {
+          name: "Espace clinique",
+          role: "Pour les cliniciens habilités",
+          status: "Pour les cliniciens",
+          description:
+            "Le lieu où un clinicien habilité suit les patients qui choisissent de partager : demandes, alertes, évaluations, séances, notes et rapports mensuels, au même endroit.",
+          impact: "Il soutient le jugement clinique sans jamais le remplacer. Chaque décision reste celle du clinicien.",
+          meta: "Cliniciens · Sur consentement",
+          cta: "Ouvrir l'Espace clinique",
+          tagline: "Suivez vos patients entre les séances, à partir de ce qu'ils choisissent de partager.",
+        },
+      },
+    },
+  },
+  home: {
+    titleA: `Voici ${BRAND.name},`,
+    titleB: "votre premier pas",
+    titleC: "vers plus de clarté",
+    subtitle:
+      "Une conversation guidée qui aide à décrire ce que l'on ressent avant une évaluation clinique.",
+    partners: "Soutenu par",
+    partnerBackedLabel: "Programmes",
+    partnerBackedNames: ["NVIDIA Inception Program", "Google for Startups"],
+    cta: "Commencer une évaluation",
+    secondaryCta: "Créer votre compte",
+    disclaimer:
+      `Ceci n'est pas un diagnostic médical. ${BRAND.name} est une expérience d'orientation, à utiliser en complément de soins assurés par un professionnel habilité.`,
+    featureTitle: "Un premier contact plus humain",
+    featureBody:
+      "Compatible avec la voix, multilingue, et pensé pour que ce premier pas soit rassurant plutôt que froid.",
+    previewTop: "Conversation privée",
+    previewBottom: "Une expérience prête pour la séance, au service du bien-être mental.",
+  },
+  homeLanding: {
+    nav: { home: "Accueil", features: "Fonctionnalités", process: "Fonctionnement", getStarted: "Commencer", menu: "Ouvrir le menu", close: "Fermer le menu" },
+    hero: {
+      titleA: "Des soins qui se poursuivent",
+      titleB: "entre les rendez-vous.",
+      subtitle: "Pour les personnes qui vivent avec un TDAH, un trouble bipolaire ou une psychose. Mira guide votre première orientation, Lumina accueille vos points quotidiens et votre journal, et vous décidez de ce que voit votre clinicien.",
+      audiences: { clinicians: "Espace clinique", parents: "Pour les parents", adults: "Pour les adultes" },
+      discover: "Découvrir",
+      preview: "Aperçu en direct",
+      dashboard: ["Tableau de bord", "Analyses", "Thérapie", "Journal", "Paramètres"],
+      stats: ["Score de bien-être", "Séances"],
+      scoreChange: "+4,2 %",
+      days: "jours",
+      thisMonth: "ce mois-ci",
+      baseline: "Votre plage habituelle",
+      last30: "30 derniers jours",
+      stable: "Stable",
+      insight: "Entre deux consultations",
+      pattern: "rien d'important ne se perd",
+      encrypted: "Privé par conception : vous choisissez ce qui est partagé",
+    },
+    cta: { eyebrow: "Commencez avec Mira", titleA: "Prêt à franchir", titleB: "l'étape suivante ?", body: "Créez votre compte et commencez votre orientation. Reliez votre clinicien quand vous le souhaitez.", primary: "Commencer", demo: "Cliniciens : demander un accès", benefits: ["Orientation incluse avec votre compte", "Vous décidez de ce qui est partagé"] },
+    footer: {
+      product: "Produit",
+      company: "Aide",
+      legal: "Mentions légales",
+      links: ["Mira", "Lumina", "Parcours de soins", "Espace clinique"],
+      companyLinks: ["Assistance", "Se connecter", "Créer un compte", "Demander un accès cabinet"],
+      legalLinks: ["Politique de confidentialité", "Conditions d'utilisation"],
+      tagline: "Un soutien entre les rendez-vous, votre clinicien gardant la main.",
+      rights: "Tous droits réservés.",
+    },
+  },
+  dashboard: {
+    ...baseCopy.en.dashboard,
+    navigation: {
+      overview: "Vue d'ensemble",
+      mood: "Suivi de l'humeur",
+      journal: "Journal",
+      progress: "Progression",
+      appointments: "Rendez-vous",
+      community: "Communauté",
+      resources: "Ressources",
+      settings: "Paramètres",
+      signOut: "Se déconnecter",
+    },
+  },
+};
+
 export const copy = {
   en: baseCopy.en,
   ar: arabicCopy,
+  fr: frenchCopy,
 } as const;
 
-export function getDirection(lang: Lang) {
-  return LANGS.find((item) => item.code === lang)?.dir ?? "ltr";
+export function getDirection(lang: SiteLang) {
+  return SITE_LANGS.find((item) => item.code === lang)?.dir ?? "ltr";
 }
 
 export const t = (lang: Lang) => copy[lang];

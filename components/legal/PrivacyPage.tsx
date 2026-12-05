@@ -108,7 +108,7 @@ function Fact({ label, value }: { label: string; value: string | null }) {
 }
 
 function SectionCard({ section }: { section: LegalSection }) {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   const ui = legalUi[language];
   const trust = trustCopy[language];
   const training = LEGAL.journalsUsedForModelTraining;
@@ -169,7 +169,7 @@ function SectionCard({ section }: { section: LegalSection }) {
  * redirects to #terms). Facts come from config/legal.ts; anything not confirmed shows "To be confirmed before launch".
  */
 export function PrivacyPage() {
-  const { language, direction } = useLanguage();
+  const { siteLanguage: language, direction } = useLanguage();
   const ui = legalUi[language];
   const trust = trustCopy[language];
   const docs = legalDocuments[language];

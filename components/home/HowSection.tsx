@@ -16,7 +16,7 @@ const STEP_HREFS: readonly string[] = [ROUTES.mira, ROUTES.lumina, ROUTES.privac
 
 /** The three steps after sign-up. Each title links to the page that explains that step. */
 export const HowSection = () => {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   const copy = homeHowCopy[language].how;
 
   return (

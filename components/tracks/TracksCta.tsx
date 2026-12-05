@@ -16,7 +16,7 @@ import { ShieldCheck } from "lucide-react";
 
 /** Last word: if the track is not clear yet, Mira is where to begin. */
 export function TracksCta() {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   const { cta } = tracksCopy[language];
   const { signedIn } = useAuthSession();
 

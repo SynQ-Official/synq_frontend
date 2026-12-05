@@ -1,13 +1,13 @@
 import { BRAND } from "@/lib/config/brand";
 import { serializeJsonLd } from "@/lib/config/json-ld";
 import { ORGANIZATION_NODE, SITE, SITEMAP_ROUTES, SITE_MODIFIED, WEBSITE_NODE } from "@/lib/config/site";
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 import { localizedPath } from "@/lib/i18n/routing";
 
 type AgentJsonLdProps = {
   path: string;
   /** Language of this response: the page URL and inLanguage follow it. */
-  lang?: Lang;
+  lang?: SiteLang;
   name: string;
   description: string;
   /** Page-specific schema.org nodes (SoftwareApplication, FAQPage…) added to the graph; they must match what the page shows. */

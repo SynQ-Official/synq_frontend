@@ -15,7 +15,7 @@ const GRID = "grid grid-cols-[minmax(0,1fr)_repeat(3,4.25rem)] items-center gap-
 
 /** What changes from one track to the next, in one table; the shared core is named once, in the intro. */
 export function TracksMatrix() {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   const { matrix } = tracksCopy[language];
 
   return (

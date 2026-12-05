@@ -10,6 +10,6 @@ import { localizedHref } from "@/lib/i18n/routing";
  * (`/ar/mira`) directly, instead of relying on a redirect. App routes, external URLs and URL objects pass through as given.
  */
 export function LocaleLink({ href, ...props }: ComponentProps<typeof Link>) {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   return <Link href={typeof href === "string" ? localizedHref(href, language) : href} {...props} />;
 }

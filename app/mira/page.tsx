@@ -4,16 +4,16 @@ import { MiraPage } from "@/components/agents/mira/MiraPage";
 import { ROUTES } from "@/lib/config/routes";
 import { pageMetadata, softwareApplicationNode } from "@/lib/config/site";
 import { agentPagesCopy } from "@/lib/i18n/agents";
-import { requestLanguage } from "@/lib/server/request-language";
+import { requestSiteLanguage } from "@/lib/server/request-language";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const lang = await requestLanguage();
+  const lang = await requestSiteLanguage();
   const { seo } = agentPagesCopy[lang].mira;
   return pageMetadata({ title: seo.title, description: seo.description, path: ROUTES.mira, lang });
 }
 
 export default async function Page() {
-  const lang = await requestLanguage();
+  const lang = await requestSiteLanguage();
   const { seo } = agentPagesCopy[lang].mira;
   return (
     <>

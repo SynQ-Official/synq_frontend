@@ -5,7 +5,7 @@ import { Check, Globe } from "lucide-react";
 import { useId, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { LANGS, type Lang } from "@/lib/i18n/config";
+import type { Lang, SiteLang } from "@/lib/i18n/config";
 import { SPRING_SOFT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -24,12 +24,17 @@ type LanguageSwitcherProps = {
  * each instance scopes its own layout group so two switchers on a page never animate into each other.
  */
 export function LanguageSwitcher({ className, size = "sm", variant = "segmented", onChange }: LanguageSwitcherProps) {
-  const { language, setLanguage, dictionary } = useLanguage();
+  const { siteLanguage: language, languages, setLanguage, dictionary } = useLanguage();
+  // French exists on public pages only; callers that restart an app session (onChange) only ever get an app language.
+  const select = (code: SiteLang) => {
+    setLanguage(code);
+    if (code !== "fr") onChange?.(code);
+  };
   const scope = useId();
   const [open, setOpen] = useState(false);
 
   if (variant === "menu") {
-    const current = LANGS.find((item) => item.code === language);
+    const current = languages.find((item) => item.code === language);
     return (
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
@@ -47,7 +52,7 @@ export function LanguageSwitcher({ className, size = "sm", variant = "segmented"
         </PopoverTrigger>
         <PopoverContent align="end" sideOffset={8} className="w-44 rounded-2xl p-1.5">
           <ul role="list">
-            {LANGS.map((item) => {
+            {languages.map((item) => {
               const active = item.code === language;
               return (
                 <li key={item.code}>
@@ -58,8 +63,7 @@ export function LanguageSwitcher({ className, size = "sm", variant = "segmented"
                     onClick={() => {
                       setOpen(false);
                       if (active) return;
-                      setLanguage(item.code);
-                      onChange?.(item.code);
+                      select(item.code);
                     }}
                     className={cn(
                       "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 text-sm text-ink transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-500",
@@ -85,7 +89,7 @@ export function LanguageSwitcher({ className, size = "sm", variant = "segmented"
         aria-label={`${dictionary.nav.language} / Language`}
         className={cn("inline-flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-white/80 p-1 backdrop-blur-sm", className)}
       >
-        {LANGS.map((item) => {
+        {languages.map((item) => {
           const active = item.code === language;
           return (
             <button
@@ -93,8 +97,7 @@ export function LanguageSwitcher({ className, size = "sm", variant = "segmented"
               type="button"
               onClick={() => {
                 if (active) return;
-                setLanguage(item.code);
-                onChange?.(item.code);
+                select(item.code);
               }}
               aria-pressed={active}
               aria-label={item.label}

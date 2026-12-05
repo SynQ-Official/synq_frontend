@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { serializeJsonLd } from "@/lib/config/json-ld";
 import { ORGANIZATION_NODE, WEBSITE_NODE, homeMetadata } from "@/lib/config/site";
 import { HomeExperience } from "@/components/home/HomeExperience";
-import { requestLanguage } from "@/lib/server/request-language";
+import { requestSiteLanguage } from "@/lib/server/request-language";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return homeMetadata(await requestLanguage());
+  return homeMetadata(await requestSiteLanguage());
 }
 
 export default async function Page() {

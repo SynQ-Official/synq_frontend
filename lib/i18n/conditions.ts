@@ -1,5 +1,5 @@
 import { CONDITION_SLUGS, type ConditionSlug } from "@/lib/config/conditions";
-import type { Lang } from "./config";
+import type { SiteLang } from "./config";
 import type { TrackId } from "./tracks";
 
 export { CONDITION_SLUGS, type ConditionSlug };
@@ -190,4 +190,70 @@ const ar: ConditionsCopy = {
   },
 };
 
-export const conditionsCopy: Record<Lang, ConditionsCopy> = { en, ar };
+const fr: ConditionsCopy = {
+  ui: {
+    allPaths: "Tous les parcours de soins",
+    readMore: "En savoir plus sur chaque condition",
+    faqTitle: "Questions fréquentes",
+    sourcesTitle: "Sources et lectures complémentaires",
+    disclaimer: "Informations générales, ni diagnostic ni avis médical. Seul un professionnel de santé habilité peut poser un diagnostic.",
+    mira: "Commencer une orientation avec Mira",
+    help: "Besoin d'aide maintenant ? Numéros d'urgence",
+    others: "Autres parcours de soins",
+  },
+  pages: {
+    adhd: {
+      seo: {
+        title: "TDAH : signes, diagnostic et soutien au quotidien",
+        description: "Ce qu'est le TDAH, ses manifestations chez l'adulte et le jeune, comment il est évalué et en quoi un soutien quotidien entre les rendez-vous peut aider.",
+      },
+      title: "TDAH : signes, évaluation et soutien au quotidien",
+      sections: [
+        { title: "Le TDAH au quotidien", body: "Le TDAH débute dans l'enfance, même s'il n'est parfois reconnu que plus tard, et peut se poursuivre à l'âge adulte. Il peut influer sur l'école, le travail, l'argent et les relations, et il diffère d'une personne à l'autre : certaines sont visiblement agitées, d'autres perdent surtout leur concentration en silence." },
+        { title: "Comment le TDAH est évalué", body: "Un clinicien qualifié examine les difficultés actuelles, depuis combien de temps elles existent, y compris les signes dans l'enfance, si elles apparaissent dans plusieurs contextes, et ce qui pourrait d'autre les expliquer, comme des troubles du sommeil, de l'anxiété ou une humeur basse. Un questionnaire seul ne permet pas de diagnostiquer un TDAH." },
+        { title: "Quand en parler à un professionnel", body: "Parlez-en à un médecin ou à un professionnel de la santé mentale si l'attention, l'agitation ou l'impulsivité gênent régulièrement vos études, votre travail ou vos relations, ou si vous le remarquez chez votre enfant." },
+      ],
+      faq: [
+        { question: "Un adulte peut-il avoir un TDAH ?", answer: "Oui. Beaucoup de personnes gardent des symptômes à l'âge adulte, et certaines sont évaluées pour la première fois à l'âge adulte." },
+        { question: "Un test en ligne peut-il diagnostiquer un TDAH ?", answer: "Non. Les outils de dépistage peuvent indiquer qu'une évaluation est utile, mais seul un professionnel de santé habilité peut poser un diagnostic." },
+        { question: "SynQ traite-t-il le TDAH ?", answer: "Non. SynQ offre un soutien quotidien entre les rendez-vous. Le diagnostic et le traitement restent du ressort de votre clinicien." },
+      ],
+    },
+    "bipolar-disorder": {
+      seo: {
+        title: "Trouble bipolaire : signes, épisodes d'humeur et soutien",
+        description: "Ce qu'est le trouble bipolaire, les signes des épisodes d'humeur haute et basse, l'importance du sommeil et de la routine, et quand consulter.",
+      },
+      title: "Trouble bipolaire : épisodes d'humeur, signes précoces et soutien",
+      sections: [
+        { title: "Épisodes hauts et bas", body: "Un épisode maniaque ou hypomaniaque s'accompagne d'une humeur et d'une énergie inhabituellement élevées ou irritables. Un épisode dépressif s'accompagne d'une humeur basse et d'une perte d'intérêt. Les épisodes varient en durée et en intensité, et beaucoup de personnes connaissent des périodes plus stables entre eux." },
+        { title: "Pourquoi le sommeil et la routine comptent", body: "Des changements dans le sommeil, l'activité et le rythme de la journée peuvent précéder un épisode d'humeur. Les repérer tôt et les partager avec un clinicien peut vous aider à agir plus vite. Ne modifiez ni n'arrêtez jamais un médicament sans en parler à votre prescripteur." },
+        { title: "Quand en parler à un professionnel", body: "Parlez-en à un médecin ou à un psychiatre si votre humeur s'éloigne beaucoup de votre plage habituelle ou bouleverse votre vie. Si vous pensez à vous faire du mal, ou si vous ou quelqu'un d'autre êtes en danger, appelez immédiatement les services d'urgence." },
+      ],
+      faq: [
+        { question: "Le trouble bipolaire, est-ce la même chose que des sautes d'humeur ?", answer: "Non. Ses épisodes sont des changements marqués d'humeur et d'énergie, qui durent et affectent la vie quotidienne, au-delà des hauts et des bas ordinaires." },
+        { question: "Le trouble bipolaire peut-il être pris en charge ?", answer: "Oui. Avec des soins professionnels, qui peuvent inclure des médicaments et un soutien psychologique, beaucoup de personnes le gèrent bien." },
+        { question: "SynQ prédit-il les épisodes ?", answer: "Non. SynQ montre les changements par rapport à votre plage habituelle pour que vous puissiez en parler avec votre clinicien. Il ne prédit ni ne diagnostique." },
+      ],
+    },
+    psychosis: {
+      seo: {
+        title: "Psychose : signes précoces, soutien et quand demander de l'aide",
+        description: "Ce qu'est la psychose, ses signes précoces (expériences ou croyances inhabituelles), l'importance d'une aide précoce et où s'adresser en urgence.",
+      },
+      title: "Psychose : signes précoces, soutien et quand demander de l'aide",
+      sections: [
+        { title: "Ce qui peut conduire à la psychose", body: "La psychose est un ensemble d'expériences plutôt qu'une maladie unique. Elle peut survenir avec la schizophrénie, le trouble bipolaire ou une dépression sévère, et peut aussi être liée à des substances, au manque de sommeil ou à une maladie physique." },
+        { title: "Pourquoi une aide précoce compte", body: "Une évaluation précoce et des soins réguliers sont associés à un meilleur rétablissement. Des changements comme le repli sur soi, des troubles du sommeil, des difficultés à penser clairement ou une méfiance croissante méritent d'être abordés avec un professionnel." },
+        { title: "Quand c'est urgent", body: "Si une personne est en danger, parle de suicide ou de se faire du mal ou d'en faire à autrui, entend des voix qui lui ordonnent de nuire, ou ne peut plus prendre soin d'elle-même, appelez immédiatement les services d'urgence. Restez calme, écoutez, et ne discutez pas de ce qu'elle vit." },
+      ],
+      faq: [
+        { question: "La psychose, est-ce la même chose que la schizophrénie ?", answer: "Non. La psychose peut survenir dans plusieurs conditions ; la schizophrénie en est une." },
+        { question: "Peut-on se rétablir d'une psychose ?", answer: "Beaucoup de personnes se rétablissent ou s'améliorent nettement, surtout avec des soins précoces et continus." },
+        { question: "SynQ peut-il aider en cas de crise ?", answer: "Non. SynQ n'est pas un service d'urgence. Contactez les services d'urgence locaux ; les numéros figurent sur la page d'aide." },
+      ],
+    },
+  },
+};
+
+export const conditionsCopy: Record<SiteLang, ConditionsCopy> = { en, ar, fr };

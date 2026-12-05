@@ -8,10 +8,10 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { ROUTES } from "@/lib/config/routes";
 import { SITE, pageMetadata } from "@/lib/config/site";
 import { CONDITION_SLUGS, CONDITION_SOURCES, CONDITION_TRACK, conditionsCopy, isConditionSlug } from "@/lib/i18n/conditions";
-import { LANGS } from "@/lib/i18n/config";
+import { getDirection } from "@/lib/i18n/config";
 import { localizedPath } from "@/lib/i18n/routing";
 import { tracksCopy } from "@/lib/i18n/tracks";
-import { requestLanguage } from "@/lib/server/request-language";
+import { requestSiteLanguage } from "@/lib/server/request-language";
 import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ condition: string }> };
@@ -21,7 +21,7 @@ const LINK = "inline-flex min-h-11 items-center rounded-md text-base text-teal-7
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { condition } = await params;
   if (!isConditionSlug(condition)) notFound();
-  const lang = await requestLanguage();
+  const lang = await requestSiteLanguage();
   const { seo } = conditionsCopy[lang].pages[condition];
   return pageMetadata({ title: seo.title, description: seo.description, path: `${ROUTES.tracks}/${condition}`, lang });
 }
@@ -30,12 +30,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ConditionPage({ params }: Props) {
   const { condition } = await params;
   if (!isConditionSlug(condition)) notFound();
-  const lang = await requestLanguage();
+  const lang = await requestSiteLanguage();
   const { ui, pages } = conditionsCopy[lang];
   const copy = pages[condition];
   const { hero, explorer } = tracksCopy[lang];
   const track = explorer.tracks[CONDITION_TRACK[condition]];
-  const dir = LANGS.find((item) => item.code === lang)!.dir;
+  const dir = getDirection(lang);
   const path = `${ROUTES.tracks}/${condition}`;
   const url = `${SITE.url}${localizedPath(path, lang)}`;
   const others = CONDITION_SLUGS.filter((slug) => slug !== condition);

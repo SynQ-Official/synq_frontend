@@ -21,7 +21,7 @@ const CIRCLES = [
 
 /** The opening: a short promise, and three overlapping circles around one shared core — each opens its track below. */
 export function TracksHero() {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   const { hero, explorer } = tracksCopy[language];
   const reduce = useReducedMotion();
 

@@ -1,8 +1,8 @@
 import { AppProviders } from "@/components/providers/AppProviders";
 import { BRAND } from "@/lib/config/brand";
 import { ROOT_SOCIAL, SITE } from "@/lib/config/site";
-import { LANGS } from "@/lib/i18n/config";
-import { requestLanguage, routeLanguage } from "@/lib/server/request-language";
+import { getDirection } from "@/lib/i18n/config";
+import { requestSiteLanguage, routeLanguage } from "@/lib/server/request-language";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
@@ -63,13 +63,12 @@ export default async function RootLayout({
 }>) {
   // Server-render in the URL's language on public pages (/ar/*), else the visitor's cookie: Arabic arrives RTL on first
   // paint (no hydration flip).
-  const language = await requestLanguage();
-  const locale = LANGS.find((item) => item.code === language)!;
+  const language = await requestSiteLanguage();
 
   return (
     <html
-      lang={locale.code}
-      dir={locale.dir}
+      lang={language}
+      dir={getDirection(language)}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
       className={`${plexSans.variable} ${plexSansArabic.variable} h-full antialiased`}

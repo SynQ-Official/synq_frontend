@@ -1,5 +1,5 @@
 import type { LegalConfig } from "@/config/legal";
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 import { trustCopy } from "@/lib/i18n/trust";
 
 /**
@@ -59,63 +59,63 @@ type LegalUi = {
   notFound: { seoTitle: string; seoDescription: string; title: string; body: string; home: string; support: string };
 };
 
-const point = (lang: Lang, id: string, index: number) => trustCopy[lang].sections.find((section) => section.id === id)!.points[index];
-const points = (lang: Lang, id: string) => trustCopy[lang].sections.find((section) => section.id === id)!.points;
+const point = (lang: SiteLang, id: string, index: number) => trustCopy[lang].sections.find((section) => section.id === id)!.points[index];
+const points = (lang: SiteLang, id: string) => trustCopy[lang].sections.find((section) => section.id === id)!.points;
 
-function documents(lang: Lang): readonly [LegalDocument, LegalDocument] {
-  const ar = lang === "ar";
+function documents(lang: SiteLang): readonly [LegalDocument, LegalDocument] {
+  const pick = (t: { en: string; ar: string; fr: string }) => t[lang];
   const contactTitle = trustCopy[lang].sections.find((section) => section.id === "contact")!.title;
   return [
     {
       id: "privacy",
-      title: ar ? "سياسة الخصوصية" : "Privacy Policy",
+      title: pick({ en: "Privacy Policy", ar: "سياسة الخصوصية", fr: "Politique de confidentialité" }),
       sections: [
-        { id: "privacy-who", title: ar ? "من نحن" : "Who we are", points: [], facts: ["controllerName", "controllerAddress", "privacyEmail", "dpoContact"] },
-        { id: "privacy-collect", title: ar ? "ما نجمعه" : "What we collect", points: [point(lang, "data-handling", 0)] },
-        { id: "privacy-why", title: ar ? "لماذا نستخدمه" : "Why we use it", points: [point(lang, "data-handling", 1)] },
-        { id: "privacy-who-sees", title: ar ? "من يرى ماذا" : "Who sees what", points: [...points(lang, "privacy"), point(lang, "security", 2)] },
+        { id: "privacy-who", title: pick({ en: "Who we are", ar: "من نحن", fr: "Qui nous sommes" }), points: [], facts: ["controllerName", "controllerAddress", "privacyEmail", "dpoContact"] },
+        { id: "privacy-collect", title: pick({ en: "What we collect", ar: "ما نجمعه", fr: "Ce que nous collectons" }), points: [point(lang, "data-handling", 0)] },
+        { id: "privacy-why", title: pick({ en: "Why we use it", ar: "لماذا نستخدمه", fr: "Pourquoi nous l'utilisons" }), points: [point(lang, "data-handling", 1)] },
+        { id: "privacy-who-sees", title: pick({ en: "Who sees what", ar: "من يرى ماذا", fr: "Qui voit quoi" }), points: [...points(lang, "privacy"), point(lang, "security", 2)] },
         {
           id: "privacy-ai",
-          title: ar ? "ما يفعله الذكاء الاصطناعي" : "What the AI does",
+          title: pick({ en: "What the AI does", ar: "ما يفعله الذكاء الاصطناعي", fr: "Ce que fait l'IA" }),
           points: [point(lang, "data-handling", 2), ...points(lang, "responsible-ai")],
           facts: ["aiSubprocessors"],
           training: true,
         },
-        { id: "privacy-where", title: ar ? "أين تُحفظ البيانات" : "Where your data is stored", points: [], facts: ["hostingCountry", "hostingProvider"] },
-        { id: "privacy-retention", title: ar ? "مدة الاحتفاظ" : "How long we keep it", points: [], retention: true },
+        { id: "privacy-where", title: pick({ en: "Where your data is stored", ar: "أين تُحفظ البيانات", fr: "Où vos données sont conservées" }), points: [], facts: ["hostingCountry", "hostingProvider"] },
+        { id: "privacy-retention", title: pick({ en: "How long we keep it", ar: "مدة الاحتفاظ", fr: "Durée de conservation" }), points: [], retention: true },
         {
           id: "privacy-rights",
-          title: ar ? "حقوقك" : "Your rights",
+          title: pick({ en: "Your rights", ar: "حقوقك", fr: "Vos droits" }),
           points: [point(lang, "privacy", 2), point(lang, "data-handling", 3)],
-          pending: ar ? "حقوق الاطلاع والتصحيح والحذف وسحب الموافقة والتصدير، وطريقة ممارستها" : "Rights of access, rectification, deletion, withdrawal of consent and export, and how to exercise them",
+          pending: pick({ en: "Rights of access, rectification, deletion, withdrawal of consent and export, and how to exercise them", ar: "حقوق الاطلاع والتصحيح والحذف وسحب الموافقة والتصدير، وطريقة ممارستها", fr: "Droits d'accès, de rectification, de suppression, de retrait du consentement et d'exportation, et façon de les exercer" }),
         },
-        { id: "privacy-minors", title: ar ? "القاصرون وأولياء الأمور" : "Minors and guardians", points: [], pending: ar ? "شروط استخدام القاصرين ودور أولياء الأمور" : "Use by minors and the role of guardians" },
-        { id: "privacy-security", title: ar ? "الأمان" : "Security", points: [point(lang, "security", 0), point(lang, "security", 1), point(lang, "security", 3)] },
-        { id: "privacy-emergency", title: ar ? "SynQ ليست خدمة طوارئ" : "SynQ is not an emergency service", points: [trustCopy[lang].contact.urgent], emergency: true },
+        { id: "privacy-minors", title: pick({ en: "Minors and guardians", ar: "القاصرون وأولياء الأمور", fr: "Mineurs et représentants légaux" }), points: [], pending: pick({ en: "Use by minors and the role of guardians", ar: "شروط استخدام القاصرين ودور أولياء الأمور", fr: "Utilisation par les mineurs et rôle des représentants légaux" }) },
+        { id: "privacy-security", title: pick({ en: "Security", ar: "الأمان", fr: "Sécurité" }), points: [point(lang, "security", 0), point(lang, "security", 1), point(lang, "security", 3)] },
+        { id: "privacy-emergency", title: pick({ en: "SynQ is not an emergency service", ar: "SynQ ليست خدمة طوارئ", fr: "SynQ n'est pas un service d'urgence" }), points: [trustCopy[lang].contact.urgent], emergency: true },
         { id: "privacy-contact", title: contactTitle, points: [], contact: true },
       ],
     },
     {
       id: "terms",
-      title: ar ? "شروط الاستخدام" : "Terms of Use",
+      title: pick({ en: "Terms of Use", ar: "شروط الاستخدام", fr: "Conditions d'utilisation" }),
       sections: [
-        { id: "terms-purpose", title: ar ? "الغرض" : "Purpose", points: [], pending: ar ? "الغرض من الخدمة ومن يحق له استخدامها" : "Purpose of the service and who may use it" },
-        { id: "terms-scope", title: ar ? "لا تشخيص ولا طوارئ" : "No diagnosis, no emergency service", points: [point(lang, "terms", 0), trustCopy[lang].contact.urgent] },
-        { id: "terms-account", title: ar ? "حسابك" : "Your account", points: [point(lang, "terms", 1)] },
-        { id: "terms-clinical", title: ar ? "المسؤولية السريرية" : "Clinical responsibility", points: [point(lang, "terms", 2)] },
-        { id: "terms-use", title: ar ? "الاستخدام المقبول" : "Acceptable use", points: [], pending: ar ? "قواعد الاستخدام المقبول" : "Acceptable use rules" },
-        { id: "terms-liability", title: ar ? "حدود المسؤولية" : "Limitation of liability", points: [], pending: ar ? "حدود مسؤولية SynQ" : "Limits of SynQ's liability" },
-        { id: "terms-ip", title: ar ? "الملكية الفكرية" : "Intellectual property", points: [], pending: ar ? "أحكام الملكية الفكرية" : "Intellectual property terms" },
-        { id: "terms-law", title: ar ? "القانون الواجب التطبيق" : "Governing law", points: [], facts: ["governingLaw"] },
+        { id: "terms-purpose", title: pick({ en: "Purpose", ar: "الغرض", fr: "Objet" }), points: [], pending: pick({ en: "Purpose of the service and who may use it", ar: "الغرض من الخدمة ومن يحق له استخدامها", fr: "Objet du service et personnes autorisées à l'utiliser" }) },
+        { id: "terms-scope", title: pick({ en: "No diagnosis, no emergency service", ar: "لا تشخيص ولا طوارئ", fr: "Ni diagnostic, ni service d'urgence" }), points: [point(lang, "terms", 0), trustCopy[lang].contact.urgent] },
+        { id: "terms-account", title: pick({ en: "Your account", ar: "حسابك", fr: "Votre compte" }), points: [point(lang, "terms", 1)] },
+        { id: "terms-clinical", title: pick({ en: "Clinical responsibility", ar: "المسؤولية السريرية", fr: "Responsabilité clinique" }), points: [point(lang, "terms", 2)] },
+        { id: "terms-use", title: pick({ en: "Acceptable use", ar: "الاستخدام المقبول", fr: "Utilisation acceptable" }), points: [], pending: pick({ en: "Acceptable use rules", ar: "قواعد الاستخدام المقبول", fr: "Règles d'utilisation acceptable" }) },
+        { id: "terms-liability", title: pick({ en: "Limitation of liability", ar: "حدود المسؤولية", fr: "Limitation de responsabilité" }), points: [], pending: pick({ en: "Limits of SynQ's liability", ar: "حدود مسؤولية SynQ", fr: "Limites de la responsabilité de SynQ" }) },
+        { id: "terms-ip", title: pick({ en: "Intellectual property", ar: "الملكية الفكرية", fr: "Propriété intellectuelle" }), points: [], pending: pick({ en: "Intellectual property terms", ar: "أحكام الملكية الفكرية", fr: "Conditions relatives à la propriété intellectuelle" }) },
+        { id: "terms-law", title: pick({ en: "Governing law", ar: "القانون الواجب التطبيق", fr: "Droit applicable" }), points: [], facts: ["governingLaw"] },
         { id: "terms-contact", title: contactTitle, points: [], contact: true },
       ],
     },
   ];
 }
 
-export const legalDocuments: Record<Lang, readonly [LegalDocument, LegalDocument]> = { en: documents("en"), ar: documents("ar") };
+export const legalDocuments: Record<SiteLang, readonly [LegalDocument, LegalDocument]> = { en: documents("en"), ar: documents("ar"), fr: documents("fr") };
 
-export const legalUi: Record<Lang, LegalUi> = {
+export const legalUi: Record<SiteLang, LegalUi> = {
   en: {
     pending: "To be confirmed before launch",
     title: "Privacy Policy & Terms of Use",
@@ -204,6 +204,51 @@ export const legalUi: Record<Lang, LegalUi> = {
       body: "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
       home: "العودة إلى الرئيسية",
       support: "تواصل مع الدعم",
+    },
+  },
+  fr: {
+    pending: "À confirmer avant le lancement",
+    title: "Politique de confidentialité et conditions d'utilisation",
+    seoTitle: "Politique de confidentialité et conditions d'utilisation",
+    seoDescription: "Comment SynQ traite vos informations, qui voit quoi, et les conditions d'utilisation. SynQ n'est ni un diagnostic ni un service d'urgence.",
+    intro: "Deux documents sur une même page : comment SynQ traite vos informations, puis les conditions pour l'utiliser.",
+    version: "Version",
+    lastUpdated: "Dernière mise à jour",
+    contents: "Sur cette page",
+    facts: {
+      controllerName: "Responsable du traitement",
+      controllerAddress: "Adresse du siège",
+      privacyEmail: "Contact confidentialité",
+      dpoContact: "Délégué à la protection des données",
+      hostingCountry: "Pays de conservation des données",
+      hostingProvider: "Hébergeur",
+      aiSubprocessors: "Fournisseurs de services d'IA",
+      governingLaw: "Droit applicable",
+    },
+    retention: {
+      account: "Informations du compte",
+      checkins: "Points quotidiens",
+      journal: "Entrées du journal",
+      orientation: "Réponses d'orientation",
+      clinicianNotes: "Notes des cliniciens",
+      accessLogs: "Journaux d'accès",
+    },
+    training: { yes: "Les entrées du journal sont utilisées pour entraîner des modèles d'IA.", no: "Les entrées du journal ne sont pas utilisées pour entraîner des modèles d'IA." },
+    privacy: "Confidentialité",
+    terms: "Conditions",
+    privacyPolicy: "Politique de confidentialité",
+    legalNav: "Mentions légales",
+    agree: "J'accepte les {terms} et la {privacy}.",
+    agreeVersion: " (version {version})",
+    agreeError: "Veuillez accepter les Conditions et la Politique de confidentialité pour créer votre compte.",
+    subscribeConsent: "En vous abonnant, vous acceptez notre {privacy}.",
+    notFound: {
+      seoTitle: "Page introuvable",
+      seoDescription: "Cette page n'existe pas ou a été déplacée. Retournez à l'accueil de SynQ ou contactez l'assistance.",
+      title: "Page introuvable",
+      body: "La page que vous cherchez n'existe pas ou a été déplacée.",
+      home: "Retour à l'accueil",
+      support: "Contacter l'assistance",
     },
   },
 };
