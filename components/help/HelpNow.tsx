@@ -16,7 +16,7 @@ import { EmergencyNumbers } from "./EmergencyNumbers";
  * Deliberately sends no analytics event: opening it or calling a number is never recorded.
  */
 export function HelpNow({ className, label = "full" }: { className?: string; label?: "full" | "short" }) {
-  const { language, direction } = useLanguage();
+  const { siteLanguage: language, direction } = useLanguage();
   const copy = helpCopy[language];
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLAnchorElement>(null);

@@ -26,7 +26,7 @@ const ARROW = "size-4 transition-transform duration-300 ease-out-soft group-hove
 
 /** Everything a page needs about its agent: copy in the visitor's language, identity, tokens and where the button leads. */
 export function useAgentPage(agent: AgentId) {
-  const { dictionary, language } = useLanguage();
+  const { dictionary, siteLanguage: language } = useLanguage();
   const { signedIn } = useAuthSession();
   const copy = agentPagesCopy[language];
   // Without the clinician app's URL the button opens the access form: its label must say so.
@@ -213,7 +213,7 @@ export function Closing({ agent, tone }: { agent: AgentId; tone: "deep" | "champ
           <h2 id="start-title" className={cn(SERIF, "mt-8 text-[clamp(3rem,6.6vw+0.5rem,7rem)] font-light leading-[0.98] tracking-[-0.04em] rtl:tracking-normal", deep ? "text-white" : "text-ink")}>
             <span className="block">
               <WordReveal>{cta.titleA}</WordReveal>
-            </span>
+            </span>{" "}
             <span className="block">
               <WordReveal className={deep ? " text-white" : " text-teal-900"} delay={0.15}>
                 {cta.titleB}

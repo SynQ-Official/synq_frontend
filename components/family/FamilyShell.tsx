@@ -11,10 +11,12 @@ import { HelpNow } from "@/components/help/HelpNow";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { LogoLoader, LogoSpinner } from "@/components/shared/LogoLoader";
 import { familyApi, type ChildLink } from "@/lib/family/api";
+import { hasOpenSpace } from "@/lib/family/logic";
 import { signInHref } from "@/lib/config/auth-role";
 import { ensureFamilySession, familySession, familySignOut } from "@/lib/family/session";
 import { cn } from "@/lib/utils";
 import { clearSosCache, flushSos, refreshKits } from "@/lib/family/sos";
+import { closeCrisis, getCrisis, subscribeCrisis } from "@/lib/patient/crisis-store";
 import { SosMode } from "./SosMode";
 import { initialOf, useFamilyCopy, useLoad } from "./ui";
 
@@ -36,6 +38,8 @@ function FamilyShellFrame({ children, guarded = true }: { children: ReactNode; g
   const signedIn = useSyncExternalStore(familySession.subscribe, familySession.state, () => null);
   const [signingOut, setSigningOut] = useState(false);
   const [sos, setSos] = useState(false);
+  const crisis = useSyncExternalStore(subscribeCrisis, getCrisis, () => null);
+  const family = crisis?.surface === "family" ? crisis : null;
 
   useEffect(() => {
     if (guarded) void ensureFamilySession();
@@ -96,7 +100,9 @@ function FamilyShellFrame({ children, guarded = true }: { children: ReactNode; g
     <MotionConfig reducedMotion="user">
       <div dir={dir} data-portal="family" data-surface="clean" className="lm-canvas min-h-dvh text-ink lg:flex">
         <a href="#family-main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:shadow-lg">{t.nav.skip}</a>
-        {sos && <SosMode onClose={() => setSos(false)} currentChildId={/\/family\/children\/([^/]+)/.exec(pathname)?.[1]} />}
+        {sos && <SosMode onClose={() => { setSos(false); closeCrisis(); }} currentChildId={/\/family\/children\/([^/]+)/.exec(pathname)?.[1]} />}
+        {/* A crisis answer from any family save opens SOS here, once, without recording a parent-opened event. */}
+        {!sos && family && <SosMode auto onClose={closeCrisis} currentChildId={family.childId} noClinician={family.clinicianNotified === false} />}
         <FamilyRail pathname={pathname} meView={meView} signingOut={signingOut} onSignOut={() => void signOut()} onSos={() => setSos(true)} />
         <div className="min-w-0 flex-1">
           <FamilyMobileTop onSos={() => setSos(true)} />
@@ -148,7 +154,7 @@ function RailLink({ href, active, icon: Icon, avatar, children }: { href: string
 function FamilyRail({ pathname, meView, signingOut, onSignOut, onSos }: { pathname: string; meView: boolean; signingOut: boolean; onSignOut: () => void; onSos: () => void }) {
   const { t } = useFamilyCopy();
   const me = useLoad(() => familyApi.me().then((r) => r.data), []);
-  const kids = useLoad(() => familyApi.children().then((r) => r.data.filter((c) => c.status === "ACTIVE")), []);
+  const kids = useLoad(() => familyApi.children().then((r) => r.data.filter((c) => hasOpenSpace(c))), []);
   const name = me.data ? `${me.data.firstName} ${me.data.lastName}`.trim() : "";
 
   return (

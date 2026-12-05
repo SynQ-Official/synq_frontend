@@ -1,5 +1,8 @@
 import { AGENT_TIMEOUT_MS, api, apiDownload, sendOnClose } from "./client";
 import { profileSchema } from "./schemas";
+import type { CareCoverage } from "@/lib/care-coverage";
+import { guardedPatient } from "@/lib/patient/crisis-store";
+import type { SupportAnswer } from "@/lib/patient/support";
 import type {
   AmbienceAnswer,
   AmbiencePreferencesInput,
@@ -30,6 +33,7 @@ import type {
   OrientationConsent,
   OrientationStatus,
   SosResult,
+  SafetyPlan,
   SosStatus,
   SparkView,
 } from "./patient-types";
@@ -55,8 +59,8 @@ export type CheckinInput = {
   mood: number;
   /** 1–5 */
   energy: number;
-  /** 1–5 */
-  focus: number;
+  /** 1–5. Omit the key when not answered: an explicit null is refused. */
+  focus?: number;
   /** Hours slept last night, 0–24. */
   sleepHours: number;
   /** Up to 3 goals; replaced as a whole, and only while none is resolved. */
@@ -122,9 +126,15 @@ export type CheckinList = { data: Checkin[]; meta: { from: string; to: string; c
 
 export const checkinsApi = {
   /** Today's check-in (or the day in `date`). The Check-in engine validates it before it is saved. */
-  create: (input: CheckinInput): Promise<{ data: Checkin }> => api.post<{ data: Checkin }>("/me/checkins", input, { timeoutMs: AGENT_TIMEOUT_MS }),
-  today: (date?: LocalDay, signal?: AbortSignal): Promise<{ data: Checkin | null }> =>
-    api.get<{ data: Checkin | null }>("/me/checkins/today", { date }, { signal }),
+  /** `support` comes only when the safety rules were met after the save: show it at once. */
+  create: (input: CheckinInput): Promise<{ data: Checkin; support?: SupportAnswer }> =>
+    guardedPatient(() => api.post<{ data: Checkin; support?: SupportAnswer }>("/me/checkins", input, { timeoutMs: AGENT_TIMEOUT_MS })),
+  /** `lastCheckinDate`: the latest check-in before that day (null when first-ever; absent when the server could not read it). */
+  today: (date?: LocalDay, signal?: AbortSignal): Promise<{ data: Checkin | null; canRepeatYesterday?: boolean; lastCheckinDate?: string | null }> =>
+    api.get<{ data: Checkin | null; canRepeatYesterday?: boolean; lastCheckinDate?: string | null }>("/me/checkins/today", { date }, { signal }),
+  /** "Same as yesterday": the server copies the values; a refusal is a 404 or 409 with a code (see lib/patient/checkin-repeat). */
+  repeatYesterday: (date: LocalDay): Promise<{ data: Checkin; support?: SupportAnswer }> =>
+    guardedPatient(() => api.post<{ data: Checkin; support?: SupportAnswer }>("/me/checkins/same-as-yesterday", { date }, { timeoutMs: AGENT_TIMEOUT_MS })),
   list: (range: DayRange = {}, signal?: AbortSignal): Promise<CheckinList> => api.get<CheckinList>("/me/checkins", range, { signal }),
   /** Resolve a goal during the day (or put it back to PENDING). */
   setGoal: (goalId: string, status: GoalStatus): Promise<{ data: CheckinGoal }> =>
@@ -153,16 +163,18 @@ export type JournalListQuery = DayRange & { page?: number; limit?: number };
 export type SharedExcerpt = { id: string; content: string; sharedAt: string };
 
 export const journalApi = {
-  create: (input: JournalEntryInput): Promise<JournalEntry> => api.post<JournalEntry>("/me/journal", input, { timeoutMs: AGENT_TIMEOUT_MS }),
+  // Every journal answer that can carry a crisis goes through guardedPatient: no screen has to remember it.
+  create: (input: JournalEntryInput): Promise<JournalEntry> => guardedPatient(() => api.post<JournalEntry>("/me/journal", input, { timeoutMs: AGENT_TIMEOUT_MS })),
   /** One page, newest first, with `meta` { page, limit, total, totalPages } (limit 50 at most). */
   list: (query: JournalListQuery = {}, signal?: AbortSignal): Promise<Paginated<JournalEntry>> =>
     api.get<Paginated<JournalEntry>>("/me/journal", query, { signal }),
   insights: (days = 30, signal?: AbortSignal): Promise<{ data: JournalInsights }> =>
     api.get<{ data: JournalInsights }>("/me/journal/insights", { days }, { signal }),
   get: (entryId: string, signal?: AbortSignal): Promise<JournalEntry> => api.get<JournalEntry>(`/me/journal/${id(entryId)}`, undefined, { signal }),
-  update: (entryId: string, input: Partial<JournalEntryInput>): Promise<JournalEntry> => api.patch<JournalEntry>(`/me/journal/${id(entryId)}`, input),
+  update: (entryId: string, input: Partial<JournalEntryInput>): Promise<JournalEntry> =>
+    guardedPatient(() => api.patch<JournalEntry>(`/me/journal/${id(entryId)}`, input)),
   analyze: (entryId: string): Promise<JournalEntry> =>
-    api.post<JournalEntry>(`/me/journal/${id(entryId)}/analyze`, undefined, { timeoutMs: AGENT_TIMEOUT_MS }),
+    guardedPatient(() => api.post<JournalEntry>(`/me/journal/${id(entryId)}/analyze`, undefined, { timeoutMs: AGENT_TIMEOUT_MS })),
   remove: (entryId: string): Promise<{ success: boolean }> => api.delete<{ success: boolean }>(`/me/journal/${id(entryId)}`),
   /** The excerpt must be copied verbatim from the entry. */
   shareExcerpt: (entryId: string, excerpt: string): Promise<SharedExcerpt> => api.post<SharedExcerpt>(`/me/journal/${id(entryId)}/excerpts`, { excerpt }),
@@ -171,6 +183,14 @@ export const journalApi = {
 
 export type ExerciseCompletionToday = { id: string; exerciseId: string; assignmentId: string | null; completedAt: string };
 
+/** The safety plan (`/me/safety-plan`): the trusted contact, the clinician's instructions and the emergency sound. */
+export const safetyPlanApi = {
+  get: (signal?: AbortSignal): Promise<SafetyPlan> => api.get<SafetyPlan>("/me/safety-plan", undefined, { signal }),
+  /** Sets the trusted contact, or removes it with `null`. The clinician's instructions cannot be written from here. */
+  update: (trustedContact: { name: string; phone: string; relation?: string } | null): Promise<SafetyPlan> =>
+    api.put<SafetyPlan>("/me/safety-plan", { trustedContact }),
+};
+
 export const careApi = {
   exercises: (signal?: AbortSignal): Promise<{ data: AssignedExercise[] }> => api.get<{ data: AssignedExercise[] }>("/me/exercises", undefined, { signal }),
   exerciseCatalog: (signal?: AbortSignal): Promise<{ data: Exercise[] }> => api.get<{ data: Exercise[] }>("/me/exercises/catalog", undefined, { signal }),
@@ -178,6 +198,8 @@ export const careApi = {
     api.get<{ data: ExerciseCompletionToday[] }>("/me/exercises/completions/today", undefined, { signal }),
   completeExercise: (input: { exerciseId: string; assignmentId?: string; durationSeconds?: number }): Promise<{ id: string; completedAt: string }> =>
     api.post<{ id: string; completedAt: string }>("/me/exercises/completions", input),
+  /** While the clinician is away: who covers and when (empty when nobody is away). */
+  coverage: (signal?: AbortSignal): Promise<CareCoverage> => api.get<CareCoverage>("/me/care-coverage", undefined, { signal }),
   /** Active prescriptions. Read only: the app never creates or changes one. */
   medications: (signal?: AbortSignal): Promise<{ data: Medication[] }> => api.get<{ data: Medication[] }>("/me/medications", undefined, { signal }),
   /** The dose log (90 days at most). */
@@ -193,7 +215,7 @@ export const careApi = {
   unreadMessages: (signal?: AbortSignal): Promise<{ data: { unread: number } }> => api.get<{ data: { unread: number } }>("/me/messages/unread", undefined, { signal }),
   /** `support` is present when the message was flagged: emergency resources to show at once. */
   sendMessage: (input: { assignmentId: string; content: string }): Promise<{ monitoringNotice: MessagingNotice; data: SecureMessage; support?: UrgentSupport }> =>
-    api.post<{ monitoringNotice: MessagingNotice; data: SecureMessage; support?: UrgentSupport }>("/me/messages", input),
+    guardedPatient(() => api.post<{ monitoringNotice: MessagingNotice; data: SecureMessage; support?: UrgentSupport }>("/me/messages", input)),
 };
 
 export type ReportList = { data: ReportListItem[]; meta: { firstWeek: string; currentWeek: string; count: number } };
@@ -247,17 +269,24 @@ function sparkClock(): { date: LocalDay; hour: number } {
   return { date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, hour: now.getHours() };
 }
 
-/** Spark, the ADHD task assistant (`/me/spark`). Every call answers with the whole updated view. 403 SPARK_ADHD_ONLY for other tracks. */
+/** Spark, the daily task assistant (`/me/spark`). Every call answers with the whole updated view. 403 SPARK_TRACK_REQUIRED for other tracks. */
+/** A Spark answer can be a crisis (`support`): every Spark call reports it to the crisis store, like the check-in calls. */
 export const sparkApi = {
-  view: (signal?: AbortSignal): Promise<SparkView> => api.get<SparkView>("/me/spark", sparkClock(), { signal }),
+  view: (signal?: AbortSignal): Promise<SparkView> => guardedPatient(() => api.get<SparkView>("/me/spark", sparkClock(), { signal })),
+  /** Re-plan the day, sent after a saved check-in. */
+  replan: (): Promise<SparkView> => guardedPatient(() => api.post<SparkView>("/me/spark/replan", sparkClock(), { timeoutMs: AGENT_TIMEOUT_MS })),
   /** Free text in, tasks out. The engine can take a moment: it gets the agent timeout. */
-  add: (text: string): Promise<SparkView> => api.post<SparkView>("/me/spark/tasks", { text, ...sparkClock() }, { timeoutMs: AGENT_TIMEOUT_MS }),
-  setStatus: (taskId: string, status: "TODO" | "DONE"): Promise<SparkView> => api.patch<SparkView>(`/me/spark/tasks/${id(taskId)}`, { status, ...sparkClock() }),
-  defer: (taskId: string): Promise<SparkView> => api.post<SparkView>(`/me/spark/tasks/${id(taskId)}/defer`, sparkClock()),
+  add: (text: string): Promise<SparkView> =>
+    guardedPatient(() => api.post<SparkView>("/me/spark/tasks", { text, ...sparkClock() }, { timeoutMs: AGENT_TIMEOUT_MS })),
+  setStatus: (taskId: string, status: "TODO" | "DONE"): Promise<SparkView> =>
+    guardedPatient(() => api.patch<SparkView>(`/me/spark/tasks/${id(taskId)}`, { status, ...sparkClock() })),
+  defer: (taskId: string): Promise<SparkView> => guardedPatient(() => api.post<SparkView>(`/me/spark/tasks/${id(taskId)}/defer`, sparkClock())),
   setStep: (taskId: string, index: number, done: boolean): Promise<SparkView> =>
-    api.patch<SparkView>(`/me/spark/tasks/${id(taskId)}/steps/${index}`, { done, ...sparkClock() }),
-  remove: (taskId: string): Promise<SparkView> => api.delete<SparkView>(`/me/spark/tasks/${id(taskId)}`, { query: sparkClock() }),
-  focus: (minutes: number, taskId?: string): Promise<SparkView> => api.post<SparkView>("/me/spark/focus", { minutes, taskId, ...sparkClock() }),
+    guardedPatient(() => api.patch<SparkView>(`/me/spark/tasks/${id(taskId)}/steps/${index}`, { done, ...sparkClock() })),
+  remove: (taskId: string): Promise<SparkView> =>
+    guardedPatient(() => api.delete<SparkView>(`/me/spark/tasks/${id(taskId)}`, { query: sparkClock() })),
+  focus: (minutes: number, taskId?: string): Promise<SparkView> =>
+    guardedPatient(() => api.post<SparkView>("/me/spark/focus", { minutes, taskId, ...sparkClock() })),
 };
 
 export const ambiencesApi = {

@@ -1,7 +1,7 @@
 "use client";
 
 import { LocaleLink as Link } from "@/components/shared/LocaleLink";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowRight, BedDouble, CheckCircle2, Clock, HeartPulse, Moon, Plus, ShieldCheck, Sparkles, Sun, Sunrise, Sunset, Target, TrendingUp, UserPlus, UserRound, Zap, type LucideIcon } from "lucide-react";
@@ -12,19 +12,20 @@ import { ScoreRing } from "@/components/patient/ui/ScoreRing";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { familyApi, type ChildLink, type Overview, type Permission, type Relationship } from "@/lib/family/api";
 import { FAMILY_CONSENT_VERSION } from "@/lib/family/copy";
-import { errorKind, protectionGestures, todayEntry, visibleTabs, type FamilyTab } from "@/lib/family/logic";
+import { connectOffered, errorKind, grantedOf, hasOpenSpace, protectionGestures, todayEntry, visibleTabs, type FamilyTab } from "@/lib/family/logic";
 import { dayPart, formatDay } from "@/lib/patient/format";
 import { EASE_OUT } from "@/lib/motion";
 import { VerifyToUseNotice } from "@/components/auth/EmailVerificationBanner";
 import { cn } from "@/lib/utils";
 import { Badge, buttonClass, Card, CardTitle, checkRowClass, ChildCircle, choiceClass, Empty, GestureList, initialOf, inputClass, LoadError, Notice, PrimaryButton, SecondaryButton, SectionHeading, skeletonClass, useFamilyCopy, useLoad } from "./ui";
 import { WithdrawRequest } from "./FamilySettings";
+import { refreshKits } from "@/lib/family/sos";
 import { WeekStrip } from "./Faces";
 
 const PERMISSIONS: Permission[] = ["canCheckin", "canJournal", "canViewReports", "canUseGuidance", "canViewResources", "canUseSafetyPlan", "childSelfReport", "viewChildSelfReport", "showClinician"];
 const RELATIONSHIPS: Relationship[] = ["MOTHER", "FATHER", "LEGAL_GUARDIAN", "OTHER_CAREGIVER"];
 const STATUS_BADGE: Record<ChildLink["status"], "neutral" | "sage" | "amber" | "rose"> = {
-  DRAFT: "neutral", PENDING_REVIEW: "neutral", APPROVED: "amber", ACTIVE: "sage", REJECTED: "rose", SUSPENDED: "amber", REVOKED: "neutral",
+  DRAFT: "neutral", PENDING_REVIEW: "neutral", APPROVED: "amber", ACTIVE: "sage", REJECTED: "rose", SUSPENDED: "amber", REVOKED: "neutral", AUTONOMOUS: "sage",
 };
 const DAY_ICON = { morning: Sunrise, afternoon: Sun, evening: Sunset, night: Moon } as const;
 const SHORTCUT_ICON: Partial<Record<FamilyTab, LucideIcon>> = { space: BedDouble, progress: TrendingUp, crisis: ShieldCheck };
@@ -58,8 +59,8 @@ function FamilyOverview() {
   const me = useLoad(() => familyApi.me().then((r) => r.data), []);
   const mine = useLoad(() => familyApi.wellbeing(7).then((r) => r.data), []);
   const [adding, setAdding] = useState(false);
-  const active = children.data?.filter((c) => c.status === "ACTIVE") ?? [];
-  const others = children.data?.filter((c) => c.status !== "ACTIVE") ?? [];
+  const active = children.data?.filter((c) => hasOpenSpace(c)) ?? [];
+  const others = children.data?.filter((c) => c.status !== "ACTIVE" && c.status !== "AUTONOMOUS") ?? [];
   const ids = active.map((c) => c.childId);
   // One overview per open space, loaded once and shared by the welcome band, the alerts and each child's card.
   const overviews = useLoad(() => Promise.all(ids.map((id) => familyApi.overview(id).then((r) => r.data, () => null))), [ids]);
@@ -87,7 +88,7 @@ function FamilyOverview() {
           <div className="grid min-w-0 gap-5 lg:col-span-8 lg:gap-6">
             {active.map((link, i) => (
               <Cell key={link.childId} index={i}>
-                <ChildToday link={link} overview={byId.get(link.childId)} loading={overviews.loading} />
+                <ChildToday link={link} overview={byId.get(link.childId)} loading={overviews.loading} onChange={children.reload} />
               </Cell>
             ))}
             {others.length > 0 && (
@@ -160,7 +161,7 @@ function FamilyWelcome({ name, active, byId, onAdd }: { name: string; active: Ch
 }
 
 /** One child: what looks after them now, the last observation, the week in faces, and where to go. */
-function ChildToday({ link, overview, loading }: { link: ChildLink; overview: Overview | null | undefined; loading: boolean }) {
+function ChildToday({ link, overview, loading, onChange }: { link: ChildLink; overview: Overview | null | undefined; loading: boolean; onChange: () => void }) {
   const { t, lang } = useFamilyCopy();
   if (!overview) return loading ? <div aria-hidden className={cn(skeletonClass, "h-[30rem]")} /> : null;
   const p = overview.access.permissions;
@@ -181,12 +182,14 @@ function ChildToday({ link, overview, loading }: { link: ChildLink; overview: Ov
         </div>
       </div>
 
+      {link.autonomous && <AutonomousPanel link={link} onChange={onChange} />}
+
       <div className="grid gap-6 xl:grid-cols-2">
         {gestures.length > 0 && (
           <div className="min-w-0">
             <h3 className="text-sm font-medium text-ink" dir="auto">{t.gestures.title(link.firstName ?? "")}</h3>
             <p className="mb-3 mt-0.5 text-xs text-ink-muted">{done === gestures.length ? t.gestures.all : t.gestures.some}</p>
-            <GestureList gestures={gestures} href={(g) => `${href}?tab=${g.tab}`} />
+            <GestureList gestures={gestures} autonomous={link.status !== "ACTIVE"} href={(g) => `${href}?tab=${g.tab}`} />
           </div>
         )}
         <div className="fam-inset min-w-0 p-4">
@@ -265,7 +268,32 @@ function YouCard({ done }: { done: boolean | null }) {
 const WITHDRAWABLE: ChildLink["status"][] = ["DRAFT", "PENDING_REVIEW", "APPROVED", "REJECTED"];
 
 /** Where a request stands on the way to an open space (REJECTED is back at the first step; REVOKED has no path). */
-const STEP: Record<ChildLink["status"], number> = { DRAFT: 0, REJECTED: 0, PENDING_REVIEW: 1, APPROVED: 2, ACTIVE: 3, SUSPENDED: 3, REVOKED: -1 };
+const STEP: Record<ChildLink["status"], number> = { DRAFT: 0, REJECTED: 0, PENDING_REVIEW: 1, APPROVED: 2, ACTIVE: 3, SUSPENDED: 3, REVOKED: -1, AUTONOMOUS: 3 };
+
+/** A child used with no clinician: the calm notice, the reason of a refused request, and the way to connect a clinician later. */
+function AutonomousPanel({ link, onChange }: { link: ChildLink; onChange: () => void }) {
+  const { t } = useFamilyCopy();
+  const [connecting, setConnecting] = useState(false);
+  const formRef = useRef<HTMLDivElement>(null);
+  // A request sent from autonomy has its own card (the request card); only the link with no clinician offers to connect.
+  const alone = connectOffered(link.status);
+  useEffect(() => { if (connecting) formRef.current?.focus(); }, [connecting]);
+  if (!alone && !link.decisionReason) return null;
+  return (
+    <section className="space-y-3">
+      {alone && <Notice kind="info">{t.autonomous.notice}</Notice>}
+      {link.decisionReason && <Notice kind="info">{t.autonomous.refused(link.decisionReason)}</Notice>}
+      {alone && (connecting ? (
+        <div ref={formRef} tabIndex={-1} className="space-y-4 outline-none">
+          <SubmitRequest link={link} onDone={onChange} note={t.autonomous.connectLead} />
+          <SecondaryButton onClick={() => setConnecting(false)}>{t.autonomous.back}</SecondaryButton>
+        </div>
+      ) : (
+        <SecondaryButton onClick={() => setConnecting(true)}>{t.autonomous.connect}</SecondaryButton>
+      ))}
+    </section>
+  );
+}
 
 function RequestSteps({ status }: { status: ChildLink["status"] }) {
   const { t } = useFamilyCopy();
@@ -286,7 +314,7 @@ function RequestSteps({ status }: { status: ChildLink["status"] }) {
 /** A request that is not open yet: where it stands and its one next step (send, review, or wait). */
 function RequestCard({ link, onChange }: { link: ChildLink; onChange: () => void }) {
   const { t } = useFamilyCopy();
-  const form = link.status === "DRAFT" || link.status === "REJECTED" ? <SubmitRequest link={link} onDone={onChange} />
+  const form = link.status === "DRAFT" || link.status === "REJECTED" ? <RouteChoice link={link} onDone={onChange} />
     : link.status === "APPROVED" ? <ReviewAccess link={link} onDone={onChange} /> : null;
   return (
     <Card>
@@ -306,7 +334,7 @@ function RequestCard({ link, onChange }: { link: ChildLink; onChange: () => void
           <p className="text-sm leading-relaxed text-ink-muted">{t.statusHelp[link.status]}</p>
           {link.decisionReason && <p className="fam-inset p-3 text-sm text-ink-muted" dir="auto">“{link.decisionReason}”</p>}
           {/* Cancelling a request that has not opened yet. Once ACTIVE, access is ended in Settings instead. */}
-          {WITHDRAWABLE.includes(link.status) && <WithdrawRequest link={link} onDone={onChange} label={t.home.withdraw} confirmText={t.home.withdrawConfirm} />}
+          {WITHDRAWABLE.includes(link.status) && <WithdrawRequest link={link} onDone={onChange} label={t.home.withdraw} confirmText={link.autonomous ? t.autonomous.endConfirm : t.home.withdrawConfirm} />}
         </div>
         {form && <div className="min-w-0 lg:border-s lg:border-line/70 lg:ps-6">{form}</div>}
       </div>
@@ -369,7 +397,68 @@ function AddChild({ onDone, onCancel }: { onDone: () => void; onCancel: () => vo
   );
 }
 
-function SubmitRequest({ link, onDone }: { link: ChildLink; onDone: () => void }) {
+/** After registering: with a clinician (send the request) or without one (start alone). */
+function RouteChoice({ link, onDone }: { link: ChildLink; onDone: () => void }) {
+  const { t } = useFamilyCopy();
+  const [route, setRoute] = useState<"clinician" | "autonomous" | null>(null);
+  if (route === "clinician") return <div className="space-y-4"><SubmitRequest link={link} onDone={onDone} /><SecondaryButton onClick={() => setRoute(null)}>{t.autonomous.back}</SecondaryButton></div>;
+  if (route === "autonomous") return <div className="space-y-4"><StartAutonomous link={link} onDone={onDone} /><SecondaryButton onClick={() => setRoute(null)}>{t.autonomous.back}</SecondaryButton></div>;
+  return (
+    <div className="space-y-3 border-t border-line pt-4 lg:border-t-0 lg:pt-0">
+      <h3 className="text-sm font-semibold">{t.autonomous.choose}</h3>
+      <div className="flex flex-wrap gap-2">
+        <SecondaryButton onClick={() => setRoute("clinician")}>{t.autonomous.withClinician}</SecondaryButton>
+        <SecondaryButton onClick={() => setRoute("autonomous")}>{t.autonomous.withoutClinician}</SecondaryButton>
+      </div>
+    </div>
+  );
+}
+
+/** The two consents an autonomous parent gives: no clinician-sharing consent is asked. */
+function StartAutonomous({ link, onDone }: { link: ChildLink; onDone: () => void }) {
+  const { t } = useFamilyCopy();
+  const [consents, setConsents] = useState([false, false]);
+  const [error, setError] = useState("");
+  const [unverified, setUnverified] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!consents.every(Boolean)) return setError(t.submit.errors.consents);
+    setBusy(true);
+    setError("");
+    setUnverified(false);
+    try {
+      await familyApi.startAutonomous(link.childId);
+      // The SOS kit of the new space is cached now, so the emergency numbers work offline from the start.
+      await refreshKits();
+      onDone();
+    } catch (err) {
+      if (errorKind(err) === "unverified") setUnverified(true);
+      else setError(errorKind(err) === "legal" ? t.submit.errors.legal : t.error);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form onSubmit={submit} className="space-y-4 border-t border-line pt-4 lg:border-t-0 lg:pt-0">
+      <h3 className="text-sm font-semibold">{t.autonomous.start}</h3>
+      <p className="text-sm leading-relaxed text-ink-muted">{t.autonomous.withoutLead}</p>
+      <div className="space-y-2">
+        {t.autonomous.withoutConsents.map((label, i) => (
+          <label key={label} className={checkRowClass}>
+            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-teal-700" checked={consents[i]} onChange={(e) => setConsents((c) => c.map((v, j) => (j === i ? e.target.checked : v)))} />{label}
+          </label>
+        ))}
+      </div>
+      {!link.isLegalRepresentative && <Notice kind="info">{t.submit.errors.legal}</Notice>}
+      {error && <Notice kind="error">{error}</Notice>}
+      {unverified && <VerifyToUseNotice audience="parent" />}
+      <PrimaryButton type="submit" disabled={busy}>{t.autonomous.start}</PrimaryButton>
+    </form>
+  );
+}
+
+function SubmitRequest({ link, onDone, note }: { link: ChildLink; onDone: () => void; note?: string }) {
   const { t } = useFamilyCopy();
   const [email, setEmail] = useState("");
   const [consents, setConsents] = useState([false, false, false]);
@@ -395,6 +484,7 @@ function SubmitRequest({ link, onDone }: { link: ChildLink; onDone: () => void }
   return (
     <form onSubmit={submit} className="space-y-4 border-t border-line pt-4 lg:border-t-0 lg:pt-0">
       <h3 className="text-sm font-semibold">{t.submit.title}</h3>
+      {note && <Notice kind="info">{note}</Notice>}
       <label className="block text-sm font-medium">{t.submit.clinicianEmail}
         <input type="email" dir="ltr" required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
         <span className="mt-1 block text-xs font-normal text-ink-muted">{t.submit.clinicianHint}</span>
@@ -440,7 +530,8 @@ function ReviewAccess({ link, onDone }: { link: ChildLink; onDone: () => void })
       </div>
       <ul className="grid gap-2 text-sm sm:grid-cols-2">
         {PERMISSIONS.map((p) => {
-          const on = link.permissions?.[p] === true;
+          // The clinician's grant: a request sent from autonomy shows the grant, not the autonomous permissions.
+          const on = grantedOf(link)?.[p] === true;
           return (
             <li key={p} className="flex items-center justify-between gap-2 fam-inset px-3 py-2">
               <span>{t.permission[p]}</span>

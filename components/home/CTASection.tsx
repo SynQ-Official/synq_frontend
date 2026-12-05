@@ -64,7 +64,7 @@ export const CTASection = () => {
                             <h2 className={cn(SERIF, "mt-8 text-[clamp(3.25rem,8.2vw+0.5rem,8.5rem)] font-light leading-[0.96] tracking-[-0.04em] text-white rtl:tracking-normal")}>
                                 <span className="block">
                                     <WordReveal>{copy.titleA}</WordReveal>
-                                </span>
+                                </span>{" "}
                                 <span className="block">
                                     <WordReveal className={ACCENT_CHAMPAGNE} delay={0.15}>
                                         {copy.titleB}

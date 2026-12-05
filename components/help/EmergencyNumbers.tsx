@@ -1,6 +1,6 @@
 import { linesByCountry, type EmergencyLine } from "@/config/emergency";
 import { helpCopy } from "@/lib/i18n/help";
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 import { Phone } from "lucide-react";
 
@@ -26,7 +26,7 @@ export function CallLink({ line, className, children }: { line: EmergencyLine; c
  * Every emergency and support line from config/emergency.ts, grouped by country in the interface language's order.
  * No hooks: the static /help page renders it on the server, the "Need help now" panel on the client.
  */
-export function EmergencyNumbers({ language, className, headingLevel = 3 }: { language: Lang; className?: string; headingLevel?: 2 | 3 }) {
+export function EmergencyNumbers({ language, className, headingLevel = 3 }: { language: SiteLang; className?: string; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const copy = helpCopy[language];
   return (

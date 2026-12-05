@@ -94,6 +94,7 @@ function EntryBody({ entry, onClose }: { entry: JournalEntry; onClose: () => voi
           }}
           submitLabel={copy.common.save}
           isSaving={isSaving}
+          tags={entry.tags}
           error={message?.tone === "error" ? message.text : null}
           onSubmit={save}
           onCancel={() => setMode("view")}
@@ -117,7 +118,11 @@ function EntryBody({ entry, onClose }: { entry: JournalEntry; onClose: () => voi
         {entry.goalScore !== null && <span className="chip chip-success"><Target className="size-3" aria-hidden />{fill(h.goal, { n: entry.goalScore })}</span>}
       </div>
 
-      <p ref={textRef} className="mt-5 select-text whitespace-pre-wrap rounded-2xl bg-white/70 p-4 text-[0.9375rem] leading-relaxed text-ink" dir="auto">{entry.content}</p>
+      {entry.content ? (
+        <p ref={textRef} className="mt-5 select-text whitespace-pre-wrap rounded-2xl bg-white/70 p-4 text-[0.9375rem] leading-relaxed text-ink" dir="auto">{entry.content}</p>
+      ) : (
+        <p className="mt-5 rounded-2xl bg-white/70 p-4 text-sm italic text-muted-foreground">{copy.journal.noText}</p>
+      )}
 
       {!entry.isPrivate && (
         <div className="mt-5 rounded-2xl border border-teal-100 bg-teal-50/60 p-4">
@@ -153,7 +158,7 @@ function EntryBody({ entry, onClose }: { entry: JournalEntry; onClose: () => voi
           <Button size="sm" variant="ghost" className="text-rose-700 hover:bg-rose-50 hover:text-rose-700" onClick={() => setConfirming(true)}><Trash2 aria-hidden />{copy.common.delete}</Button>
         )}
         <div className="flex gap-2">
-          {entry.analysisStatus === "FAILED" && !entry.isPrivate && (
+          {entry.analysisStatus === "FAILED" && (
             <Button size="sm" variant="outline" onClick={() => void retryAnalysis(entry.id)}><RotateCcw aria-hidden />{copy.journal.analysis.retry}</Button>
           )}
           <Button size="sm" onClick={() => setMode("edit")}><Pencil aria-hidden />{copy.common.edit}</Button>

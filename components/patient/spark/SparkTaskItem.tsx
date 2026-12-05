@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
 import type { SparkTask } from "@/lib/api/patient-types";
 import { fill } from "@/lib/i18n/patient";
+import { firstStepIndex } from "@/lib/patient/spark-home";
 import { cn } from "@/lib/utils";
 
 type Actions = {
@@ -22,10 +23,12 @@ export function useReasonText() {
   return (task: Pick<SparkTask, "reason" | "reasonCode">) => task.reason ?? copy[task.reasonCode] ?? copy.default;
 }
 
-function Steps({ task, onTick }: { task: SparkTask; onTick: Actions["onTick"] }) {
+/** `firstOnly` (low energy): just the first step not yet done, still ticked by its real index. */
+function Steps({ task, onTick, firstOnly }: { task: SparkTask; onTick: Actions["onTick"]; firstOnly: boolean }) {
+  const focus = firstStepIndex(task.steps);
   return (
     <ul className="mt-3 space-y-1.5">
-      {task.steps.map((step, index) => (
+      {task.steps.map((step, index) => (!firstOnly || index === focus) && (
         <li key={`${index}-${step.text}`}>
           <button
             type="button"
@@ -48,7 +51,7 @@ function Steps({ task, onTick }: { task: SparkTask; onTick: Actions["onTick"] })
  * One task. The "now" task is the big card (steps open, the reason visible); the rest are quiet rows that
  * open to their steps. Finishing is one tap; "Not today" moves it to later without any penalty wording.
  */
-export function SparkTaskItem({ task, variant, busy, ...actions }: { task: SparkTask; variant: "now" | "row"; busy: boolean } & Actions) {
+export function SparkTaskItem({ task, variant, busy, firstStepOnly = false, ...actions }: { task: SparkTask; variant: "now" | "row"; busy: boolean; firstStepOnly?: boolean } & Actions) {
   const copy = usePatientCopy().spark;
   const reasonOf = useReasonText();
   const reduce = useReducedMotion();
@@ -106,7 +109,7 @@ export function SparkTaskItem({ task, variant, busy, ...actions }: { task: Spark
       <AnimatePresence initial={false}>
         {open && task.steps.length > 0 && (
           <motion.div initial={reduce ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={reduce ? undefined : { opacity: 0, height: 0 }} className="overflow-hidden ps-10">
-            <Steps task={task} onTick={actions.onTick} />
+            <Steps task={task} onTick={actions.onTick} firstOnly={firstStepOnly} />
           </motion.div>
         )}
       </AnimatePresence>

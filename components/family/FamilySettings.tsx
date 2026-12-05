@@ -159,7 +159,7 @@ function AccessRow({ link, onChange }: { link: ChildLink; onChange: () => void }
     <li className="space-y-3 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">{link.firstName} <span className="text-sm text-ink-muted">· {t.status[link.status]}</span></p>
-        {!ended && <WithdrawRequest link={link} onDone={onChange} />}
+        {!ended && <WithdrawRequest link={link} onDone={onChange} confirmText={link.autonomous ? t.autonomous.endConfirm : undefined} />}
       </div>
       {link.status === "ACTIVE" && <SharingSwitch childId={link.childId} firstName={link.firstName} />}
     </li>

@@ -1,5 +1,6 @@
 import { ApiError } from "@/lib/api/errors";
 import { familyApi, type SosKit } from "./api";
+import { clinicianFollows, hasOpenSpace } from "./logic";
 
 /**
  * What SOS mode needs without a network: the children's kits (cached in a calm moment) and a queue of openings to send.
@@ -39,12 +40,12 @@ export function clearSosCache() {
   }
 }
 
-/** Refreshes every active child's kit. A failure keeps the previous copy; a child no longer active is dropped. */
+/** Refreshes every open space's kit. A failure keeps the previous copy; a child no longer open is dropped. */
 export async function refreshKits(): Promise<SosKit[]> {
   try {
-    const active = (await familyApi.children()).data.filter((c) => c.status === "ACTIVE").map((c) => c.childId);
-    write(KITS, cachedKits().filter((k) => active.includes(k.childId)));
-    await Promise.all(active.map((id) => familyApi.sosKit(id).then((r) => cacheKit(r.data)).catch(() => undefined)));
+    const open = (await familyApi.children()).data.filter((c) => hasOpenSpace(c));
+    write(KITS, cachedKits().filter((k) => open.some((c) => c.childId === k.childId)));
+    await Promise.all(open.map((c) => familyApi.sosKit(c.childId).then((r) => cacheKit({ ...r.data, autonomous: !clinicianFollows(c.status) })).catch(() => undefined)));
   } catch {
     // offline: keep what is cached
   }

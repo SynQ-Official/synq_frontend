@@ -1,4 +1,4 @@
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 
 /**
  * Copy for the home page's team section. Names stay in Latin script in both languages (proper nouns, as written by
@@ -42,4 +42,16 @@ const ar: TeamCopy = {
   ],
 };
 
-export const teamCopy: Record<Lang, TeamCopy> = { en, ar };
+const fr: TeamCopy = {
+  rail: "Équipe",
+  eyebrow: "Les personnes derrière SynQ",
+  titleA: "Conçu par une petite équipe,",
+  titleB: "proche des soins.",
+  intro: "Les deux fondateurs de SynQ dirigent le produit, la technologie et les opérations.",
+  members: [
+    { name: "Chedi Ouerghi", role: "CTO et cofondateur" },
+    { name: "Roua Bellasoued", role: "CEO et cofondatrice" },
+  ],
+};
+
+export const teamCopy: Record<SiteLang, TeamCopy> = { en, ar, fr };

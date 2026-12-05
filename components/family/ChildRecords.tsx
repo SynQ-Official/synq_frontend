@@ -1,11 +1,13 @@
 "use client";
 
+import { EmergencyNumbers } from "@/components/help/EmergencyNumbers";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, CloudRain, Eye, HeartPulse, History, MessageCircle, Moon, Pill, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
 import { familyApi, type FamilyNote, type MedicationAnswer, type ObsField, type Observation } from "@/lib/family/api";
 import { dayLabel, emptyCheckinForm, errorKind, fromObservation, groupByDay, isEmptyCheckin, localDate, toCheckinInput, type CheckinForm } from "@/lib/family/logic";
 import { cn } from "@/lib/utils";
-import { Badge, Card, CardTitle, choiceClass, Empty, inputClass, LoadError, Notice, PrimaryButton, SecondaryButton, skeletonClass, StatTile, useFamilyCopy, useLoad } from "./ui";
+import { Badge, Card, CardTitle, choiceClass, Empty, useAutonomousSpace, inputClass, LoadError, Notice, PrimaryButton, SecondaryButton, skeletonClass, StatTile, useFamilyCopy, useLoad } from "./ui";
+import { ChildRoutine } from "./ChildRoutine";
 import { Face, ScaleChoice } from "./Faces";
 import { MEDICATIONS, Question, scale } from "./ParentFlow";
 
@@ -58,13 +60,21 @@ function Part({ icon: Icon, title, children }: { icon: LucideIcon; title: string
 export function CareToday({ childId, canCheckin, canJournal, onSaved }: { childId: string; canCheckin: boolean; canJournal: boolean; onSaved: () => void }) {
   const today = localDate();
   const saved = useLoad(() => (canCheckin ? familyApi.checkins(childId, today, today).then((r) => r.data.parent[0] ?? null) : Promise.resolve(null)), [childId, today, canCheckin]);
+  // A save can change today's routine: the routine card reloads with it.
+  const [routineVersion, setRoutineVersion] = useState(0);
   if (saved.error) return <LoadError error={saved.error} retry={saved.reload} />;
   if (saved.data === undefined) return <div aria-hidden className={cn(skeletonClass, "h-[44rem]")} />;
-  return <CareForm key={childId} childId={childId} saved={saved.data} canCheckin={canCheckin} canJournal={canJournal} onSaved={onSaved} />;
+  return (
+    <>
+      <CareForm key={childId} childId={childId} saved={saved.data} canCheckin={canCheckin} canJournal={canJournal} onSaved={() => { setRoutineVersion((n) => n + 1); onSaved(); }} />
+      <ChildRoutine key={`${childId}:${routineVersion}`} childId={childId} canCheckin={canCheckin} />
+    </>
+  );
 }
 
 function CareForm({ childId, saved, canCheckin, canJournal, onSaved }: { childId: string; saved: Observation | null; canCheckin: boolean; canJournal: boolean; onSaved: () => void }) {
   const { t } = useFamilyCopy();
+  const autonomous = useAutonomousSpace();
   const [form, setForm] = useState<CheckinForm>(() => (saved ? fromObservation(saved) : emptyCheckinForm()));
   const [medication, setMedication] = useState<MedicationAnswer | null | undefined>(saved?.medication ?? undefined);
   const [crisis, setCrisis] = useState<number | null | undefined>(saved?.crisisIntensity ?? undefined);
@@ -87,11 +97,17 @@ function CareForm({ childId, saved, canCheckin, canJournal, onSaved }: { childId
     setBusy(true);
     setResult(null);
     const date = localDate();
+    let dayWritten = false;
     try {
-      if (hasDay) await familyApi.saveCheckin(childId, { ...toCheckinInput(form), date, ...(medication !== undefined ? { medication } : {}) });
+      if (hasDay) {
+        await familyApi.saveCheckin(childId, { ...toCheckinInput(form), date, ...(medication !== undefined ? { medication } : {}) });
+        dayWritten = true;
+      }
       if (hasEvening) await familyApi.saveEvening(childId, { date, sleepQuality: form.sleepQuality.value, medication: medication ?? null, crisisIntensity: crisis ?? null });
     } catch (error) {
       setBusy(false);
+      // The observation is saved even when the evening answer is not: the routine must still follow it.
+      if (dayWritten) onSaved();
       return setResult({ kind: "error", text: errorKind(error) === "denied" ? t.denied : t.error });
     }
     if (hasDay || hasEvening) {
@@ -159,10 +175,10 @@ function CareForm({ childId, saved, canCheckin, canJournal, onSaved }: { childId
           </>
         )}
         {canJournal && (
-          <Part icon={BookOpen} title={t.care.note}>
-            <p className="-mt-3 mb-3 text-sm text-ink-muted">{t.care.noteHint}</p>
-            <PromptChips prompts={t.journal.prompts} icons={CHILD_PROMPT_ICONS} onPick={(starter) => { setNote((s) => (s.trim() ? `${s.trimEnd()}\n${starter}` : starter)); noteRef.current?.focus(); }} />
-            <textarea ref={noteRef} rows={4} maxLength={CHILD_NOTE_MAX} aria-label={t.care.note} placeholder={t.journal.placeholder} className={cn(inputClass, "mt-3 rounded-2xl")} value={note} onChange={(e) => setNote(e.target.value)} />
+          <Part icon={BookOpen} title={autonomous ? t.autonomous.noteLabel : t.care.note}>
+            <p className="-mt-3 mb-3 text-sm text-ink-muted">{autonomous ? t.autonomous.noteHint : t.care.noteHint}</p>
+            <PromptChips prompts={autonomous ? [...t.journal.prompts.slice(0, 2), t.autonomous.prompt] : t.journal.prompts} icons={CHILD_PROMPT_ICONS} onPick={(starter) => { setNote((s) => (s.trim() ? `${s.trimEnd()}\n${starter}` : starter)); noteRef.current?.focus(); }} />
+            <textarea ref={noteRef} rows={4} maxLength={CHILD_NOTE_MAX} aria-label={autonomous ? t.autonomous.noteLabel : t.care.note} placeholder={t.journal.placeholder} className={cn(inputClass, "mt-3 rounded-2xl")} value={note} onChange={(e) => setNote(e.target.value)} />
             <p className="mt-1.5 text-end text-xs tabular-nums text-ink-subtle">{note.length} / {CHILD_NOTE_MAX}</p>
           </Part>
         )}
@@ -202,11 +218,13 @@ export function PromptChips({ prompts, icons, onPick }: { prompts: { label: stri
 
 /** The real status of the crisis record, word for word: never "help is on the way" unless a clinician was alerted. */
 function CrisisBanner({ note, compact }: { note: FamilyNote; compact?: boolean }) {
-  const { t } = useFamilyCopy();
+  const { t, lang } = useFamilyCopy();
+  const autonomous = useAutonomousSpace();
   const c = note.crisis!;
   return (
     <div role="alert" className={cn("rounded-2xl border border-rose-100 bg-rose-50 p-3 text-sm text-rose-700", compact && "mt-3")}>
-      <p className="font-medium">{c.careTeamAlerted ? t.journal.crisis[c.status] : t.journal.crisisNoAlert}</p>
+      <p className="font-medium">{c.careTeamAlerted ? t.journal.crisis[c.status] : autonomous ? t.autonomous.nobody : t.journal.crisisNoAlert}</p>
+      {!c.careTeamAlerted && autonomous && <EmergencyNumbers language={lang} headingLevel={3} />}
       <p className="mt-1">{t.journal.emergency}</p>
       {note.support?.emergencyResources?.length ? <ul className="mt-1 list-disc ps-5">{note.support.emergencyResources.map((r) => <li key={r} dir="ltr">{r}</li>)}</ul> : null}
     </div>
@@ -264,7 +282,7 @@ export function ChildHistory({ childId }: { childId: string }) {
   );
 }
 
-function HistoryList({ parent, child, lang }: { parent: Observation[]; child: { date: string; mood: number; energy: number; focus: number; sleepHours: number }[] | null; lang: "en" | "ar" }) {
+function HistoryList({ parent, child, lang }: { parent: Observation[]; child: { date: string; mood: number; energy: number; focus: number | null; sleepHours: number }[] | null; lang: "en" | "ar" }) {
   const { t } = useFamilyCopy();
   const [page, setPage] = useState(0);
   const days = [...new Set([...parent.map((p) => p.date.slice(0, 10)), ...(child ?? []).map((c) => c.date.slice(0, 10))])].sort().reverse();

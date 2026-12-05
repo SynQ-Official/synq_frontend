@@ -57,7 +57,13 @@ const nextConfig: NextConfig = {
   // Date of this build (YYYY-MM-DD): the sitemap <lastmod> and the JSON-LD dateModified both report it.
   env: { NEXT_PUBLIC_BUILD_DATE: new Date().toISOString().slice(0, 10) },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // Static assets and media are versioned by name in practice: cache them for a day, then serve stale while revalidating.
+    const cacheHeaders = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/assets/:path*", headers: cacheHeaders },
+      { source: "/media/:path*", headers: cacheHeaders },
+    ];
   },
   allowedDevOrigins: ["192.168.1.6"],
   // The Mira conversation moved from /diagnostic to /orientation (query strings are kept).

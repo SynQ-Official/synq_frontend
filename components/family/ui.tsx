@@ -4,7 +4,7 @@
  * The SynQ Family design system: every screen of the parent portal is built from these. Tokens and surfaces are in
  * `app/family/family.css`. Colour has one meaning everywhere: teal = act, sage = done, gold = still to do, rose = safety.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, Check, type LucideIcon } from "lucide-react";
 import { LocaleLink as Link } from "@/components/shared/LocaleLink";
 import { buttonVariants } from "@/components/ui/button";
@@ -186,11 +186,16 @@ export function Notice({ kind, children }: { kind: "ok" | "error" | "info"; chil
   return <p role={kind === "error" ? "alert" : "status"} className={cn("text-sm", cls)}>{children}</p>;
 }
 
+/** True inside a child space that no clinician follows: copy picks its autonomous variant from it. */
+export const AutonomousSpace = createContext(false);
+export const useAutonomousSpace = () => useContext(AutonomousSpace);
+
 /** A refusal or failure in the parent's words (never the raw API text). */
 export function LoadError({ error, retry }: { error: unknown; retry?: () => void }) {
   const { t } = useFamilyCopy();
   const kind = errorKind(error);
-  const text = kind === "not-active" ? t.notActive : kind === "denied" ? t.denied : t.error;
+  const autonomous = useAutonomousSpace();
+  const text = kind === "not-active" ? t.notActive : kind === "denied" ? (autonomous ? t.autonomous.denied : t.denied) : t.error;
   return (
     <Card tone="warn">
       <Notice kind="info">{text}</Notice>
@@ -228,7 +233,7 @@ export function ChildCircle({ name, gestures, size = 72 }: { name: string | null
 }
 
 /** The gestures behind the circle: what is in place, and one tap to take care of the rest. Never blocks anything. */
-export function GestureList({ gestures, href }: { gestures: Gesture[]; href: (g: Gesture) => string }) {
+export function GestureList({ gestures, href, autonomous = false }: { gestures: Gesture[]; href: (g: Gesture) => string; /** No clinician follows the child: the note step is the parent's own. */ autonomous?: boolean }) {
   const { t } = useFamilyCopy();
   return (
     <ul className="space-y-1.5">
@@ -245,7 +250,7 @@ export function GestureList({ gestures, href }: { gestures: Gesture[]; href: (g:
               <p className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-1.5 text-sm text-ink-muted">{mark}<span className="min-w-0 flex-1">{copy.done}</span></p>
             ) : (
               <Link href={href(g)} className={cn("group flex min-h-11 items-center gap-3 rounded-xl border border-gold-100 bg-gold-50/70 px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-gold-300 hover:bg-gold-50", focusRing)}>
-                {mark}<span className="min-w-0 flex-1">{copy.todo}</span>
+                {mark}<span className="min-w-0 flex-1">{autonomous && g.key === "note" ? t.autonomous.noteTodo : copy.todo}</span>
                 <ArrowRight aria-hidden className="size-4 shrink-0 text-gold-700 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
               </Link>
             )}

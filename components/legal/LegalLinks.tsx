@@ -25,7 +25,7 @@ export function LinkedText({ template, links }: { template: string; links: Recor
 
 /** Privacy · Terms, and the contact email once the company has provided one. Shown in every footer. */
 export function LegalLinks({ className }: { className?: string }) {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   const ui = legalUi[language];
   return (
     <nav aria-label={ui.legalNav} className={cn("flex flex-wrap items-center justify-center gap-x-5 gap-y-0 sm:justify-start", className)}>

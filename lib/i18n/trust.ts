@@ -1,4 +1,4 @@
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 
 /**
  * Trust is part of the product, so it is written once, here, and shown in full on /privacy (the home page only links to
@@ -60,9 +60,11 @@ const en: TrustCopy = {
       summary: "You decide what your clinician sees, and you can change it at any time.",
       points: [
         "Your check-ins, journal and orientation belong to you. A clinician sees them only if you agree, category by category: mood, sleep, medication, exercises and orientation results.",
-        "You choose how much of your journal is shared: nothing, only the excerpts you select, or the full text. Entries you mark private are never shared.",
+        "You choose how much of your journal is shared: nothing, only the excerpts you select, or the entries you choose to share in full. Entries you keep private are not shared as text.",
         "You can change or stop sharing at any time from your settings.",
         "Before a care relationship begins, a clinician sees a pseudonymous patient code, never a real name.",
+        "Your private entries are encrypted, analysed only for your personal follow-up and emergency detection, and stay invisible to your practitioner unless you agree.",
+        "If danger is detected, your practitioner receives an alert with no text at all.",
       ],
     },
     {
@@ -149,9 +151,11 @@ const ar: TrustCopy = {
       summary: "أنت تقرر ما يراه مختصك، ويمكنك تغيير ذلك في أي وقت.",
       points: [
         "فحوصاتك اليومية ومفكرتك وتوجيهك ملك لك. ولا يراها مختص إلا بموافقتك، فئةً فئة: المزاج والنوم والدواء والتمارين ونتائج التوجيه.",
-        "أنت تختار مقدار ما يُشارَك من مفكرتك: لا شيء، أو المقتطفات التي تختارها فقط، أو النص كاملاً. والمدخلات التي تجعلها خاصة لا تُشارَك أبداً.",
+        "أنت تختار مقدار ما يُشارَك من مفكرتك: لا شيء، أو المقتطفات التي تختارها فقط، أو المدخلات التي تختار مشاركتها كاملةً. والمدخلات التي تبقيها خاصة لا تُشارَك نصّاً.",
         "يمكنك تغيير المشاركة أو إيقافها في أي وقت من إعداداتك.",
         "قبل بدء العلاقة العلاجية، يرى المختص رمزاً مستعاراً للمريض ولا يرى اسماً حقيقياً.",
+        "مدخلاتك الخاصة مشفّرة، وتُحلَّل فقط لمتابعتك الشخصية ولاكتشاف حالات الطوارئ، وتبقى غير مرئية لمختصك ما لم توافق على ذلك.",
+        "عند رصد خطر، يتلقى مختصك تنبيهاً دون أي نص إطلاقاً.",
       ],
     },
     {
@@ -221,4 +225,95 @@ const ar: TrustCopy = {
   backHome: "العودة إلى الرئيسية",
 };
 
-export const trustCopy: Record<Lang, TrustCopy> = { en, ar };
+const fr: TrustCopy = {
+  seoTitle: "Confidentialité et confiance",
+  seoDescription: "Comment SynQ protège les informations des patients : confidentialité, sécurité, IA responsable, traitement des données, conditions d'utilisation et contact.",
+  eyebrow: "Politique de confidentialité et confiance",
+  titleA: "La confiance fait partie",
+  titleB: "du produit.",
+  intro:
+    "SynQ accompagne les patients entre les consultations, et leur clinicien reste responsable. Comme cela repose sur des informations très personnelles, la manière dont elles sont protégées est décrite ici, en termes simples.",
+  principle: "L'IA oriente et signale\u00A0; le professionnel décide toujours.",
+  readMore: "En savoir plus",
+  sections: [
+    {
+      id: "privacy",
+      title: "Confidentialité",
+      summary: "Vous décidez de ce que votre clinicien voit, et vous pouvez le modifier à tout moment.",
+      points: [
+        "Vos points quotidiens, votre journal et votre orientation vous appartiennent. Un clinicien ne les voit que si vous êtes d'accord, catégorie par catégorie\u00A0: humeur, sommeil, médicaments, exercices et résultats d'orientation.",
+        "Vous choisissez la part de votre journal qui est partagée\u00A0: rien, uniquement les extraits que vous sélectionnez, ou les entrées que vous choisissez de partager en entier. Les entrées que vous gardez privées ne sont pas partagées sous forme de texte.",
+        "Vous pouvez modifier ou arrêter le partage à tout moment depuis vos paramètres.",
+        "Avant le début d'une relation de soins, un clinicien voit un code patient pseudonymisé, jamais un vrai nom.",
+        "Vos entrées privées sont chiffrées, analysées uniquement pour votre suivi personnel et la détection des urgences, et restent invisibles pour votre praticien sauf si vous l'acceptez.",
+        "Si un danger est détecté, votre praticien reçoit une alerte sans aucun texte.",
+      ],
+    },
+    {
+      id: "security",
+      title: "Sécurité",
+      summary: "Des comptes protégés, un accès protégé, et une trace de qui a consulté quoi.",
+      points: [
+        "Chaque partie de SynQ qui contient des informations personnelles exige un compte connecté. Les visiteurs ne voient que les pages publiques et une démonstration avec des données fictives.",
+        "Les comptes des cliniciens et des administrateurs sont protégés par une authentification à deux facteurs.",
+        "Les cliniciens ne voient que les patients qui leur sont attribués, et uniquement ce que chaque patient a accepté de partager.",
+        "Les notes des cliniciens sont stockées chiffrées, et les accès des cliniciens et des administrateurs aux dossiers des patients sont enregistrés.",
+      ],
+    },
+    {
+      id: "responsible-ai",
+      title: "IA responsable",
+      summary: "Elle ne pose jamais de diagnostic, ne soigne pas et ne prescrit pas.",
+      points: [
+        "L'orientation de Mira s'appuie sur des questions issues d'outils de dépistage reconnus. Elle fait ressortir des signaux qui méritent une évaluation par un professionnel\u00A0; ce n'est pas un diagnostic.",
+        "L'analyse du journal nomme des thèmes et des émotions. Elle n'étiquette pas la personne et ne la compare pas aux autres.",
+        "Chaque synthèse et chaque rapport indiquent leurs éléments de preuve et leurs limites, et précisent qu'un professionnel de santé habilité prend toute décision de diagnostic et de traitement.",
+        "Lorsqu'un signal grave apparaît, l'IA n'agit pas seule\u00A0: le patient voit des indications claires et les numéros d'urgence, et le clinicien auquel il est relié est alerté pour assurer le suivi.",
+      ],
+    },
+    {
+      id: "data-handling",
+      title: "Traitement des données",
+      summary: "Uniquement ce qui est nécessaire pour l'orientation et le suivi, et rien de plus.",
+      points: [
+        "SynQ collecte ce que vous lui donnez\u00A0: les informations de votre compte, vos réponses à Mira, vos points quotidiens et les entrées de votre journal.",
+        "Ces informations servent à assurer l'orientation et le suivi quotidien, et à préparer un rapport pour un clinicien lorsque vous choisissez d'en partager un.",
+        "Le texte que vous écrivez est traité par les services d'IA de SynQ pour produire les thèmes, les signaux et les synthèses que vous voyez.",
+        "Vous pouvez nous adresser vos questions sur vos données, y compris sur la façon d'y accéder ou de les supprimer, via les coordonnées ci-dessous.",
+      ],
+    },
+    {
+      id: "legal",
+      title: "Informations légales",
+      summary: "Les détails formels de cette politique.",
+      points: [],
+    },
+    {
+      id: "terms",
+      title: "Conditions d'utilisation",
+      summary: "Ce qu'est SynQ, ce qu'elle n'est pas, et ce que nous demandons à ses utilisateurs.",
+      points: [
+        "SynQ n'est pas un diagnostic médical, ne remplace pas un professionnel de santé habilité et n'est pas un service d'urgence.",
+        "Utilisez votre propre compte, gardez vos identifiants confidentiels et partagez des informations sincères sur vous-même afin qu'elles restent utiles.",
+        "Les cliniciens restent responsables de chaque décision clinique qu'ils prennent avec l'aide de SynQ.",
+      ],
+    },
+    {
+      id: "contact",
+      title: "Contact",
+      summary: "Les patients, cliniques, hôpitaux et autorités de santé peuvent nous écrire au sujet de la confidentialité, de la sécurité, du traitement des données ou d'une collaboration.",
+      points: [],
+    },
+  ],
+  contact: {
+    formCta: "Nous écrire",
+    formHint: "Assistance et demandes des institutions",
+    emailLabel: "E-mail",
+    phoneLabel: "Téléphone",
+    addressLabel: "Adresse",
+    urgent: "SynQ ne peut pas répondre aux urgences. Si vous êtes en danger, contactez dès maintenant les services d'urgence locaux.",
+  },
+  backHome: "Retour à l'accueil",
+};
+
+export const trustCopy: Record<SiteLang, TrustCopy> = { en, ar, fr };

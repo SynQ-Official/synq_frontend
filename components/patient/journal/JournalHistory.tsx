@@ -122,7 +122,7 @@ function HistoryPage({ days, page, ...list }: EntryListProps & { days: number; p
 function EntryCard({ entry, language, onOpen }: { entry: JournalEntry; language: "en" | "ar"; onOpen: () => void }) {
   const copy = usePatientCopy();
   const mood = moodFor(entry.moodScore);
-  const preview = entry.title || entry.content;
+  const preview = entry.title || entry.content || copy.journal.noText;
   return (
     <GlassCard as="div" lift className="p-0">
       <button type="button" onClick={onOpen} className="flex w-full gap-4 rounded-[inherit] p-4 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500">

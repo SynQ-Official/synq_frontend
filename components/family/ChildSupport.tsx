@@ -4,7 +4,7 @@ import { useState } from "react";
 import { BookOpen, Phone, Plus, Siren, Sparkles, Trash2 } from "lucide-react";
 import { familyApi, type SafetyContact, type SafetyPlan, type SupportItem } from "@/lib/family/api";
 import { errorKind, groupByProtocol, isHttpsUrl, pickLocalized } from "@/lib/family/logic";
-import { Badge, Card, CardTitle, Empty, inputClass, LoadError, Notice, PrimaryButton, SecondaryButton, SectionHeading, useFamilyCopy, useLoad } from "./ui";
+import { Badge, Card, CardTitle, Empty, inputClass, LoadError, Notice, PrimaryButton, SecondaryButton, SectionHeading, useAutonomousSpace, useFamilyCopy, useLoad } from "./ui";
 import { WhySuggested } from "./WhySuggested";
 
 type GuidanceItem = { id: string; topic: string; title: string; summary: string; points: string[] };
@@ -86,13 +86,14 @@ const lines = (text: string) => text.split("\n").map((s) => s.trim()).filter(Boo
 
 export function ChildSafety({ childId }: { childId: string }) {
   const { t } = useFamilyCopy();
+  const autonomous = useAutonomousSpace();
   const res = useLoad(() => familyApi.safetyPlan(childId), [childId]);
   if (res.error) return <LoadError error={res.error} retry={res.reload} />;
   if (!res.data) return <p className="text-sm text-ink-muted">{t.loading}</p>;
   const plan = res.data.data ?? emptyPlan();
   return (
     <div className="space-y-4">
-      <SectionHeading title={t.safety.title} lead={t.safety.lead} />
+      <SectionHeading title={t.safety.title} lead={autonomous ? t.autonomous.safetyLead : t.safety.lead} />
       <EmergencyPanel plan={plan} clinic={res.data.emergencyResources} />
       {/* key: the form restarts from what the server saved */}
       <SafetyForm key={plan.updatedAt ?? "new"} childId={childId} initial={plan} onSaved={res.reload} />
@@ -102,6 +103,7 @@ export function ChildSafety({ childId }: { childId: string }) {
 
 function EmergencyPanel({ plan, clinic }: { plan: SafetyPlan; clinic: string[] }) {
   const { t } = useFamilyCopy();
+  const autonomous = useAutonomousSpace();
   const numbers = [
     ...(plan.emergencyNumber ? [{ label: t.safety.emergencyNumber, phone: plan.emergencyNumber }] : []),
     ...plan.contacts.map((c) => ({ label: `${c.name} · ${t.safety.role[c.role]}`, phone: c.phone })),
@@ -126,7 +128,7 @@ function EmergencyPanel({ plan, clinic }: { plan: SafetyPlan; clinic: string[] }
       ) : <p className="text-sm">{t.overview.noEmergencyNumber}</p>}
       {clinic.length > 0 && (
         <div className="mt-4 text-sm">
-          <p className="text-xs font-medium">{t.safety.clinic}</p>
+          <p className="text-xs font-medium">{autonomous ? t.autonomous.safetyClinic : t.safety.clinic}</p>
           <ul className="mt-1 space-y-0.5">{clinic.map((c) => <li key={c}>{c}</li>)}</ul>
         </div>
       )}
@@ -135,6 +137,7 @@ function EmergencyPanel({ plan, clinic }: { plan: SafetyPlan; clinic: string[] }
 }
 function SafetyForm({ childId, initial, onSaved }: { childId: string; initial: SafetyPlan; onSaved: () => void }) {
   const { t } = useFamilyCopy();
+  const autonomous = useAutonomousSpace();
   const [plan, setPlan] = useState(initial);
   const [signs, setSigns] = useState(initial.warningSigns.join("\n"));
   const [actions, setActions] = useState(initial.agreedActions.join("\n"));
@@ -187,7 +190,7 @@ function SafetyForm({ childId, initial, onSaved }: { childId: string; initial: S
 
         <div className="grid gap-4 lg:grid-cols-2">
           <label className="block text-sm font-medium">
-            {t.safety.signs}
+            {autonomous ? t.autonomous.signs : t.safety.signs}
             <textarea rows={3} className={inputClass} value={signs} onChange={(e) => setSigns(e.target.value)} />
           </label>
           <label className="block text-sm font-medium">

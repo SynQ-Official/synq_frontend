@@ -47,7 +47,7 @@ function Film({ src, label, active, playing }: { src: string; label: string; act
       muted
       playsInline
       loop={false}
-      preload={active ? "auto" : "metadata"}
+      preload={playing ? "auto" : "metadata"}
       onEnded={(event) => {
         hasEnded.current = true;
         event.currentTarget.pause();
@@ -63,7 +63,7 @@ function Film({ src, label, active, playing }: { src: string; label: string; act
  * the films in one frame on the page itself. Numbered tabs above it let visitors choose a film, which dissolves in place.
  */
 export const WhatSection = () => {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   const copy = homeStoryCopy[language].what;
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);

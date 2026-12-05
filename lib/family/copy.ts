@@ -1,4 +1,4 @@
-import type { FamilyStatus, ObsField, ParentDifficulty, Permission, Relationship, Source } from "./api";
+import type { FamilyStatus, ObsField, ParentDifficulty, Permission, Relationship, RoutineSlot, Source } from "./api";
 
 /** Family portal copy (EN / AR). Plain words for parents: no clinical jargon, no scores. */
 const en = {
@@ -44,8 +44,8 @@ const en = {
   },
   home: {
     title: "My children",
-    lead: "Each child has their own space. It opens only after their clinician has reviewed your request.",
-    empty: "You have not added a child yet. Start by adding your child; you will then send a request to their clinician.",
+    lead: "Each child has their own space. With a clinician, it opens once they have reviewed your request. Without one, you can start alone.",
+    empty: "You have not added a child yet. Start by adding your child; then send a request to their clinician, or start without one.",
     add: "Add a child",
     open: "Open space",
     hello: (name: string) => (name ? `Hello, ${name}` : "Hello"),
@@ -60,7 +60,7 @@ const en = {
   },
   status: {
     DRAFT: "Not sent yet", PENDING_REVIEW: "Waiting for the clinician", APPROVED: "Approved: please review", ACTIVE: "Active",
-    REJECTED: "Not approved", SUSPENDED: "Paused by the care team", REVOKED: "Ended",
+    REJECTED: "Not approved", SUSPENDED: "Paused by the care team", REVOKED: "Ended", AUTONOMOUS: "No clinician: you use SynQ alone",
   } satisfies Record<FamilyStatus, string>,
   statusHelp: {
     DRAFT: "Send the request to your child's clinician to continue.",
@@ -70,7 +70,28 @@ const en = {
     REJECTED: "The clinician did not approve the request. You can correct the information and send it again.",
     SUSPENDED: "Access is paused. Contact the care team to know more.",
     REVOKED: "This family access has ended. The data recorded stays in your child's record with the care team.",
+    AUTONOMOUS: "No clinician follows your child. You use the daily check-in, the journal, the routine, the room, the guidance and the safety plan. Using SynQ notifies no practitioner.",
   } satisfies Record<FamilyStatus, string>,
+  autonomous: {
+    notice: "No practitioner is following your child. Using SynQ notifies no practitioner. The emergency numbers are always one tap away.",
+    choose: "How do you want to start?",
+    withClinician: "I have a clinician",
+    withoutClinician: "Start without a clinician",
+    withoutLead: "You keep everything for daily care. Clinical views (the clinical report, sounds, sharing with a clinician and alerts to a clinician) are not offered.",
+    withoutConsents: ["I agree that SynQ keeps my child's profile and the observations I record.", "I confirm I am my child's legal representative."],
+    start: "Start without a clinician",
+    connect: "Connect a clinician",
+    connectLead: "Send a request to your child's clinician. Entries you already recorded become visible to that clinician once their access is activated.",
+    refused: (reason: string) => `The clinician did not accept the request${reason ? `: ${reason}` : ""}. You continue without a clinician.`,
+    back: "Back",
+    endConfirm: "End your child's space for good? It cannot be reopened: you would need to start again. The data already recorded stays in your child's record.",
+    nobody: "No practitioner is notified. If your child is in danger now, call the emergency numbers now.",
+    noteLabel: "A note for yourself", noteHint: "Optional. What happened, in your own words.", noteTodo: "Write a note about this week", signs: "Warning signs you know (one per line)",
+    prompt: { label: "To remember", starter: "To remember: " },
+    safetyLead: "Prepare it with the people you trust. SynQ never calls anyone for you.", safetyClinic: "Numbers you chose",
+    resources: "From SynQ", orientationSafety: "Safety: call your emergency number now.",
+    denied: "SynQ has not enabled this for your family.",
+  },
   addChild: {
     title: "Add your child",
     firstName: "Child's first name", birthDate: "Date of birth", relationship: "You are the child's…",
@@ -82,6 +103,14 @@ const en = {
     errors: { adult: "This person is 18 or older: they create their own account.", required: "Please fill in the name and date of birth." },
   },
   relationship: { MOTHER: "Mother", FATHER: "Father", LEGAL_GUARDIAN: "Legal guardian", OTHER_CAREGIVER: "Other caregiver" } satisfies Record<Relationship, string>,
+  // Child's orientation is an indication the parent gives, shown only when the API offers it.
+  orientation: {
+    title: "Questions about your child", lead: "Answer each question about your child. The result is an indication to discuss with a professional. It is not a diagnosis.",
+    scale: ["Not at all", "A little", "Often", "Very often"], submit: "See the indication", incomplete: "Answer every question to see the indication.",
+    last: (date: string) => `Last answered ${date}`, indication: "Indication, not a diagnosis",
+    signals: { ADHD: "Attention and activity", BIPOLAR: "Mood changes", PSYCHOSIS: "Unusual experiences", SAFETY: "Safety: contact your care team or your emergency number now" } as Record<string, string>,
+    none: "No indication yet.", error: "Your answers were not saved. Try again.",
+  },
   submit: {
     title: "Send the request to the clinician",
     clinicianEmail: "Your child's clinician email on SynQ",
@@ -172,7 +201,7 @@ const en = {
     CALM_EVENING: { title: "Switch to calm mode an hour before bed", body: "Put visible toys away, dim the lights and keep voices low." },
     SLEEP_WIND_DOWN: { title: "Start winding down earlier", body: "Warm, dim light, no screens before bed and the same bedtime routine." },
   },
-  audio: { title: "Calming sounds", none: "No sound is available for this care path yet." },
+  audio: { title: "Calming sounds", none: "No sound is available for this care path yet.", unavailable: "Sounds are not available right now." },
   fatigue: { title: "You have been carrying a lot", body: "Take two minutes for yourself. Your own support and suggestions are one tap away.", breathe: "Breathe for two minutes", resources: "Support for me", later: "Not today" },
   report: {
     title: "Clinical report", period: "Period", days: (n: number) => `${n} days`, print: "Print or save as PDF",
@@ -347,8 +376,21 @@ const en = {
     alerting: "Sending…", alerted: "Message sent to your clinician. In danger now? Call your emergency number.",
     notDelivered: "No clinician received it. Call your care team or your emergency number.",
     offline: "Not sent: check your connection. Call your emergency number if someone is in danger.",
+    noClinician: "No practitioner is notified: nobody follows your child on SynQ. If someone is in danger, call the emergency numbers now.",
+    alertUnavailable: "Alerting your clinician is not available right now. If someone is in danger, call the emergency numbers shown above.",
   },
   sound: { play: "Play brown noise", pause: "Pause brown noise", volume: "Volume" },
+  routine: {
+    title: "Today's routine", lead: "Short steps for today, chosen from what you noticed. Tick each one when it is done.",
+    empty: "Record today's observation to get a routine for your child.", done: "Done", notDone: "Not done yet", saveError: "This step could not be saved. Try again.",
+    calmCare: "If short sleep with high energy continues, contact your child's care team.",
+    slots: { MORNING: "Morning", HOMEWORK: "Homework", TRANSITION: "Between activities", BEDTIME: "Bedtime" } satisfies Record<RoutineSlot, string>,
+    steps: {
+      morning_start: "Start the morning with the same first step", homework_short: "Homework in one short block", activity_change_reset: "A short reset when the activity changes",
+      bedtime_wind_down: "Wind down before bed, in the same order each night", morning_minimum: "Only the essentials this morning", bedtime_early: "Keep a steady, calm bedtime",
+      low_stimulation_start: "A quiet start with few choices", quiet_space: "Offer a quiet space and stay nearby", calm_bedtime: "A calm bedtime with dim lights",
+    } as Record<string, string>,
+  },
   denied: "Your care team has not enabled this for your family.",
   notActive: "This space is not open. Check the request status on the home page.",
   loading: "Loading…", retry: "Retry", error: "Something went wrong.",
@@ -398,8 +440,8 @@ const ar: FamilyCopy = {
   },
   home: {
     title: "أطفالي",
-    lead: "لكل طفل مساحته الخاصة، ولا تُفتح إلا بعد أن يراجع المختص طلبك.",
-    empty: "لم تُضف طفلاً بعد. ابدأ بإضافة طفلك، ثم أرسل طلباً إلى المختص المعالج.",
+    lead: "لكل طفل مساحته الخاصة. مع مختص، تُفتح بعد أن يراجع طلبك. بدون مختص، يمكنك أن تبدأ وحدك.",
+    empty: "لم تُضف طفلاً بعد. ابدأ بإضافة طفلك، ثم أرسل طلباً إلى مختصه، أو ابدأ بدون مختص.",
     add: "إضافة طفل",
     open: "فتح المساحة",
     hello: (name: string) => (name ? `مرحباً، ${name}` : "مرحباً"),
@@ -414,7 +456,7 @@ const ar: FamilyCopy = {
   },
   status: {
     DRAFT: "لم يُرسل بعد", PENDING_REVIEW: "بانتظار المختص", APPROVED: "تمت الموافقة: يرجى المراجعة", ACTIVE: "مفعّل",
-    REJECTED: "لم تتم الموافقة", SUSPENDED: "موقوف مؤقتاً من فريق الرعاية", REVOKED: "منتهٍ",
+    REJECTED: "لم تتم الموافقة", SUSPENDED: "موقوف مؤقتاً من فريق الرعاية", REVOKED: "منتهٍ", AUTONOMOUS: "بدون مختص: تستخدم SynQ وحدك",
   },
   statusHelp: {
     DRAFT: "أرسل الطلب إلى مختص طفلك للمتابعة.",
@@ -424,6 +466,27 @@ const ar: FamilyCopy = {
     REJECTED: "لم يوافق المختص على الطلب. يمكنك تصحيح المعلومات وإرساله مجدداً.",
     SUSPENDED: "الوصول موقوف مؤقتاً. تواصل مع فريق الرعاية لمعرفة المزيد.",
     REVOKED: "انتهى هذا الوصول العائلي. تبقى البيانات المسجلة في ملف طفلك لدى فريق الرعاية.",
+    AUTONOMOUS: "لا يتابع مختص طفلك. تستخدم الملاحظة اليومية والمفكرة والروتين والغرفة والإرشاد وخطة الأمان. استخدام SynQ لا يُبلّغ أي مختص.",
+  },
+  autonomous: {
+    notice: "لا يتابع مختص طفلك حالياً. استخدام SynQ لا يُبلّغ أي مختص. أرقام الطوارئ على بُعد لمسة دائماً.",
+    choose: "كيف تريد أن تبدأ؟",
+    withClinician: "لدي مختص",
+    withoutClinician: "ابدأ بدون مختص",
+    withoutLead: "تحتفظ بكل ما تحتاجه للرعاية اليومية. الصفحات السريرية (التقرير السريري والأصوات والمشاركة مع مختص والتنبيهات إلى مختص) غير متاحة.",
+    withoutConsents: ["أوافق على أن تحتفظ SynQ بملف طفلي والملاحظات التي أسجّلها.", "أؤكد أنني الممثل القانوني لطفلي."],
+    start: "ابدأ بدون مختص",
+    connect: "ربط مختص",
+    connectLead: "أرسل طلباً إلى مختص طفلك. تصبح الإدخالات التي سجّلتها مرئية لهذا المختص بعد تفعيل وصوله.",
+    refused: (reason: string) => `لم يقبل المختص الطلب${reason ? `: ${reason}` : ""}. تتابع بدون مختص.`,
+    back: "رجوع",
+    endConfirm: "إنهاء مساحة طفلك نهائياً؟ لا يمكن إعادة فتحها: ستحتاج إلى البدء من جديد. تبقى البيانات المسجّلة في ملف طفلك.",
+    nobody: "لم يُبلَّغ أي مختص. إذا كان طفلك في خطر الآن، اتصل بأرقام الطوارئ الآن.",
+    noteLabel: "ملاحظة لنفسك", noteHint: "اختياري. ما الذي حدث، بكلماتك.", noteTodo: "اكتب ملاحظة عن هذا الأسبوع", signs: "علامات إنذار تعرفها (سطر لكل علامة)",
+    prompt: { label: "للتذكّر", starter: "للتذكّر: " },
+    safetyLead: "أعدّها مع الأشخاص الذين تثق بهم. لا تتصل SynQ بأحد نيابةً عنك أبداً.", safetyClinic: "أرقام اخترتها",
+    resources: "من SynQ", orientationSafety: "الأمان: اتصل برقم الطوارئ الآن.",
+    denied: "لم تفعّل SynQ هذا لعائلتك.",
   },
   addChild: {
     title: "أضف طفلك",
@@ -436,6 +499,13 @@ const ar: FamilyCopy = {
     errors: { adult: "هذا الشخص يبلغ 18 عاماً أو أكثر: يُنشئ حسابه الخاص.", required: "يرجى إدخال الاسم وتاريخ الميلاد." },
   },
   relationship: { MOTHER: "الأم", FATHER: "الأب", LEGAL_GUARDIAN: "الوصي القانوني", OTHER_CAREGIVER: "مقدّم رعاية آخر" },
+  orientation: {
+    title: "أسئلة عن طفلك", lead: "أجب عن كل سؤال عن طفلك. النتيجة مؤشر تناقشه مع مختص. وليست تشخيصاً.",
+    scale: ["لا على الإطلاق", "قليلاً", "غالباً", "غالباً جداً"], submit: "عرض المؤشر", incomplete: "أجب عن كل سؤال لعرض المؤشر.",
+    last: (date: string) => `آخر إجابة ${date}`, indication: "مؤشر، وليس تشخيصاً",
+    signals: { ADHD: "الانتباه والنشاط", BIPOLAR: "تقلّبات المزاج", PSYCHOSIS: "تجارب غير معتادة", SAFETY: "الأمان: تواصل مع فريق الرعاية أو رقم الطوارئ الآن" } as Record<string, string>,
+    none: "لا يوجد مؤشر بعد.", error: "لم تُحفظ إجاباتك. حاول مجدداً.",
+  },
   submit: {
     title: "إرسال الطلب إلى المختص",
     clinicianEmail: "البريد الإلكتروني لمختص طفلك على SynQ",
@@ -526,7 +596,7 @@ const ar: FamilyCopy = {
     CALM_EVENING: { title: "فعّل وضع الهدوء قبل النوم بساعة", body: "رتّب الألعاب الظاهرة، خفّف الإضاءة وتحدّث بصوت منخفض." },
     SLEEP_WIND_DOWN: { title: "ابدأ التهدئة في وقت أبكر", body: "إضاءة دافئة وخافتة، بلا شاشات قبل النوم، ونفس روتين النوم." },
   },
-  audio: { title: "أصوات مهدّئة", none: "لا يوجد صوت متاح لهذا المسار بعد." },
+  audio: { title: "أصوات مهدّئة", none: "لا يوجد صوت متاح لهذا المسار بعد.", unavailable: "الأصوات غير متاحة الآن." },
   fatigue: { title: "أنت تتحمل الكثير", body: "خذ دقيقتين لنفسك. دعمك واقتراحاتك على بُعد لمسة.", breathe: "تنفّس لمدة دقيقتين", resources: "دعم لي", later: "ليس اليوم" },
   report: {
     title: "التقرير السريري", period: "الفترة", days: (n: number) => `${n} يوماً`, print: "طباعة أو حفظ PDF",
@@ -701,8 +771,21 @@ const ar: FamilyCopy = {
     alerting: "جارٍ الإرسال…", alerted: "أُرسلت الرسالة إلى المختص. إذا كان هناك خطر الآن، اتصل برقم الطوارئ.",
     notDelivered: "لم يستلمها أي مختص. اتصل بفريق الرعاية أو برقم الطوارئ.",
     offline: "لم تُرسل: تحقق من الاتصال. اتصل برقم الطوارئ إذا كان أحد في خطر.",
+    noClinician: "لم يُبلَّغ أي مختص: لا أحد يتابع طفلك على SynQ. إذا كان أحد في خطر، اتصل بأرقام الطوارئ الآن.",
+    alertUnavailable: "تنبيه المختص غير متاح الآن. إذا كان أحد في خطر، اتصل بأرقام الطوارئ المعروضة أعلاه.",
   },
   sound: { play: "تشغيل الضوضاء البنية", pause: "إيقاف الضوضاء البنية", volume: "مستوى الصوت" },
+  routine: {
+    title: "روتين اليوم", lead: "خطوات قصيرة لليوم، مختارة مما لاحظته. ضع علامة على كل خطوة عند إنجازها.",
+    empty: "سجّل ملاحظة اليوم لتظهر خطوات الروتين لطفلك.", done: "تم", notDone: "لم تُنجز بعد", saveError: "تعذّر حفظ هذه الخطوة. حاول مرة أخرى.",
+    calmCare: "إذا استمر قصر النوم مع طاقة مرتفعة، تواصل مع فريق رعاية طفلك.",
+    slots: { MORNING: "الصباح", HOMEWORK: "الواجب", TRANSITION: "بين الأنشطة", BEDTIME: "وقت النوم" } satisfies Record<RoutineSlot, string>,
+    steps: {
+      morning_start: "ابدأ الصباح بالخطوة الأولى نفسها", homework_short: "الواجب في فترة قصيرة واحدة", activity_change_reset: "استراحة قصيرة عند تغيّر النشاط",
+      bedtime_wind_down: "تهدئة قبل النوم بالترتيب نفسه كل ليلة", morning_minimum: "الضروري فقط هذا الصباح", bedtime_early: "حافظ على وقت نوم ثابت وهادئ",
+      low_stimulation_start: "بداية هادئة بخيارات قليلة", quiet_space: "وفّر مكاناً هادئاً وابقَ قريباً", calm_bedtime: "نوم هادئ مع إضاءة خافتة",
+    } as Record<string, string>,
+  },
   denied: "لم يفعّل فريق الرعاية هذا لعائلتك.",
   notActive: "هذه المساحة غير مفتوحة. تحقق من حالة الطلب في الصفحة الرئيسية.",
   loading: "جارٍ التحميل…", retry: "إعادة المحاولة", error: "حدث خطأ.",

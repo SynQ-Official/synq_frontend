@@ -9,14 +9,20 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { LANGUAGE_STORAGE_KEY, LEGACY_LANGUAGE_STORAGE_KEY, copy, getDirection, normalizeLanguage, type Lang } from "@/lib/i18n/config";
-import { isLocalizedPath, localizedPath, splitLangPrefix } from "@/lib/i18n/routing";
+import { usePathname } from "next/navigation";
+import { LANGS, LANGUAGE_STORAGE_KEY, LEGACY_LANGUAGE_STORAGE_KEY, SITE_LANGS, copy, getDirection, normalizeSiteLanguage, type Lang, type SiteLang } from "@/lib/i18n/config";
+import { hasTwin, isLocalizedPath, localizedPath, splitLangPrefix } from "@/lib/i18n/routing";
 
 type LanguageContextValue = {
+  /** The app's language (API, dates, app dictionaries): never French, which reads as English there. */
   language: Lang;
-  setLanguage: (language: Lang) => void;
+  /** The language this page shows: French on a public page that has a French version, else `language`. */
+  siteLanguage: SiteLang;
+  /** The options the language switcher offers on this page. */
+  languages: typeof SITE_LANGS;
+  setLanguage: (language: SiteLang) => void;
   direction: "ltr" | "rtl";
-  dictionary: (typeof copy)[Lang];
+  dictionary: (typeof copy)[SiteLang];
 };
 
 const STORAGE_KEY = LANGUAGE_STORAGE_KEY;
@@ -33,7 +39,7 @@ function readStoredLanguage(): string | null {
   }
 }
 
-function writeLanguageCookie(language: Lang) {
+function writeLanguageCookie(language: SiteLang) {
   document.cookie = `${STORAGE_KEY}=${language}; path=/; max-age=${COOKIE_MAX_AGE}; samesite=lax`;
   // legacy: expire the pre-rename cookie (remove after 2026-12-22)
   document.cookie = `${LEGACY_LANGUAGE_STORAGE_KEY}=; path=/; max-age=0; samesite=lax`;
@@ -55,9 +61,9 @@ export function LanguageProvider({
   routeLanguage = null,
 }: {
   children: ReactNode;
-  initialLanguage?: Lang;
-  /** Set on public pages, whose URL fixes the language (/mira English, /ar/mira Arabic). */
-  routeLanguage?: Lang | null;
+  initialLanguage?: SiteLang;
+  /** Set on public pages, whose URL fixes the language (/mira English, /ar/mira Arabic, /fr/mira French). */
+  routeLanguage?: SiteLang | null;
 }) {
   // A localized URL wins over an older stored choice, before the first client snapshot is read.
   useState(() => {
@@ -73,12 +79,16 @@ export function LanguageProvider({
   // The server renders `initialLanguage` (from the cookie); the client keeps localStorage as its source of truth.
   const getSnapshot = useCallback(() => {
     const stored = readStoredLanguage();
-    return stored === null ? initialLanguage : normalizeLanguage(stored);
+    return stored === null ? initialLanguage : normalizeSiteLanguage(stored);
   }, [initialLanguage]);
 
-  const language = useSyncExternalStore(subscribeToLanguageChange, getSnapshot, () => initialLanguage);
+  const saved = useSyncExternalStore(subscribeToLanguageChange, getSnapshot, () => initialLanguage);
+  // The proxy rewrites /fr/mira to /mira: either form names the same public page.
+  const onFrenchPage = hasTwin(splitLangPrefix(usePathname() ?? "").path, "fr");
+  const language: Lang = saved === "fr" ? "en" : saved;
+  const siteLanguage: SiteLang = saved === "fr" && onFrenchPage ? "fr" : language;
 
-  const setLanguage = useCallback((nextLanguage: Lang) => {
+  const setLanguage = useCallback((nextLanguage: SiteLang) => {
     try {
       window.localStorage.setItem(STORAGE_KEY, nextLanguage);
     } catch {
@@ -87,7 +97,7 @@ export function LanguageProvider({
     writeLanguageCookie(nextLanguage);
     // A public page has one URL per language: switching opens its twin, so the address and the content always agree.
     const { lang, path } = splitLangPrefix(window.location.pathname);
-    if (isLocalizedPath(path) && lang !== nextLanguage) {
+    if (isLocalizedPath(path) && lang !== nextLanguage && localizedPath(path, nextLanguage) !== window.location.pathname) {
       window.location.assign(localizedPath(path, nextLanguage) + window.location.search + window.location.hash);
       return;
     }
@@ -115,18 +125,20 @@ export function LanguageProvider({
   }, [routeLanguage]);
 
   useEffect(() => {
-    // Short tag on <html> ("en", "ar"): the product serves the UAE and Tunisia, not only the US.
-    document.documentElement.lang = language;
-    document.documentElement.dir = getDirection(language);
+    // Short tag on <html> ("en", "ar", "fr"): the product serves the UAE and Tunisia, not only the US.
+    document.documentElement.lang = siteLanguage;
+    document.documentElement.dir = getDirection(siteLanguage);
     // Keep the cookie aligned for visitors whose preference predates the cookie.
-    if (language !== initialLanguage) writeLanguageCookie(language);
-  }, [language, initialLanguage]);
+    if (saved !== initialLanguage) writeLanguageCookie(saved);
+  }, [siteLanguage, saved, initialLanguage]);
 
   const value = {
     language,
+    siteLanguage,
+    languages: onFrenchPage ? SITE_LANGS : LANGS,
     setLanguage,
-    direction: getDirection(language),
-    dictionary: copy[language],
+    direction: getDirection(siteLanguage),
+    dictionary: copy[siteLanguage],
   };
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

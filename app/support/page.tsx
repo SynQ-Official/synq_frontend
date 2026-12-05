@@ -11,11 +11,11 @@ import { requestLanguage } from "@/lib/server/request-language";
 /** The description promises what the FAQ answers on the page (rendered in the HTML, not only after a click). */
 const SEO: Record<Lang, { title: string; description: string }> = {
   en: {
-    title: "Help and support for your account and privacy",
+    title: "Help and FAQ: privacy, journal and urgent cases",
     description: "Questions about SynQ, your privacy or your account. Answers on who sees your journal, and what to do in an urgent situation.",
   },
   ar: {
-    title: "المساعدة والدعم لحسابك وخصوصيتك",
+    title: "الأسئلة الشائعة: الخصوصية والمفكرة والحالات العاجلة",
     description: "أسئلة عن SynQ أو خصوصيتك أو حسابك. إجابات عمّن يرى مفكرتك، وما تفعله في موقف عاجل.",
   },
 };

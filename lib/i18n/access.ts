@@ -89,7 +89,7 @@ const en: AccessCopy = {
     clinicians: { title: "Are you a clinician?", link: "Apply for access" },
   },
   clinic: {
-    seoTitle: "Apply as a clinician",
+    seoTitle: "Apply as a clinician: ADHD and bipolar follow-up",
     seoDescription: "Licensed clinicians in the UAE and Tunisia can apply to use SynQ with their patients. The SynQ team reviews every application and replies by e-mail.",
     eyebrow: "For clinicians",
     title: "Apply as a clinician",
@@ -173,7 +173,7 @@ const ar: AccessCopy = {
     clinicians: { title: "هل أنت مختص؟", link: "قدّم طلب انضمام" },
   },
   clinic: {
-    seoTitle: "قدّم طلب انضمام كمختص",
+    seoTitle: "طلب انضمام المختصين: متابعة فرط الحركة وثنائي القطب",
     seoDescription: "يمكن للمختصين المرخّصين في الإمارات وتونس التقدّم لاستخدام SynQ مع مرضاهم. يراجع فريق SynQ كل طلب ويرد بالبريد الإلكتروني.",
     eyebrow: "للمختصين",
     title: "قدّم طلب انضمام كمختص",

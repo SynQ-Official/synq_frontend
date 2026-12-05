@@ -68,6 +68,27 @@ describe("miraResultSchema", () => {
   });
 });
 
+describe("miraTurnSchema safety levels", () => {
+  const turn = {
+    assistant_message: "Tell me more.",
+    chapter: "MORNING",
+    chapter_progress: 0.2,
+    assessment_complete: false,
+    language: "en",
+    options: [],
+  };
+
+  it("accepts routine, urgent and needs_clarification", () => {
+    for (const level of ["routine", "urgent", "needs_clarification"] as const) {
+      expect(miraTurnSchema.parse({ ...turn, safety: { level, flags: [] } }).safety.level).toBe(level);
+    }
+  });
+
+  it("refuses an unknown safety level", () => {
+    expect(miraTurnSchema.safeParse({ ...turn, safety: { level: "maybe", flags: [] } }).success).toBe(false);
+  });
+});
+
 describe("miraTurnSchema", () => {
   it("turns null options into an empty list and an unknown chapter into undefined", () => {
     const parsed = miraTurnSchema.parse({

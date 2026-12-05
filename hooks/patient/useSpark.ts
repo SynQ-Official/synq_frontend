@@ -18,7 +18,7 @@ function failureOf(error: unknown): SparkFailure {
 }
 
 /**
- * Spark, the ADHD task assistant. One shared view (the Spark page and the home section read the same
+ * Spark, the daily task assistant. One shared view (the Spark page and the home section read the same
  * cache), every action answers with the whole updated view, and taps that only change one task (finish,
  * tick a step) show at once and are confirmed by the answer.
  */

@@ -2,9 +2,13 @@
 
 import { useCallback, useState } from "react";
 import { ApiError } from "@/lib/api/client";
-import { checkinsApi, type CheckinInput, type CheckinSchedule, type CheckinScheduleInput } from "@/lib/api/patient";
-import type { Checkin, DailyReport, GoalStatus } from "@/lib/api/patient-types";
-import { currentStreak, localDay } from "@/lib/patient/format";
+import { careApi, checkinsApi, sparkApi, type CheckinInput, type CheckinSchedule, type CheckinScheduleInput } from "@/lib/api/patient";
+import type { Checkin, DailyReport, GoalStatus, MedicationIntake } from "@/lib/api/patient-types";
+import { saveCheckinThenSpark } from "@/lib/patient/checkin-spark";
+import { intakesOn } from "@/lib/patient/checkin-repeat";
+import { addDaysLocal, localDay } from "@/lib/patient/format";
+import type { SupportAnswer } from "@/lib/patient/support";
+import { usePatient } from "@/hooks/patient/usePatient";
 import { invalidatePatientData, usePatientResource } from "@/hooks/usePatientResource";
 
 /** Today's check-in, or null when the patient has not checked in yet. */
@@ -24,15 +28,13 @@ export async function saveCheckinSchedule(input: CheckinScheduleInput): Promise<
   return data;
 }
 
-/** The last `days` check-ins, oldest first, plus the streak they imply. */
+/** The last `days` check-ins, oldest first. */
 export function useCheckinHistory(days = 30) {
   const to = new Date();
   const from = new Date();
   from.setDate(to.getDate() - (days - 1));
   const range = { from: localDay(from), to: localDay(to) };
-  const resource = usePatientResource<Checkin[]>(`checkins:list:${range.from}:${range.to}`, async (signal) => (await checkinsApi.list(range, signal)).data);
-  const streak = resource.data ? currentStreak(resource.data.map((row) => row.date)) : 0;
-  return { ...resource, streak };
+  return usePatientResource<Checkin[]>(`checkins:list:${range.from}:${range.to}`, async (signal) => (await checkinsApi.list(range, signal)).data);
 }
 
 /** The patient's own check-in report for a calendar month (built by the longitudinal service). */
@@ -44,18 +46,21 @@ export function useMonthlyCheckinReport(year: number, month: number) {
   );
 }
 
+/**
+ * A crisis answer opens Crisis Mode from the API client (lib/api/patient.ts), so no caller has to handle it. After a
+ * saved check-in, Spark is re-planned from here (not from a mounted view), so it runs whatever screen is showing.
+ */
 export function useSubmitCheckin() {
   const [isSubmitting, setSubmitting] = useState(false);
   const [error, setError] = useState<ApiError | Error | null>(null);
+  const { profile } = usePatient();
+  const track = profile.track;
 
-  const submit = useCallback(async (input: CheckinInput): Promise<Checkin | null> => {
+  const attempt = useCallback(async (save: () => Promise<{ checkin: Checkin; support: SupportAnswer | null }>) => {
     setSubmitting(true);
     setError(null);
     try {
-      const { data } = await checkinsApi.create({ ...input, date: localDay() });
-      invalidatePatientData("checkins");
-      invalidatePatientData("reports");
-      return data;
+      return await save();
     } catch (caught) {
       setError(caught instanceof Error ? caught : new Error("Request failed"));
       return null;
@@ -64,7 +69,50 @@ export function useSubmitCheckin() {
     }
   }, []);
 
-  return { submit, isSubmitting, error, clearError: () => setError(null) };
+  const submit = useCallback((input: CheckinInput) => attempt(async () => {
+    const { checkin, support } = await saveCheckinThenSpark({ ...input, date: localDay() }, track, {
+      create: checkinsApi.create,
+      invalidate: invalidatePatientData,
+      replan: sparkApi.replan,
+    });
+    return { checkin, support };
+  }), [attempt, track]);
+
+  /** "Same as yesterday": the server copies yesterday's four values. Goals and medication are never copied. */
+  const repeatYesterday = useCallback(() => attempt(async () => {
+    const { checkin, support } = await saveCheckinThenSpark({ date: localDay() }, track, {
+      create: ({ date }) => checkinsApi.repeatYesterday(date),
+      invalidate: invalidatePatientData,
+      replan: sparkApi.replan,
+    });
+    return { checkin, support };
+  }), [attempt, track]);
+
+  return { submit, repeatYesterday, isSubmitting, error, clearError: () => setError(null) };
+}
+
+/**
+ * Today's dose logs. The API reads UTC days, so yesterday..tomorrow is read and kept to the local day. Under "care:intakes",
+ * so a logged dose refreshes it.
+ */
+export function useTodayDoses() {
+  const day = localDay();
+  return usePatientResource<MedicationIntake[]>(`care:intakes:today:${day}`, async (signal) => {
+    const range = { from: localDay(addDaysLocal(new Date(), -1)), to: localDay(addDaysLocal(new Date(), 1)) };
+    return intakesOn((await careApi.intakes(range, signal)).data, day);
+  }, { staleMs: 15_000 });
+}
+
+/**
+ * Today's status beyond the check-in: whether "Same as yesterday" is offered (the server's rule), and the day of the last
+ * earlier check-in (null when first-ever, undefined when unknown). Under "checkins", so a saved check-in refreshes it.
+ */
+export function useTodayStatus() {
+  const day = localDay();
+  return usePatientResource<{ canRepeatYesterday: boolean; lastCheckinDate: string | null | undefined }>(`checkins:status:${day}`, async (signal) => {
+    const status = await checkinsApi.today(day, signal);
+    return { canRepeatYesterday: status.canRepeatYesterday === true, lastCheckinDate: status.lastCheckinDate };
+  });
 }
 
 /** Resolve one of today's goals (COMPLETED / PARTIAL / MISSED, or back to PENDING). */

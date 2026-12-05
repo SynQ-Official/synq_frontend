@@ -3,7 +3,8 @@ import type { Lang } from "@/lib/i18n/config";
 export type MiraChapter = "MORNING" | "MIDDAY" | "EVENING" | "INNER_VOICE" | "COMPLETE" | "SAFETY";
 
 export type MiraSafety = {
-  level: "routine" | "urgent";
+  /** `needs_clarification`: Mira is asking what the visitor meant. It does not open Crisis Mode. */
+  level: "routine" | "urgent" | "needs_clarification";
   flags: string[];
 };
 

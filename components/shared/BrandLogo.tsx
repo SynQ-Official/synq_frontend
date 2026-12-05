@@ -26,12 +26,12 @@ export function BrandLogo({ size = "md", href = "/", className, priority = true 
   const content = (
     <>
       <Image
-        src="/assets/logo.svg"
+        src="/assets/logo-512.png"
         // The home link carries its own aria-label; the alt still names the logo for crawlers and image search.
         alt={`${BRAND.name} logo`}
         aria-hidden={href ? true : undefined}
         width={512}
-        height={512}
+        height={384}
         priority={priority}
         className={cn("shrink-0 select-none object-contain", SIZES[size].mark)}
       />

@@ -28,6 +28,8 @@ export function readWellbeing(key: WellbeingKey, checkin: Checkin | null): Wellb
   if (!checkin) return { key, value: null, display: "—" };
   if (key === "sleep") return { key, value: sleepScore(checkin.sleepHours), display: `${Math.round(checkin.sleepHours * 10) / 10}h` };
   const level = checkin[key];
+  // A focus-less check-in (repair mode) shows the measure as not answered, never as 0.
+  if (level === null) return { key, value: null, display: "—" };
   return { key, value: ringValue(level), display: `${level}/5` };
 }
 

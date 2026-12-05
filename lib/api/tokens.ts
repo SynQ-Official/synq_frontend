@@ -1,5 +1,6 @@
 "use client";
 
+import { resetCrisis } from "@/lib/patient/crisis-store";
 import { migrateLegacyKeys } from "@/lib/storage/migrate-keys";
 
 /**
@@ -14,6 +15,8 @@ import { migrateLegacyKeys } from "@/lib/storage/migrate-keys";
 const USER_KEY = "synq_user";
 /** The last loaded profile (see lib/patient/profile-cache.ts); it never outlives the session. */
 export const PROFILE_CACHE_KEY = "synq_profile_cache";
+/** Base of the per-patient safety plan cache (`synq_safety_plan:<userId>`), see lib/patient/safety-plan.ts. */
+export const SAFETY_PLAN_CACHE_KEY = "synq_safety_plan";
 /** The last account that signed in on this device (an id, not a secret): a different id arriving means the device changed hands. */
 const OWNER_KEY = "synq_device_owner";
 /** Keys of the old localStorage sessions and of retired features: removed on first load, so nothing stale is left lying in storage. */
@@ -43,8 +46,10 @@ const LEGACY_KEYS = [
 const PATIENT_DATA_PREFIXES = [
   PROFILE_CACHE_KEY,
   "synq_journal_draft",
+  "synq_dictation_consent", // `:<userId>` → the patient's voice-dictation consent (lib/patient/dictation-consent.ts)
   "synq-mira-session:", // `:<userId>:<chatId>` → the open Mira conversation's id (the conversation itself lives server-side)
   "synq-visitor-name", // `:<userId>` → the first name typed to Mira (sessionStorage)
+  `${SAFETY_PLAN_CACHE_KEY}:`, // `:<userId>` → the trusted contact and instructions Crisis Mode reads (lib/patient/safety-plan.ts)
   "mira:last-attempt-notice:", // sessionStorage
   // legacy: pre-rename data still on a device, cleared on sign-out too (remove after 2026-12-22)
   "vitamind_journal_draft",
@@ -65,6 +70,8 @@ export type AuthTokens = {
 export type SessionState = boolean | null;
 
 let accessToken: string | null = null;
+/** The user of this tab's access token. Not read from localStorage: another tab may have signed someone else in since. */
+let sessionUserId: string | null = null;
 let state: SessionState = null;
 const listeners = new Set<() => void>();
 
@@ -94,6 +101,11 @@ if (typeof window !== "undefined") {
 export function patientKey(base: string): string | null {
   const id = getSessionUser()?.id;
   return id ? `${base}:${id}` : null;
+}
+
+/** `base:<userId>` for the user of this tab's own session; `null` when this tab holds no session. Per-tab data uses this. */
+export function sessionKey(base: string): string | null {
+  return sessionUserId ? `${base}:${sessionUserId}` : null;
 }
 
 /**
@@ -170,12 +182,16 @@ export function isAuthenticated() {
 
 export function saveTokens(tokens: AuthTokens) {
   accessToken = tokens.access_token;
+  if (tokens.user?.id) sessionUserId = tokens.user.id;
   if (tokens.user && typeof window !== "undefined") {
     try {
       // A different patient than the last one on this device (e.g. the previous session simply expired): nothing of
       // theirs may carry over. The same patient coming back keeps their draft and preferences.
       const owner = window.localStorage.getItem(OWNER_KEY);
-      if (tokens.user.id && owner && owner !== tokens.user.id) purgePatientData();
+      if (tokens.user.id && owner && owner !== tokens.user.id) {
+        purgePatientData();
+        resetCrisis(); // a crisis and its in-flight reports belong to the previous patient
+      }
       if (tokens.user.id) window.localStorage.setItem(OWNER_KEY, tokens.user.id);
       window.localStorage.setItem(USER_KEY, JSON.stringify(tokens.user));
     } catch {
@@ -188,9 +204,14 @@ export function saveTokens(tokens: AuthTokens) {
 
 /** Forget the session in this tab. (The cookie itself is cleared by the server: logout, or a failed refresh.) */
 export function clearTokens() {
+  // This tab's user, or (no session in memory: a reload with an expired cookie, or after markSignedOut) the stored user, read before it is removed.
+  const planKey = sessionKey(SAFETY_PLAN_CACHE_KEY) ?? patientKey(SAFETY_PLAN_CACHE_KEY);
   accessToken = null;
+  sessionUserId = null;
+  resetCrisis(); // every end of a patient session (sign-out, refused refresh) drops the crisis and its in-flight reports
   if (typeof window !== "undefined") {
     try {
+      if (planKey) window.localStorage.removeItem(planKey);
       window.localStorage.removeItem(USER_KEY);
       window.localStorage.removeItem(PROFILE_CACHE_KEY);
     } catch {
@@ -204,5 +225,6 @@ export function clearTokens() {
 /** Marks a reload that found no usable session (no cookie, or the network was down) without touching the cookie. */
 export function markSignedOut() {
   accessToken = null;
+  sessionUserId = null;
   setState(false);
 }

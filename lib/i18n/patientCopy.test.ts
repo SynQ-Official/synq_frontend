@@ -36,6 +36,22 @@ describe("patient copy added for the care relationships and the data section", (
   });
 });
 
+describe("journal privacy copy", () => {
+  it("new strings exist in en and ar", () => {
+    for (const lang of ["en", "ar"] as const) {
+      const share = patientCopy[lang].journal.share;
+      for (const key of ["title", "full", "fullSome", "excerpts", "excerptsSome", "mixed", "mixedSome", "off", "noClinician", "loading", "privateNote", "privateAlert"] as const) {
+        expect(share[key].trim().length, `${lang}.journal.share.${key}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("no copy says private entries are never analysed", () => {
+    expect(JSON.stringify(patientCopy)).not.toMatch(/never analy/i);
+    expect(JSON.stringify(patientCopy)).not.toMatch(/لا تُحلَّل أبدًا|لن تُحلَّل أبدًا/);
+  });
+});
+
 describe("accountAccessCopy.adultConsent", () => {
   it("has the same keys in English and Arabic, and the same number of points", () => {
     expect(keyPaths(accountAccessCopy.ar.adultConsent).sort()).toEqual(keyPaths(accountAccessCopy.en.adultConsent).sort());

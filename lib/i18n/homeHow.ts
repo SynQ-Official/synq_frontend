@@ -1,4 +1,4 @@
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 
 /** Copy for the home page's "How it works" steps. */
 type Pair = readonly [title: string, line: string];
@@ -7,7 +7,7 @@ export type HomeHowCopy = {
   how: { rail: string; eyebrow: string; titleA: string; titleB: string; intro: string; steps: readonly Pair[] };
 };
 
-export const homeHowCopy: Record<Lang, HomeHowCopy> = {
+export const homeHowCopy: Record<SiteLang, HomeHowCopy> = {
   en: {
     how: {
       rail: "How it works",
@@ -33,6 +33,20 @@ export const homeHowCopy: Record<Lang, HomeHowCopy> = {
         ["أنشئ حسابك وتعرّف على ميرا", "يسجّل البالغون بأنفسهم. ترشدك ميرا في استبيان توجيهي مدته دقيقتان لفرط الحركة وتشتت الانتباه والاضطراب ثنائي القطب والذهان. وهو ليس تشخيصاً."],
         ["تابع أيامك مع لومينا", "تسجيل يومي في 30 ثانية للمزاج والطاقة والتركيز والتوتر والنوم، مع مفكرة تتحكم أنت بمشاركتها."],
         ["اربط مختصك متى اخترت", "أنت من يقرر ما تتم مشاركته. وكل قرار سريري يتخذه مختص مرخَّص."],
+      ],
+    },
+  },
+  fr: {
+    how: {
+      rail: "Fonctionnement",
+      eyebrow: "Comment ça marche",
+      titleA: "Trois étapes,",
+      titleB: "à votre rythme.",
+      intro: "Ce qui se passe après la création de votre compte.",
+      steps: [
+        ["Créez votre compte et rencontrez Mira", "Les adultes s'inscrivent eux-mêmes. Mira vous guide dans un questionnaire d'orientation de 2 minutes sur le TDAH, le trouble bipolaire et la psychose. Ce n'est pas un diagnostic."],
+        ["Suivez vos journées avec Lumina", "Un point quotidien de 30 secondes sur l'humeur, l'énergie, la concentration, le stress et le sommeil, plus un journal dont vous contrôlez le partage."],
+        ["Reliez votre clinicien quand vous le souhaitez", "Vous décidez de ce qui est partagé. Un professionnel de santé habilité prend chaque décision clinique."],
       ],
     },
   },

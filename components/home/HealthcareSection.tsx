@@ -20,7 +20,7 @@ const ICONS = [Stethoscope, Lock, ShieldAlert] as const;
  * a serious case always reaches a human. The full trust pillars live on /privacy.
  */
 export const HealthcareSection = () => {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   const copy = healthcareCopy[language];
 
   return (

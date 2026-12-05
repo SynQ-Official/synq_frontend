@@ -3,6 +3,7 @@ import { ROUTES } from "@/lib/config/routes";
 import { SITE } from "@/lib/config/site";
 import { agentPagesCopy } from "@/lib/i18n/agents";
 import { copy } from "@/lib/i18n/config";
+import { CONDITION_SLUGS, conditionsCopy } from "@/lib/i18n/conditions";
 import { fillHelpAnswer } from "@/lib/i18n/help";
 import { homeHowCopy } from "@/lib/i18n/homeHow";
 import { legalUi } from "@/lib/i18n/legal";
@@ -24,7 +25,7 @@ export function GET() {
     "",
     `> ${SITE.description}`,
     "",
-    `${BRAND.name} is not a diagnostic tool and not an emergency service: it supports, and never replaces, the judgment of a licensed clinician. Public pages are in English at the root URL and in Arabic (right-to-left) under /ar; the family registration page has no separate Arabic URL.`,
+    `${BRAND.name} is not a diagnostic tool and not an emergency service: it supports, and never replaces, the judgment of a licensed clinician. Public pages are in English at the root URL and in Arabic (right-to-left) under /ar.`,
     "",
     "## Products",
     "",
@@ -42,6 +43,7 @@ export function GET() {
     "## Conditions covered",
     "",
     link("Care paths", ROUTES.tracks, tracksCopy.en.seo.description),
+    ...CONDITION_SLUGS.map((slug) => link(conditionsCopy.en.pages[slug].seo.title, `${ROUTES.tracks}/${slug}`, conditionsCopy.en.pages[slug].seo.description)),
     "",
     "## Trust and support",
     "",

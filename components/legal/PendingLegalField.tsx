@@ -10,7 +10,7 @@ import { Clock3 } from "lucide-react";
  * "<label>: To be confirmed before launch". Sober on purpose, and never a guess.
  */
 export function PendingLegalField({ label, className }: { label?: string; className?: string }) {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   return (
     <span data-pending-field className={cn("inline-flex items-start gap-2 rounded-xl border border-dashed border-line-strong bg-canvas px-3 py-2 text-base leading-6 text-ink-soft", className)}>
       <Clock3 className="mt-1 size-4 shrink-0 text-ink-muted" strokeWidth={1.75} aria-hidden />

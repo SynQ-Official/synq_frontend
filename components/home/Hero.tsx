@@ -153,7 +153,7 @@ export const Hero = () => {
                             <span className="block">
                                 {/* The headline is the LCP element: it comes with the server HTML and never waits for hydration. */}
                                 <WordReveal instant>{copy.titleA}</WordReveal>
-                            </span>
+                            </span>{" "}
                             <span className="block">
                                 {lead ? (
                                     <>

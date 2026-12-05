@@ -7,7 +7,7 @@ import { EASE_OUT } from "@/lib/motion";
 import { scaleColor } from "@/lib/patient/moods";
 import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, Flame, HeartPulse, Moon, Sparkles, Target, TrendingUp, Wind, Zap, type LucideIcon } from "lucide-react";
+import { Check, HeartPulse, Moon, PencilLine, Sparkles, Target, TrendingUp, Wind, Zap, type LucideIcon } from "lucide-react";
 import { monthSeries, smoothPath } from "./chartData";
 
 const W = 240;
@@ -27,7 +27,7 @@ const RINGS: readonly { signal: number; value: number; level: 0 | 1 | 2; icon: L
 ];
 
 const SIGNAL_ICONS = [Moon, HeartPulse, Target] as const;
-const PLAN_ICONS = [Wind, Sparkles, Flame] as const;
+const PLAN_ICONS = [Wind, Sparkles, PencilLine] as const;
 
 /** One of today's rings: the stroke draws round, the number counts up. Reads the way the app's ScoreRing does. */
 export function WellbeingRing({ value, label, level, icon: Icon, delay = 0 }: { value: number; label: string; level: string; icon: LucideIcon; delay?: number }) {

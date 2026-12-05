@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { LOCALIZED_PATHS, followsSavedArabic, isLocalizedPath, localizedHref, localizedPath, splitLangPrefix } from "@/lib/i18n/routing";
+import { FR_PATHS, LOCALIZED_PATHS, followsSavedLanguage, isLocalizedPath, localizedHref, localizedPath, splitLangPrefix } from "@/lib/i18n/routing";
 import { languageAlternates } from "@/lib/config/site";
 
 describe("localized URLs", () => {
@@ -40,20 +40,20 @@ describe("localized links", () => {
 describe("saved Arabic on an English URL", () => {
   const origin = "https://synq.test";
   it("always follows on the home page", () => {
-    expect(followsSavedArabic("/", null, origin)).toBe(true);
+    expect(followsSavedLanguage("/", null, origin)).toBe(true);
   });
   it("lets a deep link opened directly stay English", () => {
-    expect(followsSavedArabic("/mira", null, origin)).toBe(false);
-    expect(followsSavedArabic("/mira", "https://www.google.com/", origin)).toBe(false);
-    expect(followsSavedArabic("/mira", "not a url", origin)).toBe(false);
+    expect(followsSavedLanguage("/mira", null, origin)).toBe(false);
+    expect(followsSavedLanguage("/mira", "https://www.google.com/", origin)).toBe(false);
+    expect(followsSavedLanguage("/mira", "not a url", origin)).toBe(false);
   });
   it("keeps the language of the page the link was followed from", () => {
-    expect(followsSavedArabic("/mira", `${origin}/ar/lumina`, origin)).toBe(true);
-    expect(followsSavedArabic("/help", `${origin}/dashboard`, origin)).toBe(true);
-    expect(followsSavedArabic("/mira", `${origin}/lumina`, origin)).toBe(false);
+    expect(followsSavedLanguage("/mira", `${origin}/ar/lumina`, origin)).toBe(true);
+    expect(followsSavedLanguage("/help", `${origin}/dashboard`, origin)).toBe(true);
+    expect(followsSavedLanguage("/mira", `${origin}/lumina`, origin)).toBe(false);
   });
   it("treats a page's own Arabic twin as the language switch, not a link", () => {
-    expect(followsSavedArabic("/privacy", `${origin}/ar/privacy`, origin)).toBe(false);
+    expect(followsSavedLanguage("/privacy", `${origin}/ar/privacy`, origin)).toBe(false);
   });
 });
 
@@ -63,5 +63,24 @@ describe("proxy matcher", () => {
     const source = readFileSync("proxy.ts", "utf8");
     for (const path of LOCALIZED_PATHS) expect(source).toContain(`"${path}"`);
     expect(source).toContain('"/ar/:path*"');
+  });
+});
+
+describe("French public pages", () => {
+  it("puts French under /fr, only for the static pages", () => {
+    expect(localizedPath("/mira", "fr")).toBe("/fr/mira");
+    expect(localizedPath("/", "fr")).toBe("/fr");
+    expect(localizedPath("/invite", "fr")).toBe("/invite");
+    expect(localizedHref("/care-paths/adhd#faq", "fr")).toBe("/fr/care-paths/adhd#faq");
+    expect(splitLangPrefix("/fr")).toEqual({ lang: "fr", path: "/" });
+    expect(splitLangPrefix("/french")).toEqual({ lang: "en", path: "/french" });
+    for (const path of FR_PATHS) expect(splitLangPrefix(localizedPath(path, "fr"))).toEqual({ lang: "fr", path });
+  });
+  it("lists fr in hreflang only where the page exists in French", () => {
+    expect(languageAlternates("/mira")).toEqual({ en: "/mira", ar: "/ar/mira", fr: "/fr/mira", "x-default": "/mira" });
+    expect(languageAlternates("/support")).not.toHaveProperty("fr");
+  });
+  it("is covered by the proxy matcher", () => {
+    expect(readFileSync("proxy.ts", "utf8")).toContain('"/fr/:path*"');
   });
 });

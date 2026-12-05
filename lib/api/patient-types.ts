@@ -33,7 +33,8 @@ export type Checkin = {
   date: string;
   mood: number;
   energy: number;
-  focus: number;
+  /** Null when the check-in was made without a focus answer (repair mode). */
+  focus: number | null;
   sleepHours: number;
   goals: CheckinGoal[];
   createdAt: string;
@@ -85,12 +86,12 @@ export type JournalEntry = {
 export type Paginated<T> = { data: T[]; meta: { page: number; limit: number; total: number; totalPages: number } };
 
 export type SeriesPoint = { date: string; value: number };
-export type InsightSignal = "MOOD_UP" | "MOOD_DOWN" | "GOALS_UP" | "GOALS_DOWN" | "STREAK" | "CONSISTENT" | "SPARSE";
+export type InsightSignal = "MOOD_UP" | "MOOD_DOWN" | "GOALS_UP" | "GOALS_DOWN" | "CONSISTENT" | "SPARSE";
 
 export type JournalInsights = {
   range: { from: string; to: string; days: number };
   confidence: Confidence;
-  totals: { entries: number; activeDays: number; currentStreak: number; longestStreak: number; consistency: number };
+  totals: { entries: number; activeDays: number; consistency: number };
   mood: { average: number | null; trend: Trend; delta: number | null; series: SeriesPoint[] };
   goals: { average: number | null; trend: Trend; delta: number | null; series: SeriesPoint[] };
   emotions: { emotion: string; count: number; share: number }[];
@@ -224,6 +225,16 @@ export type SecureMessage = { id: string; senderRole: "PATIENT" | "CLINICIAN" | 
 /** The API's own reminder that messaging is not watched around the clock (its `text` is English: the app shows its own wording). */
 export type MessagingNotice = { monitored24x7: boolean; text: string; emergencyNumber: string | null };
 export type UrgentSupport = { level: string; emergencyResources: string[] };
+
+/** The trusted person a patient names for a crisis (`GET/PUT /me/safety-plan`). `phone` is dialable (3 digits at least). */
+export type TrustedContact = { name: string; phone: string; relation: string | null };
+/** The patient's safety plan: the trusted contact, the clinician's written instructions and the calm sound (null when none). */
+export type SafetyPlan = {
+  trustedContact: TrustedContact | null;
+  instructions: string | null;
+  instructionsUpdatedAt: string | null;
+  audio: { id: string; labelEn: string; labelAr: string; url: string } | null;
+};
 export type Conversation = { notice: MessagingNotice; messages: SecureMessage[] };
 
 /** How far an SOS got towards a person (backend-owned, additive; absent from older APIs). NOTIFICATION_DISPATCHED is an in-app notice on record, not a read or a reply. */
@@ -339,8 +350,16 @@ export type LibraryRecommendation =
 
 export type LibraryEventType = "OPENED" | "SAVED" | "USEFUL" | "SOMEWHAT_USEFUL" | "DISMISSED" | "NOT_USEFUL";
 
-// ── Spark (ADHD task assistant) ───────────────────────────────────────────────
+// ── Spark (daily task assistant) ──────────────────────────────────────────────
 
+/** The tracks Spark is offered to. Any other track gets no Spark (the API answers 403 SPARK_TRACK_REQUIRED). */
+export const SPARK_TRACKS: readonly PatientTrack[] = ["ADHD", "BIPOLAR", "SCHIZOPHRENIA"];
+export function hasSpark(track: string | undefined): boolean {
+  return (SPARK_TRACKS as readonly string[]).includes(track ?? "");
+}
+
+export type SparkGuardMode = "NORMAL" | "LOW_ENERGY" | "CALM";
+export type SparkSuggestion = "TAKE_MEDICATION" | "DRINK_WATER" | "SHORT_WALK" | "REST" | "BREATHE" | "DIM_LIGHTS";
 export type SparkBucket = "now" | "today" | "later";
 export type SparkStep = { text: string; done: boolean };
 export type SparkTask = {
@@ -365,6 +384,8 @@ export type SparkView = {
   notes: string[];
   capacity: { mode: "gentle" | "steady" | "strong"; confidence: "low" | "medium" | "high"; sprintMin: number; breakMin: number; dailyBudgetMin: number; maxToday: number; peakHours: number[] } | null;
   safety: { needsSupport: boolean; message: string | null; emergencyResources: string[] } | null;
+  /** From the check-in read at server time: CALM hides the plan and the timer; LOW_ENERGY keeps one task. */
+  guard: { mode: SparkGuardMode; suggestions: SparkSuggestion[] };
   tasks: SparkTask[];
   doneToday: { id: string; title: string; completedAt: string }[];
   stats: { openToday: number; doneToday: number; focusRoundsToday: number; focusMinutesToday: number };

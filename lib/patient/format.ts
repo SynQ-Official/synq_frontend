@@ -54,16 +54,3 @@ export function dayPart(date: Date = new Date()): DayPart {
   if (hour >= 17 && hour < 22) return "evening";
   return "night";
 }
-
-/** Consecutive days with a record, ending today (or yesterday while today is still open). */
-export function currentStreak(days: string[], today: Date = new Date()): number {
-  const set = new Set(days.map((d) => d.slice(0, 10)));
-  const cursor = new Date(today);
-  if (!set.has(localDay(cursor))) cursor.setDate(cursor.getDate() - 1);
-  let streak = 0;
-  while (set.has(localDay(cursor))) {
-    streak += 1;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  return streak;
-}

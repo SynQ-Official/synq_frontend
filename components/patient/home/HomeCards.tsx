@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  Activity, BatteryMedium, Brain, Check, ChevronRight, Clock, Flame, HeartPulse,
+  Activity, BatteryMedium, Brain, CalendarDays, Check, ChevronRight, Clock, HeartPulse,
   Link2, Moon, Target, TrendingUp, Wind, Zap,
 } from "lucide-react";
 import { ErrorState, GlassCard, SectionTitle, Skeleton } from "@/components/patient/ui/primitives";
@@ -25,7 +25,7 @@ import { scaleColor } from "@/lib/patient/moods";
 import { cn } from "@/lib/utils";
 
 const DIM_ICON: Record<WellbeingKey | "consistency", typeof Activity> = {
-  mood: HeartPulse, energy: Zap, sleep: Moon, focus: Target, consistency: Flame,
+  mood: HeartPulse, energy: Zap, sleep: Moon, focus: Target, consistency: CalendarDays,
 };
 
 const EXERCISE_ICON: Record<Exercise["type"], typeof Activity> = {
@@ -253,51 +253,6 @@ export function PlanCard() {
           active ? complete({ exerciseId: active.exercise.id, assignmentId: active.assignmentId, durationSeconds }) : undefined
         }
       />
-    </GlassCard>
-  );
-}
-
-/** A quiet strip that turns the streak into encouragement, with the last seven days as a row of dots (oldest first). */
-export function ProgressStrip() {
-  const copy = usePatientCopy();
-  const { language } = useLanguage();
-  const history = useCheckinHistory(14);
-  const week = useMemo(() => {
-    const set = new Set((history.data ?? []).map((row) => row.date.slice(0, 10)));
-    return Array.from({ length: 7 }, (_, i) => {
-      const date = addDaysLocal(new Date(), -(6 - i));
-      return { key: localDay(date), label: formatDay(date, language, { weekday: "narrow" }), done: set.has(localDay(date)), today: i === 6 };
-    });
-  }, [history.data, language]);
-  const days = week.filter((day) => day.done).length;
-
-  return (
-    <GlassCard className="flex flex-col gap-4 sm:flex-row sm:items-center" aria-labelledby="progress-title">
-      <span className="stat-tile stat-tile-sage shrink-0"><Flame className="size-5" aria-hidden /></span>
-      <div className="min-w-0 flex-1">
-        <h2 id="progress-title" className="text-base  text-ink">{copy.home.progress.title}</h2>
-        {/* A failed load must never read as "0 of 7 days": that would tell the patient they had not shown up. */}
-        {history.error ? <ErrorState onRetry={() => void history.refresh()} /> : history.isLoading ? <Skeleton className="mt-2 h-4 w-72 max-w-full" /> : (
-          <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">{days ? fill(copy.home.progress.body, { n: days }) : copy.home.progress.bodyZero}</p>
-        )}
-      </div>
-      {/* The sentence beside it already says "n of the last 7 days": the dots are its picture, hidden from screen readers. */}
-      {!history.error && (
-        <ol aria-hidden className="flex shrink-0 items-end gap-2 sm:gap-3">
-          {week.map((day) => (
-            <li key={day.key} className="flex w-6 flex-col items-center gap-1.5">
-              <span
-                className={cn(
-                  "size-3 rounded-full",
-                  history.isLoading ? "bg-ink/10" : day.done ? "bg-teal-600" : "bg-ink/10",
-                  day.today && "ring-2 ring-teal-600/30 ring-offset-2 ring-offset-white",
-                )}
-              />
-              <span className={cn("text-xs tabular-nums", day.today ? "font-medium text-ink" : "text-ink-muted")}>{day.label}</span>
-            </li>
-          ))}
-        </ol>
-      )}
     </GlassCard>
   );
 }

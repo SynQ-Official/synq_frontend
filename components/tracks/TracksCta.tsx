@@ -16,7 +16,7 @@ import { ShieldCheck } from "lucide-react";
 
 /** Last word: if the track is not clear yet, Mira is where to begin. */
 export function TracksCta() {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   const { cta } = tracksCopy[language];
   const { signedIn } = useAuthSession();
 
@@ -29,7 +29,7 @@ export function TracksCta() {
           <h2 id="tracks-start-title" className={cn(SERIF, "mt-8 text-[clamp(3rem,6.6vw+0.5rem,7rem)] font-light leading-[0.98] tracking-[-0.04em] text-white rtl:tracking-normal")}>
             <span className="block">
               <WordReveal>{cta.titleA}</WordReveal>
-            </span>
+            </span>{" "}
             <span className="block">
               <WordReveal className=" text-white" delay={0.15}>
                 {cta.titleB}

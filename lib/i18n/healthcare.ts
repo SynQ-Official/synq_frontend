@@ -1,4 +1,4 @@
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 
 /**
  * Copy for the home page's section for clinicians and health authorities: who decides, how patient information is
@@ -49,4 +49,18 @@ const ar: HealthcareCopy = {
   link: "اقرأ كيف نحمي معلومات المرضى",
 };
 
-export const healthcareCopy: Record<Lang, HealthcareCopy> = { en, ar };
+const fr: HealthcareCopy = {
+  rail: "Pour les cliniciens",
+  eyebrow: "Pour les cliniciens et les autorités de santé",
+  titleA: "L'IA guide et signale.",
+  titleB: "Le professionnel décide.",
+  intro: "Les rapports et alertes de SynQ sont conçus pour être examinés par un professionnel.",
+  pillars: [
+    ["Les cliniciens gardent la main", "Des rapports hebdomadaires et mensuels, à examiner et à accuser réception. Chaque décision de diagnostic et de traitement reste celle du professionnel."],
+    ["Un partage avec consentement", "Les patients choisissent ce qu'ils partagent, catégorie par catégorie. Chaque accès des cliniciens et des administrateurs est consigné."],
+    ["Les cas urgents atteignent une personne", "Des contrôles de sécurité s'appliquent à ce que vous consignez. Pour un patient relié à un clinicien, un signal urgent alerte ce clinicien. SynQ n'est pas un service d'urgence."],
+  ],
+  link: "Découvrir comment nous protégeons les informations des patients",
+};
+
+export const healthcareCopy: Record<SiteLang, HealthcareCopy> = { en, ar, fr };

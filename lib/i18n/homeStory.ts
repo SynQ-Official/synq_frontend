@@ -1,4 +1,4 @@
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 
 /**
  * Copy for the home page's "What SynQ is" section: one statement, then short films for each audience.
@@ -72,4 +72,27 @@ const ar: HomeStoryCopy = {
   },
 };
 
-export const homeStoryCopy: Record<Lang, HomeStoryCopy> = { en, ar };
+const fr: HomeStoryCopy = {
+  what: {
+    rail: "Présentation",
+    eyebrow: "Ce qu'est SynQ",
+    titleA: "Une seule plateforme,",
+    titleB: "entre vous et vos soins.",
+    statement:
+      "SynQ est une plateforme de soutien en santé mentale pour le TDAH, le trouble bipolaire et la psychose. Mira vous oriente, Lumina consigne vos journées entre les consultations, et un professionnel de santé habilité suit vos soins à partir de ce que vous choisissez de partager.",
+    highlight: ["santé", "mentale", "soutien", "plateforme", "Mira", "Lumina", "habilité", "choisissez"],
+    facts: [
+      ["3", "parcours de soins dédiés"],
+      ["2", "assistants IA, Mira et Lumina"],
+      ["1", "professionnel de santé habilité aux commandes"],
+    ],
+    filmsLabel: "Films SynQ",
+    films: [
+      { title: "Pour les patients", line: "Une première conversation avec Mira, puis un espace quotidien avec Lumina." },
+      { title: "Pour les parents", line: "Un soutien concret à la maison, pensé autour de votre enfant." },
+      { title: "Pour les cliniciens", line: "Des rapports à examiner, et chaque décision reste la vôtre." },
+    ],
+  },
+};
+
+export const homeStoryCopy: Record<SiteLang, HomeStoryCopy> = { en, ar, fr };

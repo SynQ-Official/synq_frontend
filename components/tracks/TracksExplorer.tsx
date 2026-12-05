@@ -23,7 +23,7 @@ const isTrack = (value: string): value is TrackId => (TRACK_ORDER as readonly st
  * space does differently for it. `#adhd`, `#bipolar` and `#psychosis` open a track directly.
  */
 export function TracksExplorer() {
-  const { language } = useLanguage();
+  const { siteLanguage: language } = useLanguage();
   const copy = tracksCopy[language].explorer;
   const reduce = useReducedMotion();
   const [active, setActive] = useState<TrackId>("adhd");

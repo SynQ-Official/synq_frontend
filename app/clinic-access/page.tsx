@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ClinicAccessScreen } from "@/components/access/ClinicAccessScreen";
+import { AgentJsonLd } from "@/components/agents/AgentJsonLd";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { ROUTES } from "@/lib/config/routes";
 import { pageMetadata } from "@/lib/config/site";
@@ -13,10 +14,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** "Request clinic access": the form clinics and clinicians send to the SynQ team. */
-export default function ClinicAccessPage() {
+export default async function ClinicAccessPage() {
+  const lang = await requestLanguage();
+  const copy = accessCopy[lang].clinic;
   return (
-    <AuthLayout audience="clinic">
-      <ClinicAccessScreen />
-    </AuthLayout>
+    <>
+      <AgentJsonLd path={ROUTES.clinicAccess} lang={lang} name={copy.seoTitle} description={copy.seoDescription} />
+      <AuthLayout audience="clinic">
+        <ClinicAccessScreen />
+      </AuthLayout>
+    </>
   );
 }

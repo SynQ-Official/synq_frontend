@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { EmergencyNumbers } from "@/components/help/EmergencyNumbers";
+import { ApiError, resourcesOf } from "@/lib/api/errors";
 import { familyApi, type SosKit } from "@/lib/family/api";
-import { breathPhase, localDate, pickLocalized } from "@/lib/family/logic";
+import { alertState, breathPhase, errorKind, localDate, pickLocalized } from "@/lib/family/logic";
 import { cachedKits, flushSos, recordSosClose, recordSosOpen, refreshKits } from "@/lib/family/sos";
 import { telHref } from "@/lib/patient/sos";
 import { Notice, PrimaryButton, SecondaryButton, useFamilyCopy } from "./ui";
@@ -21,7 +22,7 @@ const readMotion = () => window.matchMedia(REDUCED_MOTION).matches;
  * Calm full-screen mode: breathing, the care path's script, the emergency numbers and the safety plan. It renders at once
  * from the cached copy; the network only refreshes it. The opening is recorded; the clinician is alerted only on demand.
  */
-export function SosMode({ onClose, currentChildId }: { onClose: () => void; currentChildId?: string }) {
+export function SosMode({ onClose, currentChildId, auto = false, noClinician = false }: { onClose: () => void; currentChildId?: string; auto?: boolean; /** A crisis answer said nobody was notified. */ noClinician?: boolean }) {
   const { t, lang, dir } = useFamilyCopy();
   const dialog = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -30,16 +31,23 @@ export function SosMode({ onClose, currentChildId }: { onClose: () => void; curr
   const [chosen, setChosen] = useState(currentChildId);
   const childId = chosen ?? (kits.length === 1 ? kits[0].childId : undefined);
   const kit = kits.find((k) => k.childId === childId);
-  const [eventId, setEventId] = useState<string | null>(null);
   const recorded = useRef<string | null>(null);
 
   useEffect(() => { void refreshKits().then(setKits); }, []);
   // Recorded as soon as the child is known, with the time SOS was opened. The ref keeps it to one record.
+  // `auto` (a crisis answer from a save) is not the parent opening SOS, so nothing is recorded for it.
   useEffect(() => {
-    if (!childId || recorded.current) return;
+    if (!childId || recorded.current || auto) return;
     recorded.current = recordSosOpen(childId, openedAt, localDate(openedAt));
-    setEventId(recorded.current);
-  }, [childId, openedAt]);
+  }, [childId, openedAt, auto]);
+
+  // The event the alert needs. An auto-opened SOS has none until the parent presses the alert: it is recorded then, once.
+  const ensureEvent = (): string => {
+    if (!recorded.current) {
+      recorded.current = recordSosOpen(childId as string, openedAt, localDate(openedAt));
+    }
+    return recorded.current;
+  };
 
   const close = () => {
     if (recorded.current) recordSosClose(recorded.current);
@@ -109,7 +117,9 @@ export function SosMode({ onClose, currentChildId }: { onClose: () => void; curr
           <EmergencyNumbers language={lang} headingLevel={3} />
         </section>
 
-        {eventId && childId && kit?.canAlert !== false && <AlertClinician key={eventId} childId={childId} eventId={eventId} />}
+        {childId && alertState(kit, noClinician) === "alert" && <AlertClinician childId={childId} ensureEvent={ensureEvent} />}
+        {alertState(kit, noClinician) === "refused" && <Notice kind="info">{t.sos.noClinician}</Notice>}
+        {childId && alertState(kit, noClinician) === "unavailable" && <Notice kind="info">{t.sos.alertUnavailable}</Notice>}
 
         <section aria-labelledby="sos-plan" className="space-y-4">
           <h3 id="sos-plan" className="text-base font-semibold">{t.sos.plan}</h3>
@@ -131,25 +141,38 @@ function PrimaryButtonLink({ phone, label }: { phone: string; label: string }) {
 }
 
 /** The explicit alert. Never queued for later: the parent is told at once whether it left and whether someone got it. */
-function AlertClinician({ childId, eventId }: { childId: string; eventId: string }) {
+function AlertClinician({ childId, ensureEvent }: { childId: string; ensureEvent: () => string }) {
   const { t } = useFamilyCopy();
-  const [state, setState] = useState<"idle" | "alerting" | "alerted" | "notDelivered" | "offline">("idle");
+  const [state, setState] = useState<"idle" | "alerting" | "alerted" | "notDelivered" | "offline" | "noClinician">("idle");
+  const [resources, setResources] = useState<string[]>([]);
+  const noticeRef = useRef<HTMLDivElement>(null);
+  // After the refusal, focus moves to its notice so a screen reader announces the no-clinician state at once.
+  useEffect(() => { if (state === "noClinician") noticeRef.current?.focus(); }, [state]);
   const send = async () => {
     setState("alerting");
     try {
+      const eventId = ensureEvent();
       await flushSos();
       const { data } = await familyApi.sosAlert(childId, eventId);
       setState(data.careTeamAlerted && data.delivery !== "ALERT_UNROUTED" ? "alerted" : "notDelivered");
-    } catch {
-      setState("offline");
+    } catch (error) {
+      // No clinician follows the child: the crisis is recorded, nobody is alerted, and the emergency resources are shown.
+      if (errorKind(error) === "no-clinician") {
+        setResources(resourcesOf((error as ApiError).payload));
+        setState("noClinician");
+      } else {
+        setState("offline");
+      }
     }
   };
   return (
     <section className="space-y-2">
-      <PrimaryButton type="button" onClick={() => void send()} disabled={state === "alerting" || state === "alerted"}>{state === "alerting" ? t.sos.alerting : t.sos.alert}</PrimaryButton>
-      <p className="text-sm text-ink-muted">{t.sos.alertHint}</p>
+      {state !== "noClinician" && <PrimaryButton type="button" onClick={() => void send()} disabled={state === "alerting" || state === "alerted"}>{state === "alerting" ? t.sos.alerting : t.sos.alert}</PrimaryButton>}
+      {state !== "noClinician" && <p className="text-sm text-ink-muted">{t.sos.alertHint}</p>}
       {state === "alerted" && <Notice kind="ok">{t.sos.alerted}</Notice>}
       {(state === "notDelivered" || state === "offline") && <Notice kind="error">{t.sos[state]}</Notice>}
+      {state === "noClinician" && <div ref={noticeRef} tabIndex={-1} className="outline-none"><Notice kind="info">{t.sos.noClinician}</Notice></div>}
+      {state === "noClinician" && resources.length > 0 && <ul className="space-y-1 text-sm" dir="auto">{resources.map((line) => { const href = telHref(line); return <li key={line}>{href ? <a href={href} className="underline-offset-4 hover:underline">{line}</a> : line}</li>; })}</ul>}
     </section>
   );
 }
@@ -229,7 +252,7 @@ function ChildPlan({ kit }: { kit: SosKit }) {
       )}
       {resources.length > 0 && (
         <div>
-          <h5 className="text-sm font-semibold">{t.sos.resources}</h5>
+          <h5 className="text-sm font-semibold">{kit.autonomous ? t.autonomous.resources : t.sos.resources}</h5>
           <ul className="mt-1 space-y-1 text-sm" dir="auto">
             {resources.map((line) => {
               const href = telHref(line);

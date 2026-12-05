@@ -123,7 +123,7 @@ function LibraryPreview({ demo }: { demo: LuminaTracksCopy["demo"]["library"] })
 }
 
 /**
- * What Lumina does for each of the three conditions it supports: Spark for ADHD, a psychoeducation and
+ * What Lumina does for each of the three conditions it supports: Spark for all three, a psychoeducation and
  * self-management library for bipolar disorder and schizophrenia — each with a small live picture of itself —
  * and, beneath, the one daily check-in they share, to try. The check-in and the journal are described once, above.
  */

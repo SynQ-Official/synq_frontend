@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { InviteScreen } from "@/components/access/InviteScreen";
+import { AgentJsonLd } from "@/components/agents/AgentJsonLd";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { ROUTES } from "@/lib/config/routes";
 import { pageMetadata } from "@/lib/config/site";
@@ -13,10 +14,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** "I have a clinic invitation": the public way in for patients (B2B2C, no public sign-up). */
-export default function InvitePage() {
+export default async function InvitePage() {
+  const lang = await requestLanguage();
+  const copy = accessCopy[lang].invite;
   return (
-    <AuthLayout>
-      <InviteScreen />
-    </AuthLayout>
+    <>
+      <AgentJsonLd path={ROUTES.invite} lang={lang} name={copy.seoTitle} description={copy.seoDescription} />
+      <AuthLayout>
+        <InviteScreen />
+      </AuthLayout>
+    </>
   );
 }

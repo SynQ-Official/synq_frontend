@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
  * is behind it, so the same dots read on the light sheets and on the deep teal.
  */
 export function SectionRail() {
-    const { dictionary, language } = useLanguage();
+    const { dictionary, siteLanguage: language } = useLanguage();
     const copy = dictionary.homeLanding;
     const story = homeStoryCopy[language];
     const [active, setActive] = useState("home");

@@ -32,9 +32,9 @@ export async function GET() {
         <img src={markSrc} width={260} height={260} alt="" style={{ marginRight: 64 }} />
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 96, fontWeight: 700, color: "#114c61", letterSpacing: -2 }}>{BRAND.name}</div>
-          <div style={{ marginTop: 16, fontSize: 40, color: "#2b7080" }}>Guided mental wellbeing</div>
+          <div style={{ marginTop: 16, fontSize: 40, color: "#2b7080" }}>Clinic-led support</div>
           <div style={{ marginTop: 28, fontSize: 28, color: "#3c5864", maxWidth: 640 }}>
-            A private space to understand how you feel, between consultations.
+            Between appointments, for ADHD, bipolar disorder and psychosis.
           </div>
         </div>
       </div>

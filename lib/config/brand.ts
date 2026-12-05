@@ -1,7 +1,7 @@
 export const BRAND = {
     name: "SynQ",
     arabicName: "SynQ",
-    description: "A private, guided space for mental wellbeing and clearer next steps.",
+    description: "Clinic-led support between appointments for ADHD, bipolar disorder and psychosis.",
 } as const;
 
 /**

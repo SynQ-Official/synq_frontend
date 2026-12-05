@@ -130,7 +130,7 @@ export function PsyHero() {
           <h1 id="agent-title" className={cn(SERIF, "mt-6 text-[clamp(2.75rem,5vw+1rem,5.25rem)] font-light leading-[1.02] tracking-[-0.035em] text-white rtl:tracking-normal")}>
             <span className="block">
               <WordReveal>{page.hero.titleA}</WordReveal>
-            </span>
+            </span>{" "}
             <span className="block">
               <WordReveal className={ACCENT_DARK} delay={0.12}>
                 {page.hero.titleB}
