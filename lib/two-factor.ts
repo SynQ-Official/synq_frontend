@@ -1,3 +1,5 @@
+import type { SiteLang } from "@/lib/i18n/config";
+
 /** Copy and helpers for the two-factor screens of both account types (EN / AR). */
 export const TWO_FACTOR_CODE = /^(\d{6}|[A-Za-z2-9]{4}-[A-Za-z2-9]{4})$/;
 
@@ -24,12 +26,23 @@ export const twoFactorCopy = {
     codesTitle: "احفظ رموز الاسترداد", codesBody: "يعمل كل رمز مرة واحدة إذا فقدت هاتفك. تظهر الآن فقط.", saved: "لقد حفظتها",
     enabled: "تم تفعيل التحقق بخطوتين.", disabled: "تم إيقاف التحقق بخطوتين.", load: "تعذّر تحميل هذا الإعداد.", retry: "إعادة المحاولة",
   },
+  fr: {
+    title: "Validation en deux étapes", lead: "Saisissez le code à 6 chiffres de votre application d'authentification, ou l'un de vos codes de récupération.",
+    code: "Code de vérification", verify: "Vérifier", back: "Retour à la connexion",
+    wrong: "Ce code n'est pas valide. Vérifiez-le et réessayez.", expired: "Cette étape a expiré. Connectez-vous à nouveau.",
+    tooMany: "Trop de tentatives. Patientez quelques minutes, puis réessayez.", failed: "Une erreur est survenue. Réessayez.",
+    settingsBody: "Demander un code de votre application d'authentification à chaque connexion.", on: "Activée", off: "Désactivée", enable: "Activer",
+    scan: "Scannez ce code QR avec votre application d'authentification, ou saisissez la clé ci-dessous. Saisissez ensuite le code affiché.", key: "Clé de configuration",
+    confirm: "Confirmer", disable: "Désactiver", disableLead: "Pour la désactiver, saisissez un code actuel ou un code de récupération.", cancel: "Annuler",
+    codesTitle: "Conservez vos codes de récupération", codesBody: "Chaque code ne fonctionne qu'une fois si vous perdez votre téléphone. Ils ne sont affichés qu'ici.", saved: "Je les ai enregistrés",
+    enabled: "La validation en deux étapes est activée.", disabled: "La validation en deux étapes est désactivée.", load: "Impossible de charger ce réglage.", retry: "Réessayer",
+  },
 } as const;
 
 type ApiFailure = { status?: number; code?: string };
 
 /** The visitor's message for a refused code step; the raw API text (English) is never shown. */
-export function twoFactorError(error: unknown, language: "en" | "ar"): { message: string; expired: boolean } {
+export function twoFactorError(error: unknown, language: SiteLang): { message: string; expired: boolean } {
   const copy = twoFactorCopy[language];
   const { status, code } = (error ?? {}) as ApiFailure;
   // A refused temporary token (or a spent challenge) ends the step; a wrong code does not.

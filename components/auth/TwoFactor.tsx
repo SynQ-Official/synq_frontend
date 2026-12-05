@@ -9,8 +9,8 @@ import { familyRequest } from "@/lib/family/session";
 import { TWO_FACTOR_CODE, twoFactorCopy, twoFactorError } from "@/lib/two-factor";
 
 function CodeForm({ submitLabel, onSubmit }: { submitLabel: string; onSubmit: (code: string) => Promise<void> }) {
-  const { language } = useLanguage();
-  const copy = twoFactorCopy[language];
+  const { siteLanguage } = useLanguage();
+  const copy = twoFactorCopy[siteLanguage];
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,7 +23,7 @@ function CodeForm({ submitLabel, onSubmit }: { submitLabel: string; onSubmit: (c
       await onSubmit(code.trim());
       setCode("");
     } catch (failure) {
-      setError(twoFactorError(failure, language).message);
+      setError(twoFactorError(failure, siteLanguage).message);
     } finally {
       setBusy(false);
     }
@@ -40,8 +40,8 @@ function CodeForm({ submitLabel, onSubmit }: { submitLabel: string; onSubmit: (c
 
 /** The second sign-in step, shown in place of the password form. */
 export function TwoFactorStep({ onVerify, onBack }: { onVerify: (code: string) => Promise<void>; onBack: () => void }) {
-  const { language } = useLanguage();
-  const copy = twoFactorCopy[language];
+  const { siteLanguage } = useLanguage();
+  const copy = twoFactorCopy[siteLanguage];
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -73,8 +73,8 @@ const CLIENTS = {
 
 /** Enrolment, recovery codes and removal, for the signed-in patient or parent. The API enforces everything. */
 export function TwoFactorSettings({ account }: { account: keyof typeof CLIENTS }) {
-  const { language } = useLanguage();
-  const copy = twoFactorCopy[language];
+  const { siteLanguage } = useLanguage();
+  const copy = twoFactorCopy[siteLanguage];
   const client = CLIENTS[account];
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);

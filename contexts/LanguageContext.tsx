@@ -11,7 +11,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { LANGS, LANGUAGE_STORAGE_KEY, LEGACY_LANGUAGE_STORAGE_KEY, SITE_LANGS, copy, getDirection, normalizeSiteLanguage, type Lang, type SiteLang } from "@/lib/i18n/config";
-import { hasTwin, isLocalizedPath, localizedPath, splitLangPrefix } from "@/lib/i18n/routing";
+import { isLocalizedPath, localizedPath, offersFrench, splitLangPrefix } from "@/lib/i18n/routing";
 
 type LanguageContextValue = {
   /** The app's language (API, dates, app dictionaries): never French, which reads as English there. */
@@ -84,7 +84,7 @@ export function LanguageProvider({
 
   const saved = useSyncExternalStore(subscribeToLanguageChange, getSnapshot, () => initialLanguage);
   // The proxy rewrites /fr/mira to /mira: either form names the same public page.
-  const onFrenchPage = hasTwin(splitLangPrefix(usePathname() ?? "").path, "fr");
+  const onFrenchPage = offersFrench(splitLangPrefix(usePathname() ?? "").path);
   const language: Lang = saved === "fr" ? "en" : saved;
   const siteLanguage: SiteLang = saved === "fr" && onFrenchPage ? "fr" : language;
 

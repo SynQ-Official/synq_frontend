@@ -227,7 +227,7 @@ const ar: TrustCopy = {
 
 const fr: TrustCopy = {
   seoTitle: "Confidentialité et confiance",
-  seoDescription: "Comment SynQ protège les informations des patients : confidentialité, sécurité, IA responsable, traitement des données, conditions d'utilisation et contact.",
+  seoDescription: "Comment SynQ protège les informations des patients\u00A0: confidentialité, sécurité, IA responsable, traitement des données, conditions d'utilisation et contact.",
   eyebrow: "Politique de confidentialité et confiance",
   titleA: "La confiance fait partie",
   titleB: "du produit.",
@@ -245,8 +245,8 @@ const fr: TrustCopy = {
         "Vous choisissez la part de votre journal qui est partagée\u00A0: rien, uniquement les extraits que vous sélectionnez, ou les entrées que vous choisissez de partager en entier. Les entrées que vous gardez privées ne sont pas partagées sous forme de texte.",
         "Vous pouvez modifier ou arrêter le partage à tout moment depuis vos paramètres.",
         "Avant le début d'une relation de soins, un clinicien voit un code patient pseudonymisé, jamais un vrai nom.",
-        "Vos entrées privées sont chiffrées, analysées uniquement pour votre suivi personnel et la détection des urgences, et restent invisibles pour votre praticien sauf si vous l'acceptez.",
-        "Si un danger est détecté, votre praticien reçoit une alerte sans aucun texte.",
+        "Vos entrées privées sont chiffrées, analysées uniquement pour votre suivi personnel et la détection des urgences, et restent invisibles pour votre clinicien sauf si vous l'acceptez.",
+        "Si un danger est détecté, votre clinicien reçoit une alerte sans aucun texte.",
       ],
     },
     {

@@ -1,4 +1,4 @@
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 
 /**
  * Copy for sign-up's birth date and country, the e-mail verification pages and the unconfirmed-address banner (patient
@@ -53,7 +53,7 @@ export type AccountVerificationCopy = {
   };
 };
 
-export const accountVerificationCopy: Record<Lang, AccountVerificationCopy> = {
+export const accountVerificationCopy: Record<SiteLang, AccountVerificationCopy> = {
   en: {
     signup: {
       birthDate: "Date of birth",
@@ -140,6 +140,50 @@ export const accountVerificationCopy: Record<Lang, AccountVerificationCopy> = {
       resendError: "تعذّر إرسال الرسالة. يرجى المحاولة مرة أخرى.",
       continue: "المتابعة إلى SynQ",
       signIn: "سجّل الدخول لطلب رابط جديد",
+    },
+  },
+  fr: {
+    signup: {
+      birthDate: "Date de naissance",
+      birthDateHint: "Les comptes patient SynQ sont réservés aux personnes de 18 ans et plus.",
+      birthDateRequired: "Saisissez votre date de naissance.",
+      birthDateInvalid: "Saisissez une date de naissance valide.",
+      under18: "Les comptes patient SynQ sont réservés aux personnes de 18 ans et plus.",
+      under18Guide: "Si vous êtes parent ou tuteur, vous pouvez accompagner votre enfant avec un compte parent.",
+      under18Link: "Créer un compte parent",
+      country: "Pays",
+      countryChoose: "Choisissez votre pays",
+      countryRequired: "Choisissez votre pays.",
+      countryInvalid: "Choisissez un pays dans la liste.",
+    },
+    banner: {
+      title: "Confirmez votre adresse e-mail",
+      body: "Nous avons envoyé un lien dans votre boîte de réception. Ouvrez-le pour confirmer votre adresse. Vous pouvez continuer à utiliser SynQ en attendant.",
+      resend: "Renvoyer l'e-mail",
+      sending: "Envoi en cours…",
+      sent: "Nous avons envoyé un nouveau lien. Vérifiez votre boîte de réception et vos indésirables.",
+      throttled: "Vous avez demandé un nouveau lien il y a un instant. Patientez quelques minutes, puis réessayez.",
+      error: "Nous n'avons pas pu envoyer l'e-mail. Réessayez.",
+      collapse: "Masquer",
+      expand: "Confirmer l'e-mail",
+    },
+    gate: {
+      message: "Vérifiez votre adresse e-mail pour utiliser cette fonctionnalité.",
+    },
+    verify: {
+      title: "Confirmez votre adresse e-mail",
+      verifying: "Confirmation de votre adresse e-mail…",
+      doneTitle: "Votre adresse e-mail est confirmée",
+      doneBody: "Merci. Votre adresse est confirmée et votre compte est prêt.",
+      invalidTitle: "Ce lien a expiré",
+      invalidBody: "Le lien n'est pas valide ou a déjà été utilisé. Demandez-en un nouveau.",
+      unavailableBody: "Nous n'avons pas pu confirmer votre adresse pour le moment. Réessayez dans quelques minutes.",
+      resend: "Envoyer un nouveau lien",
+      resendSent: "Nous avons envoyé un nouveau lien. Vérifiez votre boîte de réception et vos indésirables.",
+      resendThrottled: "Vous avez demandé un nouveau lien il y a un instant. Patientez quelques minutes, puis réessayez.",
+      resendError: "Nous n'avons pas pu envoyer l'e-mail. Réessayez.",
+      continue: "Continuer vers SynQ",
+      signIn: "Connectez-vous pour demander un nouveau lien",
     },
   },
 };

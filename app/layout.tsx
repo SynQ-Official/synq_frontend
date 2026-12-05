@@ -2,7 +2,7 @@ import { AppProviders } from "@/components/providers/AppProviders";
 import { BRAND } from "@/lib/config/brand";
 import { ROOT_SOCIAL, SITE } from "@/lib/config/site";
 import { getDirection } from "@/lib/i18n/config";
-import { requestSiteLanguage, routeLanguage } from "@/lib/server/request-language";
+import { requestSavedLanguage, requestSiteLanguage, routeLanguage } from "@/lib/server/request-language";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
@@ -74,7 +74,7 @@ export default async function RootLayout({
       className={`${plexSans.variable} ${plexSansArabic.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <AppProviders initialLanguage={language} routeLanguage={await routeLanguage()}>{children}</AppProviders>
+        <AppProviders initialLanguage={await requestSavedLanguage()} routeLanguage={await routeLanguage()}>{children}</AppProviders>
       </body>
     </html>
   );

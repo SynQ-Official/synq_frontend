@@ -14,6 +14,12 @@ export async function requestLanguage(): Promise<Lang> {
   return normalizeLanguage((await routeLanguage()) ?? jar.get(LANGUAGE_STORAGE_KEY)?.value ?? jar.get(LEGACY_LANGUAGE_STORAGE_KEY)?.value);
 }
 
+/** The saved choice as is (French included), for the client's first render: the provider shows French only where a page offers it. */
+export async function requestSavedLanguage(): Promise<SiteLang> {
+  const jar = await cookies();
+  return normalizeSiteLanguage((await routeLanguage()) ?? jar.get(LANGUAGE_STORAGE_KEY)?.value ?? jar.get(LEGACY_LANGUAGE_STORAGE_KEY)?.value);
+}
+
 /** Language a public page renders in: its URL's, French included. Off public pages, the app language. */
 export async function requestSiteLanguage(): Promise<SiteLang> {
   return (await routeLanguage()) ?? (await requestLanguage());

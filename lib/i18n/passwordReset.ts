@@ -1,4 +1,4 @@
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 
 /** Copy of the forgot / reset password screens. Field labels, the checklist and generic errors come from `auth`. */
 type PasswordResetCopy = {
@@ -34,7 +34,7 @@ type PasswordResetCopy = {
   };
 };
 
-export const passwordResetCopy: Record<Lang, PasswordResetCopy> = {
+export const passwordResetCopy: Record<SiteLang, PasswordResetCopy> = {
   en: {
     forgot: {
       title: "Forgot your password?",
@@ -95,6 +95,37 @@ export const passwordResetCopy: Record<Lang, PasswordResetCopy> = {
       tooLong: "كلمة المرور طويلة جدًا.",
       tooMany: "محاولات كثيرة. يرجى الانتظار بضع دقائق ثم المحاولة مرة أخرى.",
       unavailable: "تعذّر الوصول إلى SynQ. يرجى المحاولة بعد قليل.",
+    },
+  },
+  fr: {
+    forgot: {
+      title: "Mot de passe oublié ?",
+      subtitle: "Saisissez l'adresse e-mail de votre compte et nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+      submit: "Envoyez-moi le lien",
+      sentTitle: "Vérifiez votre boîte de réception",
+      sentBody: "Si un compte existe pour cette adresse, vous recevrez un lien de réinitialisation du mot de passe. Il fonctionne une seule fois et expire bientôt.",
+      resend: "Renvoyer l'e-mail",
+      resendIn: (seconds) => `Renvoyer dans ${seconds} s`,
+      back: "Retour à la connexion",
+      tooMany: "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
+      unavailable: "Nous n'avons pas pu joindre SynQ. Réessayez dans un instant.",
+    },
+    reset: {
+      title: "Choisissez un nouveau mot de passe",
+      subtitle: "Vos sessions seront fermées sur tous vos appareils, puis vous pourrez vous connecter avec le nouveau mot de passe.",
+      newPassword: "Nouveau mot de passe",
+      submit: "Changer mon mot de passe",
+      doneTitle: "Mot de passe modifié",
+      doneBody: "Votre mot de passe a été mis à jour et vos autres sessions ont été fermées. Connectez-vous avec le nouveau mot de passe.",
+      goToSignIn: "Aller à la connexion",
+      invalidTitle: "Ce lien n'est plus valide",
+      invalidBody: "Le lien de réinitialisation n'est pas valide, a déjà été utilisé ou a expiré. Demandez-en un nouveau pour continuer.",
+      requestNew: "Demander un nouveau lien",
+      backToSignIn: "Retour à la connexion",
+      mismatch: "Les deux mots de passe ne correspondent pas.",
+      tooLong: "Ce mot de passe est trop long.",
+      tooMany: "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
+      unavailable: "Nous n'avons pas pu joindre SynQ. Réessayez dans un instant.",
     },
   },
 };

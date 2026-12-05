@@ -193,7 +193,7 @@ const ar: ConditionsCopy = {
 const fr: ConditionsCopy = {
   ui: {
     allPaths: "Tous les parcours de soins",
-    readMore: "En savoir plus sur chaque condition",
+    readMore: "En savoir plus sur chaque trouble",
     faqTitle: "Questions fréquentes",
     sourcesTitle: "Sources et lectures complémentaires",
     disclaimer: "Informations générales, ni diagnostic ni avis médical. Seul un professionnel de santé habilité peut poser un diagnostic.",
@@ -210,13 +210,13 @@ const fr: ConditionsCopy = {
       title: "TDAH : signes, évaluation et soutien au quotidien",
       sections: [
         { title: "Le TDAH au quotidien", body: "Le TDAH débute dans l'enfance, même s'il n'est parfois reconnu que plus tard, et peut se poursuivre à l'âge adulte. Il peut influer sur l'école, le travail, l'argent et les relations, et il diffère d'une personne à l'autre : certaines sont visiblement agitées, d'autres perdent surtout leur concentration en silence." },
-        { title: "Comment le TDAH est évalué", body: "Un clinicien qualifié examine les difficultés actuelles, depuis combien de temps elles existent, y compris les signes dans l'enfance, si elles apparaissent dans plusieurs contextes, et ce qui pourrait d'autre les expliquer, comme des troubles du sommeil, de l'anxiété ou une humeur basse. Un questionnaire seul ne permet pas de diagnostiquer un TDAH." },
+        { title: "Comment le TDAH est évalué", body: "Un clinicien qualifié examine les difficultés actuelles, depuis combien de temps elles existent, y compris les signes dans l'enfance, si elles apparaissent dans plusieurs contextes, et ce qui pourrait aussi les expliquer, comme des troubles du sommeil, de l'anxiété ou une humeur basse. Un questionnaire seul ne permet pas de diagnostiquer un TDAH." },
         { title: "Quand en parler à un professionnel", body: "Parlez-en à un médecin ou à un professionnel de la santé mentale si l'attention, l'agitation ou l'impulsivité gênent régulièrement vos études, votre travail ou vos relations, ou si vous le remarquez chez votre enfant." },
       ],
       faq: [
         { question: "Un adulte peut-il avoir un TDAH ?", answer: "Oui. Beaucoup de personnes gardent des symptômes à l'âge adulte, et certaines sont évaluées pour la première fois à l'âge adulte." },
         { question: "Un test en ligne peut-il diagnostiquer un TDAH ?", answer: "Non. Les outils de dépistage peuvent indiquer qu'une évaluation est utile, mais seul un professionnel de santé habilité peut poser un diagnostic." },
-        { question: "SynQ traite-t-il le TDAH ?", answer: "Non. SynQ offre un soutien quotidien entre les rendez-vous. Le diagnostic et le traitement restent du ressort de votre clinicien." },
+        { question: "SynQ traite-t-elle le TDAH ?", answer: "Non. SynQ offre un soutien quotidien entre les rendez-vous. Le diagnostic et le traitement restent du ressort de votre clinicien." },
       ],
     },
     "bipolar-disorder": {
@@ -233,24 +233,24 @@ const fr: ConditionsCopy = {
       faq: [
         { question: "Le trouble bipolaire, est-ce la même chose que des sautes d'humeur ?", answer: "Non. Ses épisodes sont des changements marqués d'humeur et d'énergie, qui durent et affectent la vie quotidienne, au-delà des hauts et des bas ordinaires." },
         { question: "Le trouble bipolaire peut-il être pris en charge ?", answer: "Oui. Avec des soins professionnels, qui peuvent inclure des médicaments et un soutien psychologique, beaucoup de personnes le gèrent bien." },
-        { question: "SynQ prédit-il les épisodes ?", answer: "Non. SynQ montre les changements par rapport à votre plage habituelle pour que vous puissiez en parler avec votre clinicien. Il ne prédit ni ne diagnostique." },
+        { question: "SynQ prédit-elle les épisodes ?", answer: "Non. SynQ montre les changements par rapport à votre plage habituelle pour que vous puissiez en parler avec votre clinicien. Elle ne prédit ni ne diagnostique." },
       ],
     },
     psychosis: {
       seo: {
-        title: "Psychose : signes précoces, soutien et quand demander de l'aide",
+        title: "Psychose : signes précoces et quand demander de l'aide",
         description: "Ce qu'est la psychose, ses signes précoces (expériences ou croyances inhabituelles), l'importance d'une aide précoce et où s'adresser en urgence.",
       },
       title: "Psychose : signes précoces, soutien et quand demander de l'aide",
       sections: [
         { title: "Ce qui peut conduire à la psychose", body: "La psychose est un ensemble d'expériences plutôt qu'une maladie unique. Elle peut survenir avec la schizophrénie, le trouble bipolaire ou une dépression sévère, et peut aussi être liée à des substances, au manque de sommeil ou à une maladie physique." },
         { title: "Pourquoi une aide précoce compte", body: "Une évaluation précoce et des soins réguliers sont associés à un meilleur rétablissement. Des changements comme le repli sur soi, des troubles du sommeil, des difficultés à penser clairement ou une méfiance croissante méritent d'être abordés avec un professionnel." },
-        { title: "Quand c'est urgent", body: "Si une personne est en danger, parle de suicide ou de se faire du mal ou d'en faire à autrui, entend des voix qui lui ordonnent de nuire, ou ne peut plus prendre soin d'elle-même, appelez immédiatement les services d'urgence. Restez calme, écoutez, et ne discutez pas de ce qu'elle vit." },
+        { title: "Quand c'est urgent", body: "Si une personne est en danger, parle de suicide ou de se faire du mal ou d'en faire à autrui, entend des voix qui lui ordonnent de nuire, ou ne peut plus prendre soin d'elle-même, appelez immédiatement les services d'urgence. Restez calme, écoutez, et ne cherchez pas à la contredire." },
       ],
       faq: [
-        { question: "La psychose, est-ce la même chose que la schizophrénie ?", answer: "Non. La psychose peut survenir dans plusieurs conditions ; la schizophrénie en est une." },
+        { question: "La psychose, est-ce la même chose que la schizophrénie ?", answer: "Non. La psychose peut survenir dans plusieurs affections ; la schizophrénie en est une." },
         { question: "Peut-on se rétablir d'une psychose ?", answer: "Beaucoup de personnes se rétablissent ou s'améliorent nettement, surtout avec des soins précoces et continus." },
-        { question: "SynQ peut-il aider en cas de crise ?", answer: "Non. SynQ n'est pas un service d'urgence. Contactez les services d'urgence locaux ; les numéros figurent sur la page d'aide." },
+        { question: "SynQ peut-elle aider en cas de crise ?", answer: "Non. SynQ n'est pas un service d'urgence. Contactez les services d'urgence locaux ; les numéros figurent sur la page d'aide." },
       ],
     },
   },

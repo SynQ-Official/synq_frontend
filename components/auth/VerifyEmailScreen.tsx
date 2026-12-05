@@ -27,8 +27,8 @@ const TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/;
  * and the one-time call is made once (the ref survives React's double effect run in development).
  */
 export function VerifyEmailScreen({ audience }: { audience: VerificationAudience }) {
-  const { language } = useLanguage();
-  const copy = accountVerificationCopy[language].verify;
+  const { siteLanguage } = useLanguage();
+  const copy = accountVerificationCopy[siteLanguage].verify;
   const [phase, setPhase] = useState<Phase>("verifying");
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const { state: resendState, resend } = useResendVerification(audience);

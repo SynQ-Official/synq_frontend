@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { FR_PATHS, LOCALIZED_PATHS, followsSavedLanguage, isLocalizedPath, localizedHref, localizedPath, splitLangPrefix } from "@/lib/i18n/routing";
+import { FR_PATHS, LOCALIZED_PATHS, followsSavedLanguage, hasTwin, isLocalizedPath, localizedHref, localizedPath, offersFrench, splitLangPrefix } from "@/lib/i18n/routing";
 import { languageAlternates } from "@/lib/config/site";
 
 describe("localized URLs", () => {
@@ -82,5 +82,15 @@ describe("French public pages", () => {
   });
   it("is covered by the proxy matcher", () => {
     expect(readFileSync("proxy.ts", "utf8")).toContain('"/fr/:path*"');
+  });
+});
+describe("French on account screens", () => {
+  it("offers French on the sign-in screen, but gives it no /fr URL", () => {
+    expect(offersFrench("/auth/signin")).toBe(true);
+    expect(hasTwin("/auth/signin", "fr")).toBe(false);
+  });
+  it("offers French on public pages, and not on app routes", () => {
+    expect(offersFrench("/mira")).toBe(true);
+    expect(offersFrench("/dashboard")).toBe(false);
   });
 });

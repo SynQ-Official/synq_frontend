@@ -260,19 +260,19 @@ const ar: TracksCopy = {
 
 const fr: TracksCopy = {
   seo: {
-    title: "TDAH, trouble bipolaire et psychose : signes et parcours de soins",
+    title: "TDAH, bipolaire, psychose : signes et parcours",
     description:
-      "Ce que sont le TDAH, le trouble bipolaire et la psychose, leurs manifestations au quotidien et les outils de chaque parcours SynQ. En anglais et en arabe.",
+      "Ce que sont le TDAH, le trouble bipolaire et la psychose, leurs manifestations au quotidien et les outils de chaque parcours SynQ.",
   },
   hero: {
     eyebrow: "Parcours de soins",
     titleA: "Des parcours de soins pour le TDAH,",
     titleB: "le trouble bipolaire et la psychose.",
-    body: "Trois parcours de soins partagent un même socle quotidien : point quotidien, journal et bilan mensuel. Chacun ajoute quelques outils adaptés. L'orientation de Mira suggère un parcours, et votre clinicien peut le confirmer ou le modifier.",
+    body: "Trois parcours de soins partagent un même socle quotidien : point quotidien, journal et résumé mensuel. Chacun ajoute quelques outils adaptés. L'orientation de Mira suggère un parcours, et votre clinicien peut le confirmer ou le modifier.",
     scroll: "Découvrir les parcours de soins",
   },
   explorer: {
-    eyebrow: "Les trois conditions",
+    eyebrow: "Les trois situations",
     titleA: "Trois façons dont l'esprit",
     titleB: "peut avoir besoin de soutien.",
     pick: "Choisir un parcours de soins",
@@ -285,11 +285,11 @@ const fr: TracksCopy = {
         signsTitle: "Comment il peut se manifester",
         signs: [
           "Il est difficile de commencer une tâche, même importante",
-          "Le temps, les étapes et les objets nous échappent",
+          "Le temps, les étapes et les objets vous échappent",
           "Un corps agité ou un esprit qui saute sans cesse d'une idée à l'autre",
           "Une concentration longue et intense sur ce qui vous passionne vraiment",
         ],
-        leansTitle: "Ce qu'ajoute le parcours TDAH",
+        leansTitle: "Ce qu'ajoute le parcours dédié au TDAH",
         leans: [
           { name: "Spark", body: "Écrivez une seule chose ; elle revient sous forme de toutes petites étapes à cocher, à côté d'un court minuteur de concentration." },
           { name: "Concentration et énergie", body: "Le point quotidien suit les deux, de sorte qu'une semaine dispersée se voit tôt." },
@@ -309,7 +309,7 @@ const fr: TracksCopy = {
           "Des semaines de faible énergie et d'humeur plate",
           "Une humeur qui change plus vite que la journée",
         ],
-        leansTitle: "Ce qu'ajoute le parcours trouble bipolaire",
+        leansTitle: "Ce qu'ajoute le parcours dédié au trouble bipolaire",
         leans: [
           { name: "Sommeil et rythme", body: "Les heures de sommeil, l'humeur et l'énergie sont lues par rapport à votre plage habituelle, et non à une moyenne." },
           { name: "Changements précoces", body: "Lorsque votre sommeil, votre humeur ou votre énergie sort de votre plage habituelle, vous voyez une note bienveillante à aborder avec votre clinicien. Si cela évoque un risque grave, vous voyez les numéros d'urgence, et votre clinicien est alerté si vous en avez relié un." },
@@ -321,7 +321,7 @@ const fr: TracksCopy = {
         tab: "Psychose",
         kicker: "Perception et pensée",
         title: "Psychose",
-        what: "Dans la psychose, une partie de ce que vous voyez, entendez ou croyez n'est plus partagée par votre entourage. La schizophrénie est l'une des conditions où elle peut revenir. Un soutien régulier et précoce fait une vraie différence.",
+        what: "Dans la psychose, une partie de ce que vous voyez, entendez ou croyez n'est plus partagée par votre entourage. La schizophrénie est l'une des affections où elle peut se manifester. Un soutien régulier et précoce fait une vraie différence.",
         signsTitle: "Comment elle peut se manifester",
         signs: [
           "Entendre ou voir des choses que les autres ne perçoivent pas",
@@ -329,7 +329,7 @@ const fr: TracksCopy = {
           "Des pensées confuses ou difficiles à suivre",
           "Repli sur soi, mauvais sommeil, moins d'énergie pour les tâches quotidiennes",
         ],
-        leansTitle: "Ce qu'ajoute le parcours psychose",
+        leansTitle: "Ce qu'ajoute le parcours dédié à la psychose",
         leans: [
           { name: "Un espace calme", body: "Pas de mouvement qui défile et aucune pression : les écrans ne font que s'estomper, et rien ne demande d'aller vite." },
           { name: "Ancrage", body: "L'exercice 5-4-3-2-1 ramène l'attention vers la pièce où vous vous trouvez." },

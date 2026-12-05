@@ -57,7 +57,7 @@ const fr: HealthcareCopy = {
   intro: "Les rapports et alertes de SynQ sont conçus pour être examinés par un professionnel.",
   pillars: [
     ["Les cliniciens gardent la main", "Des rapports hebdomadaires et mensuels, à examiner et à accuser réception. Chaque décision de diagnostic et de traitement reste celle du professionnel."],
-    ["Un partage avec consentement", "Les patients choisissent ce qu'ils partagent, catégorie par catégorie. Chaque accès des cliniciens et des administrateurs est consigné."],
+    ["Un partage fondé sur le consentement", "Les patients choisissent ce qu'ils partagent, catégorie par catégorie. Chaque accès des cliniciens et des administrateurs est consigné."],
     ["Les cas urgents atteignent une personne", "Des contrôles de sécurité s'appliquent à ce que vous consignez. Pour un patient relié à un clinicien, un signal urgent alerte ce clinicien. SynQ n'est pas un service d'urgence."],
   ],
   link: "Découvrir comment nous protégeons les informations des patients",

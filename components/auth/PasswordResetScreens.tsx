@@ -95,9 +95,9 @@ function accountLinks(audience: ResetAudience) {
 }
 
 export function ForgotPasswordScreen({ audience = "patient" }: { audience?: ResetAudience }) {
-  const { language, dictionary } = useLanguage();
+  const { siteLanguage, dictionary } = useLanguage();
   const auth = dictionary.auth;
-  const copy = passwordResetCopy[language].forgot;
+  const copy = passwordResetCopy[siteLanguage].forgot;
   const { signIn: signInPath } = accountLinks(audience);
   const [email, setEmail] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -210,9 +210,9 @@ export function ForgotPasswordScreen({ audience = "patient" }: { audience?: Rese
  * travelled in the URL once; it is removed from the address bar so it is not kept in the history.
  */
 export function ResetPasswordScreen({ token, audience = "patient" }: { token: string | null; audience?: ResetAudience }) {
-  const { language, dictionary } = useLanguage();
+  const { siteLanguage, dictionary } = useLanguage();
   const auth = dictionary.auth;
-  const copy = passwordResetCopy[language].reset;
+  const copy = passwordResetCopy[siteLanguage].reset;
   const { signIn: signInPath, forgot: forgotPath } = accountLinks(audience);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");

@@ -7,7 +7,7 @@ import examples from "libphonenumber-js/examples.mobile.json";
 import { Check, ChevronDown } from "lucide-react";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 export type PhoneValue = { country: CountryCode; national: string };
@@ -17,7 +17,7 @@ const PINNED: CountryCode[] = ["TN", "SA", "AE", "EG", "MA", "DZ", "FR", "US", "
 
 type CountryOption = { code: CountryCode; name: string; dial: string };
 
-function buildCountries(language: Lang): CountryOption[] {
+function buildCountries(language: SiteLang): CountryOption[] {
   const names = new Intl.DisplayNames([language], { type: "region" });
   const all = getCountries().map((code) => ({ code, name: names.of(code) ?? code, dial: `+${getCountryCallingCode(code)}` }));
   const pinned = PINNED.map((code) => all.find((option) => option.code === code)).filter((option): option is CountryOption => Boolean(option));
@@ -54,7 +54,7 @@ export function phoneExample(country: CountryCode): string {
 }
 
 /** Localised country name, for messages such as "Valid number for Saudi Arabia". */
-export function countryName(country: CountryCode, language: Lang): string {
+export function countryName(country: CountryCode, language: SiteLang): string {
   return new Intl.DisplayNames([language], { type: "region" }).of(country) ?? country;
 }
 
@@ -66,7 +66,7 @@ type PhoneFieldProps = {
   id: string;
   value: PhoneValue;
   onChange: (value: PhoneValue) => void;
-  language: Lang;
+  language: SiteLang;
   placeholder?: string;
   invalid?: boolean;
   valid?: boolean;

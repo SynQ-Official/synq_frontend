@@ -20,7 +20,7 @@ import { ProductMenu } from "./ProductMenu";
 import { UserMenu } from "./UserMenu";
 
 export const NAV_ITEM =
-  "relative inline-flex h-10 cursor-pointer items-center rounded-full px-3 text-sm font-medium transition-colors xl:px-3.5 duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500";
+  "relative inline-flex h-10 cursor-pointer items-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors xl:px-3.5 duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500";
 
 /** Sliding surface behind the current / hovered destination. */
 function ActivePill() {
@@ -107,7 +107,7 @@ export function MarketingHeader() {
 
       <div className="flex shrink-0 items-center gap-1.5 justify-self-end whitespace-nowrap sm:gap-2.5 xl:gap-3">
         <LanguageSwitcher className="hidden sm:inline-flex" />
-        <HelpNow label="short" />
+        <HelpNow label="nav" />
         {signedIn ? (
           <div className="hidden lg:block">
             <UserMenu name={name || dictionary.dashboard.navigation.overview} onOpenChange={setUserOpen} />

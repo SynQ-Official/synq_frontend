@@ -1,4 +1,4 @@
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 
 /**
  * Copy of the two screens a clinician's actions lead a patient to: the mandatory password change (an account the
@@ -53,7 +53,7 @@ type AccountAccessCopy = {
   };
 };
 
-export const accountAccessCopy: Record<Lang, AccountAccessCopy> = {
+export const accountAccessCopy: Record<SiteLang, AccountAccessCopy> = {
   en: {
     changePassword: {
       title: "Choose your own password",
@@ -152,6 +152,56 @@ export const accountAccessCopy: Record<Lang, AccountAccessCopy> = {
     },
     signIn: {
       temporaryPasswordExpired: "انتهت صلاحية كلمة المرور المؤقتة. استخدم «نسيت كلمة المرور» لاختيار كلمة جديدة.",
+    },
+  },
+  fr: {
+    changePassword: {
+      title: "Choisissez votre propre mot de passe",
+      subtitle: "Votre équipe soignante a créé ce compte avec un mot de passe temporaire. Choisissez un mot de passe que vous seul connaissez pour continuer.",
+      newPassword: "Nouveau mot de passe",
+      submit: "Enregistrer et continuer",
+      mismatch: "Les deux mots de passe ne correspondent pas.",
+      rejected: "Ce mot de passe n'a pas été accepté. Choisissez-en un autre : il ne peut pas être votre mot de passe temporaire.",
+      expiredTitle: "Reconnectez-vous",
+      expiredBody: "Pour votre sécurité, cette étape expire après quelques minutes. Connectez-vous avec votre mot de passe temporaire pour continuer.",
+      backToSignIn: "Retour à la connexion",
+    },
+    adultConsent: {
+      title: "Bienvenue dans votre compte adulte",
+      intro: "Votre compte est désormais réservé aux adultes. Voici ce qui change :",
+      points: [
+        "Vous avez désormais 18 ans.",
+        "L'accès de votre famille à votre compte a pris fin automatiquement.",
+        "Désormais, vous seul décidez de ce qui est partagé avec votre équipe soignante.",
+        "Vous pouvez consulter le partage dans Paramètres > Confidentialité.",
+        "SynQ ne pose pas de diagnostic.",
+      ],
+      checkbox: "J'ai compris et je souhaite continuer avec mon propre compte",
+      mustConfirm: "Cochez la case pour confirmer que vous avez compris avant de continuer.",
+      submit: "Continuer vers mon compte",
+      expiredTitle: "Reconnectez-vous",
+      expiredBody: "Pour votre sécurité, cette étape expire après quelques minutes. Reconnectez-vous pour continuer.",
+      backToSignIn: "Retour à la connexion",
+    },
+    invitation: {
+      title: "Créez votre espace privé",
+      subtitle: "Votre clinicien vous a invité à rejoindre SynQ. Créez votre compte pour commencer.",
+      forEmail: "Invitation pour",
+      emailNote: "Cette invitation ne fonctionne que pour cette adresse.",
+      consentOptional: "Facultatif",
+      submit: "Créer mon compte",
+      invalidTitle: "Cette invitation ne peut pas être utilisée",
+      invalidBody: "Le lien a expiré, a déjà été utilisé ou a été remplacé par une invitation plus récente. Demandez à votre clinicien de vous en envoyer une nouvelle.",
+      unavailableTitle: "Nous ne pouvons pas vérifier votre invitation pour le moment",
+      unavailableBody: "SynQ est brièvement indisponible. Réessayez dans quelques minutes.",
+      retry: "Réessayer",
+      accountExists: "Un compte existe déjà pour cette adresse. Connectez-vous plutôt.",
+      nicknameTaken: "Ce pseudo est déjà pris. Choisissez-en un autre.",
+      goToSignIn: "Aller à la connexion",
+      mismatch: "Les deux mots de passe ne correspondent pas.",
+    },
+    signIn: {
+      temporaryPasswordExpired: "Votre mot de passe temporaire a expiré. Utilisez « Mot de passe oublié ? » pour en choisir un nouveau.",
     },
   },
 };
