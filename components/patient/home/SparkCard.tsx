@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 const SHOWN = 3;
 
 /**
- * Spark on the home screen (ADHD, bipolar and schizophrenia tracks): a small view of today's tasks in the order Spark
+ * Spark on the home screen (ADHD track only): a small view of today's tasks in the order Spark
  * chose, with a way to finish one and a way into the full page. Adding and sorting tasks lives on the Spark page.
  */
 export function SparkCard() {

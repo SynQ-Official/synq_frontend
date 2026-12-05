@@ -343,10 +343,10 @@ const en: AgentPagesCopy = {
       },
       cards: [
         {
-          tag: "ADHD · Bipolar disorder · Psychosis",
+          tag: "ADHD",
           title: "Spark, your daily organiser",
-          line: "Spark is the AI assistant inside Lumina: it helps you structure your day and manage your tasks, and slows down when your sleep or energy call for rest.",
-          points: ["Plan and prioritise your day", "Turn big tasks into small, doable steps", "Gentle reminders, never pressure", "Lighter days when your energy is low"],
+          line: "Spark is the AI assistant inside Lumina, designed for ADHD: it helps you structure your day and manage your tasks.",
+          points: ["Plan and prioritise your day", "Turn big tasks into small, doable steps", "Gentle reminders, never pressure", "Organising tips built for how ADHD works"],
         },
         {
           tag: "Bipolar disorder · Psychosis",
@@ -754,10 +754,10 @@ const ar: AgentPagesCopy = {
       },
       cards: [
         {
-          tag: "فرط الحركة وتشتت الانتباه · ثنائي القطب · الذهان",
+          tag: "فرط الحركة وتشتت الانتباه",
           title: "سبارك، منظّمك اليومي",
-          line: "سبارك مساعد الذكاء الاصطناعي داخل لومينا: يساعدك على تنظيم يومك وإدارة مهامك، ويخفّف الإيقاع حين يحتاج نومك أو طاقتك إلى الراحة.",
-          points: ["خطّط ورتّب أولويات يومك", "حوّل المهام الكبيرة إلى خطوات صغيرة قابلة للتنفيذ", "تذكيرات لطيفة دون أي ضغط", "أيام أخف حين تكون طاقتك منخفضة"],
+          line: "سبارك مساعد الذكاء الاصطناعي داخل لومينا، مصمَّم لاضطراب فرط الحركة وتشتت الانتباه: يساعدك على تنظيم يومك وإدارة مهامك.",
+          points: ["خطّط ورتّب أولويات يومك", "حوّل المهام الكبيرة إلى خطوات صغيرة قابلة للتنفيذ", "تذكيرات لطيفة دون أي ضغط", "نصائح تنظيم مبنية على طريقة عمل اضطراب فرط الحركة"],
         },
         {
           tag: "ثنائي القطب · الذهان",
@@ -1165,10 +1165,10 @@ const fr: AgentPagesCopy = {
       },
       cards: [
         {
-          tag: "TDAH · Trouble bipolaire · Psychose",
+          tag: "TDAH",
           title: "Spark, votre organisateur du quotidien",
-          line: "Spark est l'assistant IA de Lumina : il vous aide à structurer votre journée et à gérer vos tâches, et ralentit le rythme quand votre sommeil ou votre énergie appellent au repos.",
-          points: ["Planifier et prioriser votre journée", "Transformer les grandes tâches en petites étapes faisables", "Des rappels doux, jamais de pression", "Des journées plus légères quand votre énergie est basse"],
+          line: "Spark est l'assistant IA de Lumina, conçu pour le TDAH : il vous aide à structurer votre journée et à gérer vos tâches.",
+          points: ["Planifier et prioriser votre journée", "Transformer les grandes tâches en petites étapes faisables", "Des rappels doux, jamais de pression", "Des astuces d'organisation pensées pour le TDAH"],
         },
         {
           tag: "Trouble bipolaire · Psychose",
