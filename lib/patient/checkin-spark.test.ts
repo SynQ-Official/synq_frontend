@@ -5,8 +5,9 @@ const checkin = { id: "c1" } as never;
 const crisis = { level: "CRISIS", emergencyResources: ["999"] };
 
 describe("sparkAfterCheckin", () => {
-  it("plans for the three Spark tracks without a crisis", () => {
-    for (const track of ["ADHD", "BIPOLAR", "SCHIZOPHRENIA"] as const) expect(sparkAfterCheckin(track, null)).toBe(true);
+  it("plans for ADHD without a crisis, never for bipolar or schizophrenia (no Spark there)", () => {
+    expect(sparkAfterCheckin("ADHD", null)).toBe(true);
+    for (const track of ["BIPOLAR", "SCHIZOPHRENIA"] as const) expect(sparkAfterCheckin(track, null)).toBe(false);
     expect(sparkAfterCheckin("ADHD", { level: "ELEVATED" })).toBe(true);
   });
 
@@ -32,7 +33,7 @@ describe("saveCheckinThenSpark", () => {
     const order: string[] = [];
     const replan = vi.fn(async () => { order.push("replan"); });
     const invalidate = vi.fn((prefix: string) => order.push(prefix));
-    const { planning } = await saveCheckinThenSpark({} as never, "BIPOLAR", { create: async () => ({ data: checkin }), invalidate, replan });
+    const { planning } = await saveCheckinThenSpark({} as never, "ADHD", { create: async () => ({ data: checkin }), invalidate, replan });
     await planning;
     expect(order.slice(-2)).toEqual(["replan", "spark:"]);
   });
@@ -49,7 +50,7 @@ describe("saveCheckinThenSpark", () => {
   it("a failed replan changes nothing for the saved check-in", async () => {
     const replan = vi.fn(async () => { throw new Error("down"); });
     const invalidate = vi.fn();
-    const result = await saveCheckinThenSpark({} as never, "SCHIZOPHRENIA", { create: async () => ({ data: checkin }), invalidate, replan });
+    const result = await saveCheckinThenSpark({} as never, "ADHD", { create: async () => ({ data: checkin }), invalidate, replan });
     await expect(result.planning).resolves.toBeUndefined();
     expect(result.checkin).toBe(checkin);
   });

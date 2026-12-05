@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     ".kilo/**",
+    ".agents/**", // local agent skills, git-ignored: not app code
     "next-env.d.ts",
   ]),
 ]);

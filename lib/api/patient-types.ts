@@ -353,7 +353,8 @@ export type LibraryEventType = "OPENED" | "SAVED" | "USEFUL" | "SOMEWHAT_USEFUL"
 // ── Spark (daily task assistant) ──────────────────────────────────────────────
 
 /** The tracks Spark is offered to. Any other track gets no Spark (the API answers 403 SPARK_TRACK_REQUIRED). */
-export const SPARK_TRACKS: readonly PatientTrack[] = ["ADHD", "BIPOLAR", "SCHIZOPHRENIA"];
+/** Spark is the ADHD tool; bipolar and schizophrenia have the library instead (see `showsReads`). */
+export const SPARK_TRACKS: readonly PatientTrack[] = ["ADHD"];
 export function hasSpark(track: string | undefined): boolean {
   return (SPARK_TRACKS as readonly string[]).includes(track ?? "");
 }

@@ -26,7 +26,7 @@ export function isActive(pathname: string, href: string) {
 
 /**
  * The screens for a track: the library is there for bipolar, schizophrenia and psychosis; Spark, the daily task
- * assistant, is there for ADHD, bipolar and schizophrenia. Neither shows before the track is known. Comfort sounds show
+ * assistant, takes its place for ADHD. Neither shows before the track is known. Comfort sounds show
  * only when the server has some for this patient (`withAmbiences`): never for the psychosis track until the clinician has
  * switched them on.
  */
