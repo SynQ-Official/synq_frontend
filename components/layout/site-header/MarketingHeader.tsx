@@ -40,7 +40,7 @@ function ActivePill() {
  */
 export function MarketingHeader() {
   const pathname = usePathname();
-  const { dictionary } = useLanguage();
+  const { dictionary, siteLanguage } = useLanguage();
   const copy = dictionary.header;
   const [menuOpen, setMenuOpen] = useState(false);
   const [productOpen, setProductOpen] = useState(false);
@@ -117,7 +117,11 @@ export function MarketingHeader() {
             {showSecondary && (
               <Link
                 href={ROUTES.signUp}
-                className="hidden min-h-11 items-center rounded-full px-4 text-sm text-ink-soft transition-colors duration-200 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 xl:inline-flex"
+                // French nav labels are longer: between 1280 and 1535px this link would push the nav over the logo.
+                className={cn(
+                  "hidden min-h-11 items-center rounded-full px-4 text-sm text-ink-soft transition-colors duration-200 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500",
+                  siteLanguage === "fr" ? "2xl:inline-flex" : "xl:inline-flex",
+                )}
               >
                 <span className="home-link-line">{dictionary.nav.signUp}</span>
               </Link>
