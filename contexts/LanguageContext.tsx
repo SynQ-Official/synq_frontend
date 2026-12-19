@@ -125,7 +125,7 @@ export function LanguageProvider({
   }, [routeLanguage]);
 
   useEffect(() => {
-    // Short tag on <html> ("en", "ar", "fr"): the product serves the UAE and Tunisia, not only the US.
+    // Short tag on <html> ("en", "ar", "fr"): the product serves Tunisia, not only the US.
     document.documentElement.lang = siteLanguage;
     document.documentElement.dir = getDirection(siteLanguage);
     // Keep the cookie aligned for visitors whose preference predates the cookie.
