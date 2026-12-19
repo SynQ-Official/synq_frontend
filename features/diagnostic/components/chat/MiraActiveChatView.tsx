@@ -62,6 +62,7 @@ function ComposerArea({ chat, composer, inputRef, fileRef, view, language }: Pic
         support={chat.support}
         onHideSupport={chat.dismissSupport}
         failure={chat.failure}
+        unverified={chat.unverified}
         error={chat.error}
         onRetry={chat.retry}
         // A draft is only resent when a session can take it; otherwise Retry reconnects the session and keeps the draft.

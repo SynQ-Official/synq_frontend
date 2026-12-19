@@ -14,7 +14,7 @@ describe("localized URLs", () => {
     expect(localizedPath("/dashboard", "ar")).toBe("/dashboard");
   });
   it("splits the prefix back off, without matching look-alike paths", () => {
-    expect(splitLangPrefix("/ar/care-paths")).toEqual({ lang: "ar", path: "/care-paths" });
+    expect(splitLangPrefix("/ar/care-paths/adhd")).toEqual({ lang: "ar", path: "/care-paths/adhd" });
     expect(splitLangPrefix("/ar")).toEqual({ lang: "ar", path: "/" });
     expect(splitLangPrefix("/arabic")).toEqual({ lang: "en", path: "/arabic" });
   });
@@ -22,7 +22,7 @@ describe("localized URLs", () => {
     for (const path of LOCALIZED_PATHS) expect(splitLangPrefix(localizedPath(path, "ar"))).toEqual({ lang: "ar", path });
   });
   it("lists en, ar and x-default as hreflang alternates", () => {
-    expect(languageAlternates("/support")).toEqual({ en: "/support", ar: "/ar/support", "x-default": "/support" });
+    expect(languageAlternates("/support")).toEqual({ en: "/support", ar: "/ar/support", fr: "/fr/support", "x-default": "/support" });
   });
 });
 
@@ -67,10 +67,11 @@ describe("proxy matcher", () => {
 });
 
 describe("French public pages", () => {
-  it("puts French under /fr, only for the static pages", () => {
+  it("puts French under /fr, on every public page", () => {
     expect(localizedPath("/mira", "fr")).toBe("/fr/mira");
     expect(localizedPath("/", "fr")).toBe("/fr");
-    expect(localizedPath("/invite", "fr")).toBe("/invite");
+    expect(localizedPath("/invite", "fr")).toBe("/fr/invite");
+    expect(localizedPath("/dashboard", "fr")).toBe("/dashboard");
     expect(localizedHref("/care-paths/adhd#faq", "fr")).toBe("/fr/care-paths/adhd#faq");
     expect(splitLangPrefix("/fr")).toEqual({ lang: "fr", path: "/" });
     expect(splitLangPrefix("/french")).toEqual({ lang: "en", path: "/french" });
@@ -78,7 +79,7 @@ describe("French public pages", () => {
   });
   it("lists fr in hreflang only where the page exists in French", () => {
     expect(languageAlternates("/mira")).toEqual({ en: "/mira", ar: "/ar/mira", fr: "/fr/mira", "x-default": "/mira" });
-    expect(languageAlternates("/support")).not.toHaveProperty("fr");
+    expect(languageAlternates("/dashboard")).not.toHaveProperty("fr");
   });
   it("is covered by the proxy matcher", () => {
     expect(readFileSync("proxy.ts", "utf8")).toContain('"/fr/:path*"');

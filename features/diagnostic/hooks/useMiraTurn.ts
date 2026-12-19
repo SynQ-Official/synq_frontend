@@ -71,6 +71,8 @@ function handleRefusal(ctx: TurnContext, error: unknown): boolean {
 function handleTurnError(ctx: TurnContext, error: unknown, stopped: boolean, received: string): void {
   if (handleRefusal(ctx, error)) return;
   const problem = classifyTurnFailure(error);
+  // Refused until the e-mail is confirmed: the visitor's message stays unsent on screen, and the notice says why.
+  if (problem.kind === "unverified") return ctx.set.setUnverified(true);
   const partialText = (received || problem.partialText).trim();
   if (partialText) {
     const kept: MiraMessage = { id: ctx.key, renderKey: ctx.key, role: "assistant", content: partialText, createdAt: new Date().toISOString(), partial: stopped ? "stopped" : "interrupted" };
@@ -112,6 +114,7 @@ async function runTurn(ctx: TurnContext, { sid, text, language, chapter, resendO
   set.setIsBotTyping(true);
   set.setPhase("reading");
   set.setError(null);
+  set.setUnverified(false);
   ctx.setFailure(null);
   ctx.setSupport(null);
   postUserMessage(ctx, text, chapter, resendOf);

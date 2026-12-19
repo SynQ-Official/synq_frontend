@@ -20,7 +20,7 @@ import { accountAccessCopy } from "@/lib/i18n/accountAccess";
 import { accountVerificationCopy } from "@/lib/i18n/accountVerification";
 import { LEGAL } from "@/config/legal";
 import { legalUi } from "@/lib/i18n/legal";
-import { CONSENT_VERSION } from "@/lib/patient/consent";
+import { CONSENT_VERSION, TERMS_VERSION } from "@/lib/patient/consent";
 import { prefetchPatientHome } from "@/lib/patient/prefetch";
 
 const NICKNAME_MIN = 2;
@@ -143,6 +143,7 @@ export function ChangePasswordScreen() {
   const held = useSyncExternalStore(noSubscription, hasPendingPasswordChange, () => null);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [problem, setProblem] = useState<PasswordProblem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -162,9 +163,15 @@ export function ChangePasswordScreen() {
       document.getElementById(`change-${found.field}`)?.focus();
       return;
     }
+    if (!agreed) {
+      setError(legalUi[siteLanguage].agreeError);
+      document.getElementById("change-terms")?.focus();
+      return;
+    }
     setPending(true);
     try {
-      const outcome = await authApi.completePasswordChange(password, confirmation);
+      // The terms are accepted at this first sign-in: the API records them with the new password.
+      const outcome = await authApi.completePasswordChange(password, confirmation, TERMS_VERSION);
       setPassword("");
       setConfirmation("");
       if (outcome === "two_factor_required") {
@@ -221,6 +228,27 @@ export function ChangePasswordScreen() {
           disabled={pending}
           autoFocus
         />
+        <div className="flex items-start gap-3 text-[0.9375rem] leading-6 text-ink-soft">
+          <Checkbox
+            id="change-terms"
+            name="terms"
+            checked={agreed}
+            aria-labelledby="change-terms-label"
+            disabled={pending}
+            onCheckedChange={(state) => setAgreed(state === true)}
+            className={CHECKBOX_CLASS}
+          />
+          {/* Not a <label>: a click on the two links must open the pages, not toggle the box. */}
+          <p id="change-terms-label">
+            <LinkedText
+              template={legalUi[siteLanguage].agree + (LEGAL.version ? legalUi[siteLanguage].agreeVersion.replace("{version}", LEGAL.version) : "")}
+              links={{
+                terms: <Link href={ROUTES.terms} target="_blank" className={LINK_CLASS}>{legalUi[siteLanguage].terms}</Link>,
+                privacy: <Link href={ROUTES.privacy} target="_blank" className={LINK_CLASS}>{legalUi[siteLanguage].privacyPolicy}</Link>,
+              }}
+            />
+          </p>
+        </div>
         <Button type="submit" variant="auth" size="lg" disabled={pending} aria-busy={pending} className="group min-h-14 hover:shadow-[0_18px_36px_-14px_rgb(17_76_97/0.65)]">
           <SubmitLabel pending={pending} label={copy.submit} busy={auth.processing} />
         </Button>
@@ -413,6 +441,7 @@ export function InvitationScreen({ view }: { view: InvitationView }) {
         password,
         confirmPassword: confirmation,
         lang: language,
+        termsVersion: TERMS_VERSION,
         consentVersion: consent ? CONSENT_VERSION : undefined,
       });
       setPassword("");

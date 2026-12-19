@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ApiError, resourcesOf } from "@/lib/api/errors";
 import { careApi, clinicalApi, profileApi, type ConsentInput } from "@/lib/api/patient";
 import { CONSENT_VERSION } from "@/lib/patient/consent";
 import { addDaysLocal, localDay } from "@/lib/patient/format";
@@ -146,6 +147,11 @@ export function useSendMessage() {
       if (response?.support) setSupport(response.support.emergencyResources ?? []);
       invalidatePatientData(`care:messages:${assignmentId}`);
       return true;
+    } catch (error) {
+      // A flagged message refused (EMAIL_NOT_VERIFIED) still carries its resources: the same card as a flagged one.
+      const refused = error instanceof ApiError ? resourcesOf(error.payload) : [];
+      if (refused.length > 0) setSupport(refused);
+      throw error;
     } finally {
       inFlight.current = false;
       setSending(false);

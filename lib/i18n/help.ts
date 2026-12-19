@@ -10,8 +10,9 @@ export type HelpCopy = {
   button: string;
   title: string;
   close: string;
+  /** Before the number, on the call button. */
+  call: string;
   countries: Record<EmergencyCountry, string>;
-  regions: Record<NonNullable<EmergencyLine["region"]>, string>;
   lines: Record<EmergencyLine["labelKey"], string>;
   /** Short service name in the footer banner, for lines without an alias. */
   bannerService: Record<EmergencyLine["labelKey"], string>;
@@ -30,21 +31,18 @@ const en: HelpCopy = {
   button: "Need help now",
   title: "Need help now?",
   close: "Close",
-  countries: { AE: "UAE", TN: "Tunisia" },
-  regions: { "abu-dhabi": "Abu Dhabi" },
+  call: "Call",
+  countries: { TN: "Tunisia" },
   lines: {
-    ambulance: "Ambulance",
-    sakina: "SAKINA, psychological support",
-    hope: "HOPE, national psychological support line",
     samu: "SAMU, emergency medical service",
   },
-  bannerService: { ambulance: "Ambulance", sakina: "SAKINA", hope: "HOPE", samu: "SAMU" },
+  bannerService: { samu: "SAMU" },
   allDay: "24/7",
   limit: "SynQ cannot respond to emergencies. If you can, tell someone near you.",
   bannerLead: "In danger right now?",
   bannerLimit: "SynQ cannot respond to emergencies.",
-  seoTitle: "Mental health crisis numbers: UAE and Tunisia",
-  seoDescription: "Emergency and psychological support phone numbers in the UAE and Tunisia. Call them now if you need urgent help. SynQ cannot respond to emergencies.",
+  seoTitle: "Emergency numbers in Tunisia",
+  seoDescription: "Emergency phone number in Tunisia. Call them now if you need urgent help. SynQ cannot respond to emergencies.",
   backHome: "Back to home",
 };
 
@@ -52,21 +50,18 @@ const ar: HelpCopy = {
   button: "تحتاج مساعدة الآن",
   title: "تحتاج مساعدة الآن؟",
   close: "إغلاق",
-  countries: { AE: "الإمارات", TN: "تونس" },
-  regions: { "abu-dhabi": "أبوظبي" },
+  call: "اتصل بـ",
+  countries: { TN: "تونس" },
   lines: {
-    ambulance: "الإسعاف",
-    sakina: "SAKINA (سكينة)، للدعم النفسي",
-    hope: "HOPE، الخط الوطني للدعم النفسي",
     samu: "SAMU، الإسعاف الطبي",
   },
-  bannerService: { ambulance: "الإسعاف", sakina: "SAKINA", hope: "HOPE", samu: "SAMU" },
+  bannerService: { samu: "SAMU" },
   allDay: "على مدار الساعة",
   limit: "لا تستطيع SynQ الاستجابة لحالات الطوارئ. إن أمكن، أخبر شخصاً قريباً منك.",
   bannerLead: "في خطر الآن؟",
   bannerLimit: "لا تستطيع SynQ الاستجابة لحالات الطوارئ.",
-  seoTitle: "أرقام أزمات الصحة النفسية: الإمارات وتونس",
-  seoDescription: "أرقام الطوارئ والدعم النفسي في الإمارات وتونس. اتصل بها الآن إذا احتجت مساعدة عاجلة. لا تستطيع SynQ الاستجابة لحالات الطوارئ.",
+  seoTitle: "أرقام الطوارئ في تونس",
+  seoDescription: "رقم الطوارئ في تونس. اتصل بها الآن إذا احتجت مساعدة عاجلة. لا تستطيع SynQ الاستجابة لحالات الطوارئ.",
   backHome: "العودة إلى الرئيسية",
 };
 
@@ -74,21 +69,18 @@ const fr: HelpCopy = {
   button: "Besoin d'aide maintenant",
   title: "Besoin d'aide maintenant\u00A0?",
   close: "Fermer",
-  countries: { AE: "Émirats arabes unis", TN: "Tunisie" },
-  regions: { "abu-dhabi": "Abou Dhabi" },
+  call: "Appeler le",
+  countries: { TN: "Tunisie" },
   lines: {
-    ambulance: "Ambulance",
-    sakina: "SAKINA, soutien psychologique",
-    hope: "HOPE, ligne nationale de soutien psychologique",
     samu: "SAMU, service médical d'urgence",
   },
-  bannerService: { ambulance: "Ambulance", sakina: "SAKINA", hope: "HOPE", samu: "SAMU" },
+  bannerService: { samu: "SAMU" },
   allDay: "24\u00A0h/24, 7\u00A0j/7",
   limit: "SynQ ne peut pas répondre aux urgences. Si vous le pouvez, parlez-en à une personne près de vous.",
   bannerLead: "En danger en ce moment\u00A0?",
   bannerLimit: "SynQ ne peut pas répondre aux urgences.",
-  seoTitle: "Numéros de crise en santé mentale\u00A0: Émirats et Tunisie",
-  seoDescription: "Numéros d'urgence et de soutien psychologique aux Émirats et en Tunisie. Appelez-les en cas de besoin urgent. SynQ ne peut pas répondre aux urgences.",
+  seoTitle: "Numéros d'urgence en Tunisie",
+  seoDescription: "Numéro d'urgence en Tunisie. Appelez-les en cas de besoin urgent. SynQ ne peut pas répondre aux urgences.",
   backHome: "Retour à l'accueil",
 };
 
@@ -112,7 +104,7 @@ export function fillHelpAnswer(text: string, language: SiteLang): string {
   const isolate = (display: string) => (language === "ar" ? `\u2066${display}\u2069` : display);
   const numbers = COUNTRY_ORDER[language]
     .flatMap((country) => EMERGENCY_LINES.filter((line) => line.country === country && line.inBanner))
-    .map((line) => `${isolate(line.display)} (${line.region ? copy.regions[line.region] : copy.countries[line.country]}, ${copy.bannerService[line.labelKey]})`);
+    .map((line) => `${isolate(line.display)} (${copy.countries[line.country]}, ${copy.bannerService[line.labelKey]})`);
   const list = numbers.length > 1 ? `${numbers.slice(0, -1).join(", ")}${or}${numbers[numbers.length - 1]}` : numbers.join("");
   const clauses = CLINICAL_CLAUSES[language];
   return text

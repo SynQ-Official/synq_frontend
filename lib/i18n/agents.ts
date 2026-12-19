@@ -61,7 +61,7 @@ export type LuminaPreviewCopy = {
   bento: { goals: string; week: string };
   /**
    * The first screen of the app, as the window on /lumina and the hero draw it. `levels` [lower, usual, higher] read each
-   * ring against the person's usual range, centred on usual (as on /care-paths), never a "higher is better" score.
+   * ring against the person's usual range, centred on usual (as on the bipolar disorder page), never a "higher is better" score.
    */
   home: { wellbeing: string; wellbeingLine: string; levels: readonly [string, string, string]; signalsTitle: string; signals: readonly string[]; planTitle: string; plan: readonly string[]; nextTitle: string; nextLine: string };
 };
@@ -284,7 +284,7 @@ const en: AgentPagesCopy = {
       items: [
         ["A simple welcome", "Opens on how you are today, not on a wall of numbers.", "Today"],
         ["Daily check-in", "Mood, energy, focus, stress and sleep. Seconds, not forms.", "Check-in"],
-        ["Smart journal", "Write in English, Gulf Arabic or both. Lumina's AI reads your entries to pick out themes and emotions; it never labels you. Your clinician sees those themes only if you switch sharing on. Private entries are analysed only for your own follow-up and emergency detection.", "Journal"],
+        ["Smart journal", "Write in English, Arabic or both. Lumina's AI reads your entries to pick out themes and emotions; it never labels you. Your clinician sees those themes only if you switch sharing on. Private entries are analysed only for your own follow-up and emergency detection.", "Journal"],
         ["Your usual range", "You, compared with you. It takes shape as your check-ins add up; until then, Lumina simply shows your days.", "Usual range"],
         ["Flexible goals", "Done, partly done or missed: every day counts and none of them judges you.", "Goals"],
         ["A monthly summary you control", "The month's trends, journal themes and goals, with what the data can and cannot show. Your clinician sees it only if you switch sharing on.", "Summary"],
@@ -297,7 +297,7 @@ const en: AgentPagesCopy = {
       stepLabel: "Step",
       steps: [
         ["Check in", "Five quick questions, a few taps. That is the whole routine."],
-        ["Write freely", "English, Gulf Arabic or both, in your own words."],
+        ["Write freely", "English, Arabic or both, in your own words."],
         ["See it take shape", "Your usual range, your trends and the patterns worth noticing."],
         ["Share by choice", "A monthly summary for your clinician, only when you switch it on."],
       ],
@@ -409,14 +409,14 @@ const en: AgentPagesCopy = {
     seo: {
       title: "Software for ADHD, bipolar and psychosis clinicians",
       description:
-        "Clinical Hub for licensed clinicians in the UAE and Tunisia: see only what each patient chose to share, plus safety alerts with their evidence. No diagnosis.",
+        "Clinician Hub for licensed clinicians in Tunisia: see only what each patient chose to share, plus safety alerts with their evidence. No diagnosis.",
     },
     hero: {
-      eyebrow: "Clinical Hub · Consent-based care",
+      eyebrow: "Clinician Hub · Consent-based care",
       titleA: "See what changed since the last visit,",
       titleB: "only what your patient chose to share.",
-      body: "A web hub for licensed clinicians in the UAE and Tunisia. Patients choose you; you see only what each one shares, plus safety alerts with their evidence. The SynQ team reviews every application, and the decision always stays yours.",
-      primary: "Sign in to Clinical Hub",
+      body: "A web hub for licensed clinicians in Tunisia. Patients choose you; you see only what each one shares, plus safety alerts with their evidence. The SynQ team reviews every application, and the decision always stays yours.",
+      primary: "Sign in to Clinician Hub",
       secondary: "See how it works",
     },
     stats: [
@@ -425,7 +425,7 @@ const en: AgentPagesCopy = {
       ["1", "summary per patient a month"],
     ],
     role: {
-      eyebrow: "What Clinical Hub holds",
+      eyebrow: "What Clinician Hub holds",
       titleA: "What you see,",
       titleB: "for each patient.",
       items: [
@@ -438,7 +438,7 @@ const en: AgentPagesCopy = {
       ],
     },
     flow: {
-      eyebrow: "A day in Clinical Hub",
+      eyebrow: "A day in Clinician Hub",
       titleA: "From a new request to",
       titleB: "a note in the record.",
       stepLabel: "Step",
@@ -453,23 +453,23 @@ const en: AgentPagesCopy = {
       eyebrow: "Clear boundaries",
       titleA: "Support for judgment,",
       titleB: "never a substitute.",
-      doesTitle: "Clinical Hub does",
+      doesTitle: "Clinician Hub does",
       does: ["Shows only what patients share", "Raises signals with their evidence", "Compares each patient with their own usual range", "Keeps your notes and annotations"],
-      doesNotTitle: "Clinical Hub never",
+      doesNotTitle: "Clinician Hub never",
       doesNot: ["Diagnose", "Prescribe or advise treatment", "Replace a clinician's judgment", "Share data without consent"],
-      note: "Clinical Hub is a clinical support interface, not an emergency service. In immediate danger, contact local emergency services.",
+      note: "Clinician Hub is a clinical support interface, not an emergency service. In immediate danger, contact local emergency services.",
     },
     handoff: { eyebrow: "What your patients use", title: "Meet Lumina.", body: "The daily check-in and journal your patients keep, and share with you only by choice.", cta: "Meet Lumina" },
     cta: {
       eyebrow: "For licensed clinicians",
       titleA: "Apply",
       titleB: "as a clinician.",
-      body: "For licensed clinicians in the UAE and Tunisia. Send your application: the SynQ team reviews it and replies by e-mail.",
-      primary: "Sign in to Clinical Hub",
+      body: "For licensed clinicians in Tunisia. Send your application: the SynQ team reviews it and replies by e-mail.",
+      primary: "Sign in to Clinician Hub",
       benefits: ["Consent-based sharing", "Alerts with evidence", "Monthly reports"],
     },
     preview: {
-      caption: "Illustrative screens of the clinician app, with example content. No real patients.",
+      caption: "Preview of the clinician workspace, with sample data.",
       shared: "Shared by the patient",
       greeting: "Today",
       summary: "1 high-priority alert and 3 sessions",
@@ -695,7 +695,7 @@ const ar: AgentPagesCopy = {
       items: [
         ["استقبال بسيط", "تفتح على حالك اليوم، لا على جدار من الأرقام.", "اليوم"],
         ["الفحص اليومي", "المزاج والطاقة والتركيز والتوتر والنوم. ثوانٍ، لا استمارات.", "فحص"],
-        ["المفكرة الذكية", "اكتب بالعربية الخليجية أو الإنجليزية أو بهما معاً. يقرأ الذكاء الاصطناعي في لومينا مدخلاتك ليستخرج المواضيع والمشاعر، ولا يصنّفك أبداً. لا يرى مختصك هذه المواضيع إلا إن فعّلت المشاركة. والمدخلات التي تجعلها خاصة تُحلَّل لمتابعتك الشخصية ولاكتشاف الطوارئ فقط.", "مفكرة"],
+        ["المفكرة الذكية", "اكتب بالعربية أو الإنجليزية أو بهما معاً. يقرأ الذكاء الاصطناعي في لومينا مدخلاتك ليستخرج المواضيع والمشاعر، ولا يصنّفك أبداً. لا يرى مختصك هذه المواضيع إلا إن فعّلت المشاركة. والمدخلات التي تجعلها خاصة تُحلَّل لمتابعتك الشخصية ولاكتشاف الطوارئ فقط.", "مفكرة"],
         ["نطاقك المعتاد", "أنت مقارنةً بنفسك. يتشكّل مع تراكم فحوصاتك، وحتى ذلك الحين تعرض لومينا أيامك ببساطة.", "النطاق المعتاد"],
         ["أهداف مرنة", "منجزة أو جزئية أو فائتة: كل يوم يُحسب ولا حكم على أحد.", "أهداف"],
         ["ملخص شهري بيدك", "اتجاهات الشهر ومواضيع المفكرة والأهداف، مع ما تستطيع البيانات إظهاره وما لا تستطيع. لا يراه مختصك إلا إن فعّلت المشاركة.", "ملخص"],
@@ -708,7 +708,7 @@ const ar: AgentPagesCopy = {
       stepLabel: "الخطوة",
       steps: [
         ["سجّل يومك", "خمسة أسئلة سريعة ببضع لمسات. هذا هو الروتين كله."],
-        ["اكتب بحرية", "بالعربية الخليجية أو الإنجليزية أو بهما، بكلماتك."],
+        ["اكتب بحرية", "بالعربية أو الإنجليزية أو بهما، بكلماتك."],
         ["الصورة تتشكّل", "نطاقك المعتاد واتجاهاتك والأنماط التي تستحق الانتباه."],
         ["شارك بالاختيار", "ملخص شهري لمختصك، حين تفعّله فقط."],
       ],
@@ -820,14 +820,14 @@ const ar: AgentPagesCopy = {
     seo: {
       title: "برنامج للمختصين في فرط الحركة وثنائي القطب والذهان",
       description:
-        "المركز السريري للمختصين المرخّصين في الإمارات وتونس: لا ترى إلا ما اختار كل مريض مشاركته، مع تنبيهات السلامة وأدلتها. وليس تشخيصاً أبداً.",
+        "فضاء الأخصائيين للمختصين المرخّصين في تونس: لا ترى إلا ما اختار كل مريض مشاركته، مع تنبيهات السلامة وأدلتها. وليس تشخيصاً أبداً.",
     },
     hero: {
-      eyebrow: "المركز السريري · رعاية بالموافقة",
+      eyebrow: "فضاء الأخصائيين · رعاية بالموافقة",
       titleA: "انظر ما تغيّر منذ الزيارة الأخيرة،",
       titleB: "فقط ما اختار مريضك مشاركته.",
-      body: "منصة ويب للمختصين المرخّصين في الإمارات وتونس. يختارك المرضى، ولا ترى إلا ما يشاركه كل منهم، مع تنبيهات السلامة وأدلتها. يراجع فريق SynQ كل طلب انضمام، ويبقى القرار لك دائماً.",
-      primary: "سجّل الدخول إلى المركز السريري",
+      body: "منصة ويب للمختصين المرخّصين في تونس. يختارك المرضى، ولا ترى إلا ما يشاركه كل منهم، مع تنبيهات السلامة وأدلتها. يراجع فريق SynQ كل طلب انضمام، ويبقى القرار لك دائماً.",
+      primary: "سجّل الدخول إلى فضاء الأخصائيين",
       secondary: "اكتشف كيف يعمل",
     },
     stats: [
@@ -836,7 +836,7 @@ const ar: AgentPagesCopy = {
       ["1", "ملخص لكل مريض شهرياً"],
     ],
     role: {
-      eyebrow: "ما يضمّه المركز السريري",
+      eyebrow: "ما يضمّه فضاء الأخصائيين",
       titleA: "ما تراه",
       titleB: "لكل مريض.",
       items: [
@@ -849,7 +849,7 @@ const ar: AgentPagesCopy = {
       ],
     },
     flow: {
-      eyebrow: "يوم في المركز السريري",
+      eyebrow: "يوم في فضاء الأخصائيين",
       titleA: "من طلب جديد إلى",
       titleB: "ملاحظة في السجل.",
       stepLabel: "الخطوة",
@@ -864,23 +864,23 @@ const ar: AgentPagesCopy = {
       eyebrow: "حدود واضحة",
       titleA: "دعم للحكم السريري،",
       titleB: "لا بديل عنه.",
-      doesTitle: "ما يفعله المركز السريري",
+      doesTitle: "ما يفعله فضاء الأخصائيين",
       does: ["يعرض ما يشاركه المرضى فقط", "يرفع الإشارات مع أدلتها", "يقارن كل مريض بنطاقه المعتاد", "يحفظ ملاحظاتك وتعليقاتك"],
-      doesNotTitle: "ما لا يفعله المركز السريري",
+      doesNotTitle: "ما لا يفعله فضاء الأخصائيين",
       doesNot: ["لا يشخّص", "لا يصف دواءً ولا يوصي بعلاج", "لا يحلّ محل حكم المختص", "لا يشارك بيانات دون موافقة"],
-      note: "المركز السريري واجهة دعم سريري وليس خدمة طوارئ. في حال الخطر الفوري، تواصل مع خدمات الطوارئ المحلية.",
+      note: "فضاء الأخصائيين واجهة دعم سريري وليس خدمة طوارئ. في حال الخطر الفوري، تواصل مع خدمات الطوارئ المحلية.",
     },
     handoff: { eyebrow: "ما يستخدمه مرضاك", title: "تعرّف على لومينا.", body: "الفحص اليومي والمفكرة اللذان يحتفظ بهما مرضاك، ولا يشاركونهما معك إلا بالاختيار.", cta: "تعرّف على لومينا" },
     cta: {
       eyebrow: "للمختصين المرخّصين",
       titleA: "قدّم طلبك",
       titleB: "كمختص.",
-      body: "للمختصين المرخّصين في الإمارات وتونس. أرسل طلبك: يراجعه فريق SynQ ويرد عليك بالبريد الإلكتروني.",
-      primary: "سجّل الدخول إلى المركز السريري",
+      body: "للمختصين المرخّصين في تونس. أرسل طلبك: يراجعه فريق SynQ ويرد عليك بالبريد الإلكتروني.",
+      primary: "سجّل الدخول إلى فضاء الأخصائيين",
       benefits: ["مشاركة بموافقة المريض", "تنبيهات مع الأدلة", "تقارير شهرية"],
     },
     preview: {
-      caption: "شاشات توضيحية من تطبيق المختص بمحتوى تجريبي. لا مرضى حقيقيين.",
+      caption: "معاينة لفضاء المختص ببيانات نموذجية.",
       shared: "شاركه المريض",
       greeting: "اليوم",
       summary: "تنبيه واحد عالي الأولوية و3 جلسات",
@@ -1106,7 +1106,7 @@ const fr: AgentPagesCopy = {
       items: [
         ["Un accueil simple", "S'ouvre sur votre état du jour, pas sur un mur de chiffres.", "Aujourd'hui"],
         ["Point quotidien", "Humeur, énergie, concentration, stress et sommeil. Quelques secondes, pas des formulaires.", "Point quotidien"],
-        ["Journal assisté par IA", "Écrivez en anglais, en arabe du Golfe ou les deux. L'IA de Lumina lit vos notes pour repérer des thèmes et des émotions ; elle ne vous étiquette jamais. Votre clinicien ne voit ces thèmes que si vous activez le partage. Les notes privées ne sont analysées que pour votre propre suivi et la détection des urgences.", "Journal"],
+        ["Journal assisté par IA", "Écrivez en anglais, en arabe ou les deux. L'IA de Lumina lit vos notes pour repérer des thèmes et des émotions ; elle ne vous étiquette jamais. Votre clinicien ne voit ces thèmes que si vous activez le partage. Les notes privées ne sont analysées que pour votre propre suivi et la détection des urgences.", "Journal"],
         ["Votre plage habituelle", "Vous, comparé à vous-même. Elle se dessine à mesure que vos points quotidiens s'accumulent ; d'ici là, Lumina affiche simplement vos journées.", "Plage habituelle"],
         ["Des objectifs souples", "Atteint, en partie ou manqué : chaque jour compte et aucun ne vous juge.", "Objectifs"],
         ["Un résumé mensuel que vous contrôlez", "Les tendances du mois, les thèmes du journal et les objectifs, avec ce que les données peuvent et ne peuvent pas montrer. Votre clinicien ne le voit que si vous activez le partage.", "Résumé"],
@@ -1119,7 +1119,7 @@ const fr: AgentPagesCopy = {
       stepLabel: "Étape",
       steps: [
         ["Faites le point", "Cinq questions rapides, quelques touches. C'est toute la routine."],
-        ["Écrivez librement", "En anglais, en arabe du Golfe ou les deux, avec vos propres mots."],
+        ["Écrivez librement", "En anglais, en arabe ou les deux, avec vos propres mots."],
         ["Voyez le tableau se dessiner", "Votre plage habituelle, vos tendances et les schémas qui méritent attention."],
         ["Partagez si vous le souhaitez", "Un résumé mensuel pour votre clinicien, seulement si vous l'activez."],
       ],
@@ -1229,16 +1229,16 @@ const fr: AgentPagesCopy = {
   },
   psy: {
     seo: {
-      title: "Espace clinique SynQ : TDAH, bipolaire, psychose",
+      title: "Espace cliniciens SynQ : TDAH, bipolaire, psychose",
       description:
-        "Espace clinique pour professionnels habilités aux Émirats et en Tunisie : seul ce que chaque patient partage, et des alertes de sécurité avec leurs preuves.",
+        "Espace cliniciens pour professionnels habilités en Tunisie : seul ce que chaque patient partage, et des alertes de sécurité avec leurs preuves.",
     },
     hero: {
-      eyebrow: "Espace clinique · Soins fondés sur le consentement",
+      eyebrow: "Espace cliniciens · Soins fondés sur le consentement",
       titleA: "Voyez ce qui a changé depuis la dernière consultation,",
       titleB: "uniquement ce que votre patient a choisi de partager.",
-      body: "Un espace web pour les professionnels de santé habilités aux Émirats arabes unis et en Tunisie. Les patients vous choisissent ; vous ne voyez que ce que chacun partage, ainsi que des alertes de sécurité avec leurs preuves. L'équipe SynQ examine chaque candidature, et la décision vous revient toujours.",
-      primary: "Se connecter à l'Espace clinique",
+      body: "Un espace web pour les professionnels de santé habilités en Tunisie. Les patients vous choisissent ; vous ne voyez que ce que chacun partage, ainsi que des alertes de sécurité avec leurs preuves. L'équipe SynQ examine chaque candidature, et la décision vous revient toujours.",
+      primary: "Se connecter à l'Espace cliniciens",
       secondary: "Voir comment ça marche",
     },
     stats: [
@@ -1247,7 +1247,7 @@ const fr: AgentPagesCopy = {
       ["1", "résumé par patient et par mois"],
     ],
     role: {
-      eyebrow: "Ce que contient l'Espace clinique",
+      eyebrow: "Ce que contient l'Espace cliniciens",
       titleA: "Ce que vous voyez,",
       titleB: "pour chaque patient.",
       items: [
@@ -1260,7 +1260,7 @@ const fr: AgentPagesCopy = {
       ],
     },
     flow: {
-      eyebrow: "Une journée dans l'Espace clinique",
+      eyebrow: "Une journée dans l'Espace cliniciens",
       titleA: "D'une nouvelle demande à",
       titleB: "une note au dossier.",
       stepLabel: "Étape",
@@ -1275,23 +1275,23 @@ const fr: AgentPagesCopy = {
       eyebrow: "Des limites claires",
       titleA: "Un appui pour votre jugement,",
       titleB: "jamais un substitut.",
-      doesTitle: "Ce que fait l'Espace clinique",
+      doesTitle: "Ce que fait l'Espace cliniciens",
       does: ["N'affiche que ce que les patients partagent", "Signale des alertes avec leurs preuves", "Compare chaque patient à sa propre plage habituelle", "Conserve vos notes et annotations"],
-      doesNotTitle: "L'Espace clinique ne fait jamais",
+      doesNotTitle: "L'Espace cliniciens ne fait jamais",
       doesNot: ["De diagnostic", "De prescription ni de conseil thérapeutique", "De substitution au jugement d'un clinicien", "De partage de données sans consentement"],
-      note: "L'Espace clinique est une interface d'aide clinique, pas un service d'urgence. En cas de danger immédiat, contactez les services d'urgence locaux.",
+      note: "L'Espace cliniciens est une interface d'aide clinique, pas un service d'urgence. En cas de danger immédiat, contactez les services d'urgence locaux.",
     },
     handoff: { eyebrow: "Ce qu'utilisent vos patients", title: "Découvrez Lumina.", body: "Le point quotidien et le journal que tiennent vos patients, et qu'ils ne partagent avec vous que s'ils le souhaitent.", cta: "Découvrir Lumina" },
     cta: {
       eyebrow: "Pour les professionnels de santé habilités",
       titleA: "Déposez votre candidature",
       titleB: "en tant que clinicien.",
-      body: "Pour les professionnels de santé habilités aux Émirats arabes unis et en Tunisie. Envoyez votre candidature : l'équipe SynQ l'examine et vous répond par e-mail.",
-      primary: "Se connecter à l'Espace clinique",
+      body: "Pour les professionnels de santé habilités en Tunisie. Envoyez votre candidature : l'équipe SynQ l'examine et vous répond par e-mail.",
+      primary: "Se connecter à l'Espace cliniciens",
       benefits: ["Partage fondé sur le consentement", "Alertes avec preuves", "Rapports mensuels"],
     },
     preview: {
-      caption: "Écrans illustratifs de l'application clinicien, avec du contenu d'exemple. Aucun patient réel.",
+      caption: "Aperçu de l'espace clinicien, avec des données d'exemple.",
       shared: "Partagé par le patient",
       greeting: "Aujourd'hui",
       summary: "1 alerte prioritaire et 3 séances",

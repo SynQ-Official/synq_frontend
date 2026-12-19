@@ -36,7 +36,7 @@ export function LegalLinks({ className }: { className?: string }) {
         <span className="home-link-line">{ui.terms}</span>
       </Link>
       {CONTACT.email ? (
-        <a href={`mailto:${CONTACT.email}`} className={LINK_CLASS} dir="ltr">
+        <a href={`mailto:${CONTACT.inbox}`} className={LINK_CLASS} dir="ltr">
           <span className="home-link-line">{CONTACT.email}</span>
         </a>
       ) : null}

@@ -136,7 +136,7 @@ function Loaded({ data, days, moodSeries, goalSeries }: { data: Insights; days: 
               {data.emotions.map((item) => (
                 <li key={item.emotion}>
                   <div className="mb-1 flex justify-between text-sm"><span className="font-medium text-ink">{copy.journal.emotions[item.emotion as EmotionKey] ?? item.emotion}</span><span className="tabular-nums text-muted-foreground">{item.count}</span></div>
-                  <div className="h-2 overflow-hidden rounded-full bg-ink/10"><motion.div className="h-full rounded-full bg-gradient-to-r from-teal-400 to-teal-600 rtl:bg-gradient-to-l" initial={{ width: 0 }} animate={{ width: `${Math.max(6, item.share * 100)}%` }} transition={{ duration: 0.7 }} /></div>
+                  <div className="h-2 overflow-hidden rounded-full bg-ink/10"><motion.div className="h-full rounded-full bg-gold" initial={{ width: 0 }} animate={{ width: `${Math.max(6, item.share * 100)}%` }} transition={{ duration: 0.7 }} /></div>
                 </li>
               ))}
             </ul>

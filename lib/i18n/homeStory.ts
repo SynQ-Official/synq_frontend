@@ -14,11 +14,10 @@ export type HomeStoryCopy = {
     eyebrow: string;
     titleA: string;
     titleB: string;
-    statement: string;
-    /** The few words of the statement that carry it, highlighted in gold. */
-    highlight: readonly string[];
-    /** Three figures under the statement: [number, what it counts]. */
-    facts: readonly (readonly [value: string, label: string])[];
+    /** What SynQ is, in one sentence. */
+    lead: string;
+    /** Who does what: Mira, Lumina, the clinician, in that order. */
+    voices: readonly [name: string, line: string][];
     /** Accessible name of the film switcher. */
     filmsLabel: string;
     /** One chapter per film, in the order of `FILMS` in WhatSection: patient, parent, clinician. */
@@ -32,13 +31,11 @@ const en: HomeStoryCopy = {
     eyebrow: "What SynQ is",
     titleA: "One platform,",
     titleB: "between you and your care.",
-    statement:
-      "SynQ is a mental health support platform for ADHD, bipolar disorder and psychosis. Mira orients you, Lumina records your days between consultations, and a licensed clinician follows your care through what you choose to share.",
-    highlight: ["mental", "health", "support", "platform", "Mira", "Lumina", "licensed", "clinician", "choose"],
-    facts: [
-      ["3", "dedicated care paths"],
-      ["2", "AI assistants, Mira and Lumina"],
-      ["1", "licensed clinician in charge"],
+    lead: "SynQ is a mental health support platform for ADHD, bipolar disorder and psychosis.",
+    voices: [
+      ["Mira", "orients you."],
+      ["Lumina", "records your days between consultations."],
+      ["A licensed clinician", "follows your care through what you choose to share."],
     ],
     filmsLabel: "SynQ films",
     films: [
@@ -55,13 +52,11 @@ const ar: HomeStoryCopy = {
     eyebrow: "ما هي SynQ",
     titleA: "منصة واحدة،",
     titleB: "بينك وبين رعايتك.",
-    statement:
-      "SynQ منصة لدعم الصحة النفسية في اضطراب فرط الحركة وتشتت الانتباه والاضطراب ثنائي القطب والذهان. ميرا ترشدك، ولومينا تسجّل أيامك بين الاستشارات، ومختص مرخَّص يتابع رعايتك من خلال ما تختار مشاركته.",
-    highlight: ["لدعم", "الصحة", "النفسية", "ميرا", "ولومينا", "مختص", "مرخَّص", "تختار"],
-    facts: [
-      ["3", "مسارات رعاية متخصصة"],
-      ["2", "مساعدان بالذكاء الاصطناعي، ميرا ولومينا"],
-      ["1", "مختص مرخَّص صاحب القرار"],
+    lead: "SynQ منصة لدعم الصحة النفسية في اضطراب فرط الحركة وتشتت الانتباه والاضطراب ثنائي القطب والذهان.",
+    voices: [
+      ["ميرا", "ترشدك."],
+      ["لومينا", "تسجّل أيامك بين الاستشارات."],
+      ["مختص مرخَّص", "يتابع رعايتك من خلال ما تختار مشاركته."],
     ],
     filmsLabel: "أفلام SynQ",
     films: [
@@ -78,13 +73,11 @@ const fr: HomeStoryCopy = {
     eyebrow: "Ce qu'est SynQ",
     titleA: "Une seule plateforme,",
     titleB: "entre vous et vos soins.",
-    statement:
-      "SynQ est une plateforme de soutien en santé mentale pour le TDAH, le trouble bipolaire et la psychose. Mira vous oriente, Lumina consigne vos journées entre les consultations, et un professionnel de santé habilité suit vos soins à partir de ce que vous choisissez de partager.",
-    highlight: ["santé", "mentale", "soutien", "plateforme", "Mira", "Lumina", "habilité", "choisissez"],
-    facts: [
-      ["3", "parcours de soins dédiés"],
-      ["2", "assistants IA, Mira et Lumina"],
-      ["1", "professionnel de santé habilité aux commandes"],
+    lead: "SynQ est une plateforme de soutien en santé mentale pour le TDAH, le trouble bipolaire et la psychose.",
+    voices: [
+      ["Mira", "vous oriente."],
+      ["Lumina", "consigne vos journées entre les consultations."],
+      ["Un clinicien habilité", "suit vos soins à partir de ce que vous choisissez de partager."],
     ],
     filmsLabel: "Films SynQ",
     films: [

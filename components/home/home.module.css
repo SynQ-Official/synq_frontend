@@ -1,0 +1,49 @@
+/* Home page only. Shared components (header, team) are placed from here instead of being edited for one page. */
+
+/* The shared header is sticky on /fr and /ar; on this page it floats over the landscape in every language. */
+.page > header {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+}
+
+/* Team: title and portraits share one screen, both portraits on the same line. */
+@media (min-width: 1024px) {
+  .page :global(#team) {
+    display: grid;
+    align-content: center;
+    min-height: calc(100svh + 3.5rem);
+  }
+  .page :global(#team) > div {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: center;
+    gap: 4rem;
+  }
+  .page :global(#team) header {
+    display: block;
+  }
+  .page :global(#team) header + div {
+    margin-top: 0;
+  }
+}
+.page :global(#team) li {
+  margin-top: 0;
+}
+
+/* FAQ answers open with their height where the browser can animate it, and simply open elsewhere. */
+@media (prefers-reduced-motion: no-preference) {
+  .answers {
+    interpolate-size: allow-keywords;
+  }
+  .answers details::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition: block-size 0.45s var(--ease-out-soft), opacity 0.35s ease-out, content-visibility 0.45s allow-discrete;
+  }
+  .answers details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}

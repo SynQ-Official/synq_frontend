@@ -1,73 +1,32 @@
 "use client";
 
-import { Grain } from "@/components/home/Atmosphere";
-import { homeSerif } from "@/components/home/fonts";
-import { BODY, DISPLAY_L, DISPLAY_M, DISPLAY_S } from "@/components/home/typography";
+import { AgentShell } from "@/components/agents/shared";
 import { EmergencyNumbers } from "@/components/help/EmergencyNumbers";
-import { MinimalFooter } from "@/components/layout/MinimalFooter";
-import { SiteHeader } from "@/components/layout/site-header";
-import { Button } from "@/components/ui/button";
-import { LEGAL } from "@/config/legal";
+import { HomeSection } from "@/components/home/HomeSection";
+import { PrimaryLink } from "@/components/home/Links";
+import { Columns, PageHero, RingStatement } from "@/components/home/PageParts";
+import { SectionHeader } from "@/components/home/SectionHeader";
+import { BODY, BODY_SM, DISPLAY_L, DISPLAY_M } from "@/components/home/typography";
+import { LEGAL, type Localized } from "@/config/legal";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CONTACT } from "@/lib/config/brand";
 import { ROUTES } from "@/lib/config/routes";
-import { legalDocuments, legalUi, type LegalFact, type LegalSection } from "@/lib/i18n/legal";
-import { trustCopy } from "@/lib/i18n/trust";
-import { REVEAL_VIEWPORT, fadeUp, stagger } from "@/lib/motion";
+import { assistantsCopy } from "@/lib/i18n/assistants";
+import type { SiteLang } from "@/lib/i18n/config";
+import { legalDocuments, legalUi, type LegalDocument, type LegalFact, type LegalSection } from "@/lib/i18n/legal";
+import { trustCopy, type TrustId } from "@/lib/i18n/trust";
+import { EASE_OUT, REVEAL_VIEWPORT, fadeUp } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { ArrowRight, BadgeCheck, Check, Database, FileText, LifeBuoy, Lock, Mail, MapPin, Phone, Scale, ScrollText, ShieldCheck, type LucideIcon } from "lucide-react";
-import { MotionConfig, motion, useScroll, useSpring } from "framer-motion";
-import { LocaleLink as Link } from "@/components/shared/LocaleLink";
-import { useEffect, useMemo, useState } from "react";
-import { PendingLegalField } from "./PendingLegalField";
-import { TrustSeal } from "./TrustSeal";
+import { motion } from "framer-motion";
+import { Plus } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
-/** The seal around the hero: the sections a reader looks for first. */
-const SEAL: Record<string, LucideIcon> = {
-  "privacy-who-sees": Lock,
-  "privacy-ai": BadgeCheck,
-  "privacy-collect": Database,
-  "privacy-security": ShieldCheck,
-  "privacy-rights": Scale,
-  "terms-scope": ScrollText,
-  "privacy-contact": Mail,
-};
+/** The four answers most readers come for, before the full text. */
+const ESSENTIALS: readonly TrustId[] = ["privacy", "security", "responsible-ai", "data-handling"];
 
-const reveal = { variants: fadeUp(0, 18), initial: "hidden", whileInView: "show", viewport: REVEAL_VIEWPORT } as const;
+const FOCUS = "rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500";
 
-/** Only the details the company has actually provided are shown. */
-export function ContactDetails({ labels }: { labels: { emailLabel: string; phoneLabel: string; addressLabel: string } }) {
-  const rows = [
-    { icon: Mail, label: labels.emailLabel, value: CONTACT.email, href: CONTACT.email ? `mailto:${CONTACT.email}` : undefined },
-    { icon: Phone, label: labels.phoneLabel, value: CONTACT.phone, href: CONTACT.phone ? `tel:${CONTACT.phone.replace(/\s+/g, "")}` : undefined },
-    { icon: MapPin, label: labels.addressLabel, value: CONTACT.address, href: undefined },
-  ].filter((row) => row.value);
-  if (rows.length === 0) return null;
-
-  return (
-    <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-      {rows.map(({ icon: Icon, label, value, href }) => (
-        <div key={label} className="flex items-start gap-3">
-          <Icon className="mt-1 size-4 shrink-0 text-teal-700" aria-hidden />
-          <div className="min-w-0">
-            <dt className="text-[0.8125rem] text-ink-muted">{label}</dt>
-            <dd className="text-[1rem] font-medium text-ink" dir="auto">
-              {href ? (
-                <a href={href} className="underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500">
-                  {value}
-                </a>
-              ) : (
-                value
-              )}
-            </dd>
-          </div>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-/** Which section is being read: drives the highlighted entry of the index and the seal. */
+/** Which section is being read: drives the highlighted entry of the index. */
 function useActiveSection(ids: readonly string[]) {
   const [active, setActive] = useState(ids[0] ?? "");
   useEffect(() => {
@@ -86,77 +45,99 @@ function useActiveSection(ids: readonly string[]) {
   return active;
 }
 
-function factValue(fact: LegalFact): string | null {
+function factValue(fact: LegalFact, language: SiteLang): string | null {
   const value = LEGAL[fact];
-  return Array.isArray(value) ? (value.length ? value.join(", ") : null) : (value as string | null);
+  if (Array.isArray(value)) return value.length ? value.join(", ") : null;
+  if (value && typeof value === "object") return (value as Localized)[language];
+  return (value as string | null) ?? null;
 }
 
-/** A fact from config/legal.ts, or the pending line when it is still null. */
-function Fact({ label, value }: { label: string; value: string | null }) {
+/** A label and its value on one ruled line. */
+function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="py-2.5">
-      {value === null ? (
-        <PendingLegalField label={label} />
-      ) : (
-        <p className="text-base leading-7 text-ink">
-          <span className="">{label}: </span>
-          <span dir="auto">{value}</span>
-        </p>
-      )}
+    <div className="grid gap-x-8 gap-y-1 border-t border-line-strong py-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <dt className={BODY_SM}>{label}</dt>
+      <dd dir="auto" className="text-[1.0625rem] leading-[1.6] text-ink">
+        {children}
+      </dd>
     </div>
   );
 }
 
-function SectionCard({ section }: { section: LegalSection }) {
+/** Only the details the company has actually provided are shown. */
+function ContactRows({ labels }: { labels: { emailLabel: string; phoneLabel: string; addressLabel: string } }) {
+  const link = cn("home-link-line text-teal-700", FOCUS);
+  return (
+    <dl>
+      {CONTACT.email ? (
+        <Row label={labels.emailLabel}>
+          <a href={`mailto:${CONTACT.inbox}`} className={link}>
+            {CONTACT.email}
+          </a>
+        </Row>
+      ) : null}
+      {CONTACT.phone ? (
+        <Row label={labels.phoneLabel}>
+          <a href={`tel:${CONTACT.phone.replace(/\s+/g, "")}`} className={link}>
+            <bdi dir="ltr">{CONTACT.phone}</bdi>
+          </a>
+        </Row>
+      ) : null}
+      {CONTACT.address ? <Row label={labels.addressLabel}>{CONTACT.address}</Row> : null}
+    </dl>
+  );
+}
+
+/** One section of a document: its title, then its statements. A fact that is not set in config/legal.ts is left out. */
+function Clause({ section }: { section: LegalSection }) {
   const { siteLanguage: language } = useLanguage();
   const ui = legalUi[language];
   const trust = trustCopy[language];
   const training = LEGAL.journalsUsedForModelTraining;
+  const rows: [string, string | null][] = [
+    ...(section.facts ?? []).map((fact): [string, string | null] => [ui.facts[fact], factValue(fact, language)]),
+    ...(section.retention ? LEGAL.retentionPeriods.map(({ category, period }): [string, string | null] => [ui.retention[category], period ? period[language] : null]) : []),
+  ];
+  const facts = rows.filter((row): row is [string, string] => row[1] !== null);
 
   return (
-    <motion.section id={section.id} aria-labelledby={`${section.id}-title`} {...reveal} className="scroll-mt-28 rounded-panel border border-line bg-white p-6 shadow-[var(--shadow-soft)] sm:p-9">
-      <h3 id={`${section.id}-title`} className={cn(DISPLAY_S, "text-ink")}>
+    <motion.section id={section.id} aria-labelledby={`${section.id}-title`} variants={fadeUp(0, 18)} initial="hidden" whileInView="show" viewport={REVEAL_VIEWPORT} className="scroll-mt-28 space-y-6">
+      <h3 id={`${section.id}-title`} className={cn(DISPLAY_M, "text-balance text-ink rtl:leading-[1.4]")}>
         {section.title}
       </h3>
-
-      {section.points.length > 0 ? (
-        <motion.ul variants={stagger(0.07, 0.1)} initial="hidden" whileInView="show" viewport={REVEAL_VIEWPORT} className="mt-5 space-y-1 border-t border-line pt-5">
+      {section.points.length > 1 ? (
+        <ul role="list" className="list-none space-y-4">
           {section.points.map((point) => (
-            <motion.li key={point} variants={fadeUp(0, 12)} className="flex items-start gap-3 py-2 text-base leading-7 text-ink-soft">
-              <span aria-hidden className="mt-1.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
-                <Check className="size-3" strokeWidth={2.75} />
-              </span>
+            <li key={point} className={cn(BODY, "max-w-[62ch] text-pretty border-s border-line-strong ps-5")}>
               {point}
-            </motion.li>
+            </li>
           ))}
-        </motion.ul>
+        </ul>
+      ) : (
+        section.points.map((point) => (
+          <p key={point} className={cn(BODY, "max-w-[62ch] text-pretty")}>
+            {point}
+          </p>
+        ))
+      )}
+      {facts.length > 0 ? (
+        <dl className="border-b border-line-strong">
+          {facts.map(([label, value]) => (
+            <Row key={label} label={label}>
+              {value}
+            </Row>
+          ))}
+        </dl>
       ) : null}
-
-      {section.facts || section.retention || section.pending ? (
-        <div className={cn("mt-5", section.points.length > 0 ? "" : "border-t border-line pt-3")}>
-          {section.facts?.map((fact) => <Fact key={fact} label={ui.facts[fact]} value={factValue(fact)} />)}
-          {section.retention ? LEGAL.retentionPeriods.map(({ category, period }) => <Fact key={category} label={ui.retention[category]} value={period} />) : null}
-          {section.pending ? <Fact label={section.pending} value={null} /> : null}
-        </div>
-      ) : null}
-
       {/* Shown only once the legal owner has answered it: either answer, stated wrongly, would mislead. */}
-      {section.training && training !== null ? <p className="mt-4 text-base font-medium leading-7 text-ink">{training ? ui.training.yes : ui.training.no}</p> : null}
-
-      {section.emergency ? <EmergencyNumbers language={language} className="mt-6" /> : null}
-
+      {section.training && training !== null ? <p className={cn(BODY, "text-ink")}>{training ? ui.training.yes : ui.training.no}</p> : null}
+      {section.emergency ? <EmergencyNumbers language={language} /> : null}
       {section.contact ? (
         <>
-          <ContactDetails labels={trust.contact} />
-          {CONTACT.email ? null : <Fact label={trust.contact.emailLabel} value={null} />}
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Button asChild size="lg" className="group min-h-12 px-7 shadow-brand">
-              <Link href={ROUTES.support}>
-                {trust.contact.formCta}
-                <ArrowRight className="transition-transform duration-300 ease-out-soft group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden />
-              </Link>
-            </Button>
-            <span className="text-sm text-ink-muted">{trust.contact.formHint}</span>
+          <ContactRows labels={trust.contact} />
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <PrimaryLink href={ROUTES.support}>{trust.contact.formCta}</PrimaryLink>
+            <span className={BODY_SM}>{trust.contact.formHint}</span>
           </div>
         </>
       ) : null}
@@ -164,140 +145,92 @@ function SectionCard({ section }: { section: LegalSection }) {
   );
 }
 
-/**
- * /privacy: "Privacy Policy & Terms of Use". Two separate documents on one page, anchored #privacy and #terms (/terms
- * redirects to #terms). Facts come from config/legal.ts; anything not confirmed shows "To be confirmed before launch".
- */
-export function PrivacyPage() {
-  const { siteLanguage: language, direction } = useLanguage();
-  const ui = legalUi[language];
-  const trust = trustCopy[language];
-  const docs = legalDocuments[language];
-  const sectionIds = useMemo(() => docs.flatMap((doc) => doc.sections.map((section) => section.id)), [docs]);
-  const active = useActiveSection(sectionIds);
-  const sealIds = Object.keys(SEAL);
-  const sealTitles = sealIds.map((id) => docs.flatMap((doc) => doc.sections).find((section) => section.id === id)!.title);
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
+function Index({ document, active }: { document: LegalDocument; active: string }) {
+  return (
+    <ul role="list" className="list-none">
+      {document.sections.map(({ id, title }) => (
+        <li key={id}>
+          <a href={`#${id}`} aria-current={active === id ? "location" : undefined} className={cn("relative flex min-h-11 items-center py-2 ps-5 text-[0.9375rem] leading-snug text-ink-soft transition-colors duration-200 hover:text-ink aria-[current=location]:text-ink", FOCUS)}>
+            {active === id ? <motion.span layoutId={`${document.id}-thread`} aria-hidden transition={{ duration: 0.5, ease: EASE_OUT }} className="absolute inset-y-1.5 start-0 w-0.5 bg-gold" /> : null}
+            {title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A document: its title and index stay beside the text on wide screens; on phones the index opens on demand. */
+function Document({ document, tone, label }: { document: LegalDocument; tone: "base" | "tint"; label: string }) {
+  const ids = useMemo(() => document.sections.map((section) => section.id), [document]);
+  const active = useActiveSection(ids);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div dir={direction} className={cn(homeSerif.variable, "relative isolate flex min-h-dvh flex-col overflow-x-clip bg-canvas text-ink")}>
-        <div aria-hidden className="canvas-glow pointer-events-none absolute inset-0 -z-10" />
-        <Grain tone="light" />
-
-        {/* A hairline that fills as the page is read. */}
-        <motion.span aria-hidden style={{ scaleX: progress }} className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-gold rtl:origin-right" />
-
-        <SiteHeader variant="public" />
-
-        <main className="page-container flex-1 pb-20 pt-10 sm:pt-14 lg:pb-28 lg:pt-20">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            <motion.header variants={stagger(0.08)} initial="hidden" animate="show" className="lg:col-span-7">
-              <motion.h1 variants={fadeUp(0.05)} className={cn(DISPLAY_L, "mt-6 text-balance text-ink")}>
-                {ui.title}
-              </motion.h1>
-              <motion.p variants={fadeUp(0.15)} className={cn(BODY, "mt-7 max-w-2xl")}>
-                {ui.intro}
-              </motion.p>
-              <motion.dl variants={fadeUp(0.2)} className="mt-6 flex flex-wrap items-start gap-3">
-                {/* Confirmed facts each get a pill; whatever is still pending shares one line, not one warning each. */}
-                {[
-                  [ui.version, LEGAL.version],
-                  [ui.lastUpdated, LEGAL.lastUpdated],
-                ]
-                  .filter(([, value], index, all) => value || index === all.findIndex(([, other]) => !other))
-                  .map(([label, value]) =>
-                  value ? (
-                    <div key={label} className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-white px-4 py-2 text-[0.9375rem]">
-                      <FileText className="size-4 text-teal-700" aria-hidden />
-                      <dt className="text-ink-soft">{label}:</dt>
-                      <dd className=" text-ink" dir="ltr">{value}</dd>
-                    </div>
-                  ) : (
-                    <div key={label}>
-                      <dt className="sr-only">{label}</dt>
-                      <dd>
-                        <PendingLegalField label={!LEGAL.version && !LEGAL.lastUpdated ? `${ui.version} · ${ui.lastUpdated}` : (label ?? "")} />
-                      </dd>
-                    </div>
-                  ),
-                )}
-              </motion.dl>
-              <motion.p variants={fadeUp(0.25)} className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-teal-200 bg-white px-4 py-2 text-[0.9375rem] font-medium text-teal-800">
-                <ShieldCheck className="size-4 shrink-0 text-teal-700" aria-hidden />
-                {trust.principle}
-              </motion.p>
-            </motion.header>
-            <div className="lg:col-span-5">
-              <TrustSeal ids={sealIds} icons={SEAL} titles={sealTitles} active={active} />
+    <HomeSection id={document.id} labelledBy={`${document.id}-title`} tone={tone}>
+      <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
+        <div className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
+          <h2 id={`${document.id}-title`} className={cn(DISPLAY_L, "max-w-[9em] text-balance text-[clamp(2.25rem,2.6vw+1rem,3.5rem)] leading-[1.06] text-ink rtl:leading-[1.35]")}>
+            {document.title}
+          </h2>
+          <nav aria-label={`${label}, ${document.title}`} className="mt-8 hidden max-w-xs border-s border-line-strong lg:block">
+            <Index document={document} active={active} />
+          </nav>
+          <details className="group mt-6 border-y border-line-strong lg:hidden">
+            <summary className={cn("flex min-h-14 cursor-pointer list-none items-center justify-between text-[1.0625rem] text-ink [&::-webkit-details-marker]:hidden", FOCUS)}>
+              {label}
+              <Plus aria-hidden strokeWidth={1.5} className="size-5 text-teal-700 transition-transform duration-300 group-open:rotate-45" />
+            </summary>
+            <div className="pb-4">
+              <Index document={document} active={active} />
             </div>
-          </div>
-
-          <div className="mt-14 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-12">
-            <nav aria-label={ui.contents} className="lg:col-span-3">
-              <div className="space-y-6 lg:sticky lg:top-28">
-                {docs.map((doc) => (
-                  <div key={doc.id}>
-                    <a href={`#${doc.id}`} className="inline-flex min-h-10 items-center rounded-md text-[0.8125rem] uppercase tracking-[0.12em] text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 rtl:tracking-normal">
-                      {doc.title}
-                    </a>
-                    <ul className="mt-1 flex flex-wrap gap-2 lg:flex-col lg:gap-0.5">
-                      {doc.sections.map((section) => {
-                        const current = active === section.id;
-                        return (
-                          <li key={section.id}>
-                            <a
-                              href={`#${section.id}`}
-                              aria-current={current ? "location" : undefined}
-                              className={cn(
-                                "inline-flex min-h-10 items-center gap-2.5 rounded-full border px-4 text-[0.9375rem] font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 lg:rounded-md lg:border-transparent lg:bg-transparent lg:ps-3",
-                                current ? "border-teal-300 bg-teal-50 text-teal-900" : "border-line-strong bg-white text-ink-soft hover:border-teal-300 hover:text-teal-800",
-                              )}
-                            >
-                              <span aria-hidden className={cn("hidden h-4 w-0.5 rounded-full bg-gold transition-transform duration-500 ease-out-soft lg:block", current ? "scale-y-100" : "scale-y-0")} />
-                              {section.title}
-                            </a>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </nav>
-
-            <div className="space-y-16 lg:col-span-9">
-              {docs.map((doc) => (
-                <article key={doc.id} id={doc.id} aria-labelledby={`${doc.id}-title`} className="scroll-mt-28">
-                  <h2 id={`${doc.id}-title`} className={cn(DISPLAY_M, "text-ink")}>
-                    {doc.title}
-                  </h2>
-                  <div className="mt-6 space-y-6">
-                    {doc.sections.map((section) => (
-                      <SectionCard key={section.id} section={section} />
-                    ))}
-                  </div>
-                </article>
-              ))}
-
-              <p role="note" className="flex items-start gap-3 rounded-2xl border border-gold-100 bg-gold-50 p-4 text-[0.9375rem] leading-6 text-ink-soft">
-                <LifeBuoy className="mt-0.5 size-5 shrink-0 text-gold-700" strokeWidth={1.5} aria-hidden />
-                {trust.contact.urgent}
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-12">
-            <Link href={ROUTES.home} className="inline-flex min-h-10 items-center gap-2 rounded-md text-[0.9375rem]  text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-500">
-              <ArrowRight className="size-4 rotate-180 rtl:rotate-0" aria-hidden />
-              <span className="home-link-line">{trust.backHome}</span>
-            </Link>
-          </p>
-        </main>
-
-        <MinimalFooter showLanguage={false} className="border-t border-line-strong/60" />
+          </details>
+        </div>
+        <div className="space-y-16 md:space-y-24 lg:col-span-7 lg:pt-2">
+          {document.sections.map((section) => (
+            <Clause key={section.id} section={section} />
+          ))}
+        </div>
       </div>
-    </MotionConfig>
+    </HomeSection>
+  );
+}
+
+/**
+ * /privacy: "Privacy Policy & Terms of Use". The essentials, then two separate documents, anchored #privacy and #terms
+ * (/terms redirects to #terms). Facts come from config/legal.ts; a fact that is not set is left out.
+ */
+export function PrivacyPage() {
+  const { siteLanguage: language } = useLanguage();
+  const ui = legalUi[language];
+  const trust = trustCopy[language];
+  const [privacy, terms] = legalDocuments[language];
+  const dates = [
+    [ui.version, LEGAL.version],
+    [ui.lastUpdated, LEGAL.lastUpdated],
+  ].filter(([, value]) => value);
+
+  return (
+    <AgentShell>
+      <PageHero id="page-title" name={ui.privacy} subtitle={ui.title} lead={ui.intro} form="shelter">
+        <dl className="flex flex-wrap gap-x-8 gap-y-2 text-[0.9375rem]">
+          {dates.map(([label, value]) => (
+            <div key={label} className="flex gap-2">
+              <dt className="text-ink-soft">{label}</dt>
+              <dd dir="ltr" className="tabular-nums text-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </PageHero>
+      <HomeSection id="essentials" labelledBy="essentials-title" tone="tint">
+        <SectionHeader variant="editorial" id="essentials-title" eyebrow={trust.eyebrow} titleA={trust.titleA} titleB={trust.titleB} />
+        <Columns
+          className="mt-12 md:mt-16 md:grid-cols-2 xl:grid-cols-4 [&>li]:border-t [&>li]:border-line-strong [&>li]:pt-6 max-xl:md:[&>li]:pb-10 lg:gap-x-10 xl:[&_h3]:text-[clamp(1.5rem,2vw,2.125rem)]"
+          items={ESSENTIALS.map((id) => trust.sections.find((section) => section.id === id)!).map(({ title, summary }) => ({ name: title, body: summary }))}
+        />
+      </HomeSection>
+      <Document document={privacy} tone="base" label={ui.contents} />
+      <RingStatement id="principle" title={trust.principle} body={trust.contact.urgent} href={ROUTES.help} action={assistantsCopy[language].help} />
+      <Document document={terms} tone="base" label={ui.contents} />
+    </AgentShell>
   );
 }

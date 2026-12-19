@@ -10,7 +10,7 @@ import { LifeBuoy } from "lucide-react";
 
 /**
  * The footer's emergency line, built from config/emergency.ts:
- * "In danger right now? UAE: 998 (Ambulance) · Abu Dhabi: 800-SAKINA (800 725462, 24/7) · Tunisia: 190 (SAMU). SynQ cannot respond to emergencies."
+ * "In danger right now? Tunisia: 190 (SAMU). SynQ cannot respond to emergencies."
  */
 export function EmergencyNote({ className }: { className?: string }) {
   const { siteLanguage: language } = useLanguage();
@@ -26,7 +26,7 @@ export function EmergencyNote({ className }: { className?: string }) {
         {lines.map((line, index) => (
           <Fragment key={line.id}>
             {index > 0 ? " · " : null}
-            {line.region ? copy.regions[line.region] : copy.countries[line.country]}
+            {copy.countries[line.country]}
             {language === "fr" ? " : " : ": "}
             <CallLink line={line} className=" text-teal-800 underline" />{" "}
             (

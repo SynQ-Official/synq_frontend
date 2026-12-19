@@ -10,6 +10,7 @@ import { useSessionState } from "@/hooks/useSessionState";
 import { clearTokens, purgePatientData } from "@/lib/api/tokens";
 import { ROUTES } from "@/lib/config/routes";
 import { hasSeenWelcome } from "@/lib/patient/onboarding";
+import { orientationBlocksRoute } from "@/lib/patient/orientation-gate";
 import { readCachedProfile, writeCachedProfile } from "@/lib/patient/profile-cache";
 import { refreshSafetyPlan } from "@/lib/patient/safety-plan";
 import { LiveUpdates } from "@/components/patient/shell/LiveUpdates";
@@ -132,11 +133,11 @@ export function PatientProvider({
   // The (possibly cached) profile is re-read from the server first, so someone who has just finished the
   // orientation is never bounced back. A finished orientation with no clear pattern still enters: the
   // orientation page would only answer "already completed".
-  const inDashboard = Boolean(pathname?.startsWith(ROUTES.dashboard));
+  const blocksRoute = lacksOrientation && orientationBlocksRoute(pathname, profile?.isEmailVerified);
   const [orientationChecked, setOrientationChecked] = useState(false);
   const checking = useRef(false);
   useEffect(() => {
-    if (!lacksOrientation || !inDashboard || orientationChecked || checking.current) return;
+    if (!blocksRoute || orientationChecked || checking.current) return;
     checking.current = true;
     profileApi
       .get()
@@ -153,8 +154,8 @@ export function PatientProvider({
       .finally(() => {
         checking.current = false;
       });
-  }, [lacksOrientation, inDashboard, orientationChecked, refresh, router]);
-  const holdForOrientation = lacksOrientation && inDashboard && !orientationChecked;
+  }, [blocksRoute, orientationChecked, refresh, router]);
+  const holdForOrientation = blocksRoute && !orientationChecked;
 
   const signOut = useCallback(async (options?: { force?: boolean }) => {
     // The live stream closes first: nothing keeps listening for a patient who is leaving.

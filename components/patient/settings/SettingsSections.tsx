@@ -461,7 +461,8 @@ export function PrivacySection() {
         <ul className="space-y-3">{consents.data.map((consent) => <ConsentCard key={consent.assignmentId} consent={consent} />)}</ul>
       )}
       {/* Always offered: a pending or refused request fills the list while the nav still hides "care". */}
-      <Link href="/dashboard/care" className="inline-flex min-h-10 items-center rounded-md text-sm font-medium text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500">{s.connect}</Link>
+      <Link href="/dashboard/care" className="me-6 inline-flex min-h-10 items-center rounded-md text-sm font-medium text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500">{s.connect}</Link>
+      <Link href="/dashboard/settings/access" className="inline-flex min-h-10 items-center rounded-md text-sm font-medium text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500">{s.accessLink}</Link>
       <OrientationConsentCard />
     </Section>
   );

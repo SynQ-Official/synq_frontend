@@ -110,11 +110,13 @@ export const WordReveal = ({ children, className, delay = 0, step = 0.055, insta
                         {/* Opacity rides with the rise so a word never peeks above the mask edge before its turn. */}
                         <motion.span
                             className="inline-block will-change-transform"
-                            initial={reduce || instant ? false : { y: "110%", opacity: 0 }}
+                            // The same first paint for everyone, or the server's HTML would not match; reduced motion then skips the rise.
+                            initial={instant ? false : { y: "110%", opacity: 0 }}
                             animate={isInView || reduce || instant ? { y: 0, opacity: 1 } : { y: "110%", opacity: 0 }}
-                            transition={{
-                                y: { duration: 1.1, ease: EASE_OUT, delay: delay + i * step },
-                                opacity: { duration: 0.5, ease: "easeOut", delay: delay + i * step },
+                            transition={reduce ? { duration: 0 } : {
+                                // Short and early: a screenshot or a slow device must not catch the hero headline still hidden.
+                                y: { duration: 0.7, ease: EASE_OUT, delay: delay + Math.min(i * step, 0.4) },
+                                opacity: { duration: 0.35, ease: "easeOut", delay: delay + Math.min(i * step, 0.4) },
                             }}
                         >
                             {word}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SosResult, SosStatus } from "@/lib/api/patient-types";
-import { bubbleKind, sosIsOpen, sosSentKey, sosStatusKey, sosUnrouted, unreadBadge } from "./messages";
+import { ApiError } from "@/lib/api/client";
+import { bubbleKind, sendProblemOf, sosIsOpen, sosSentKey, sosStatusKey, sosUnrouted, unreadBadge } from "./messages";
 
 const status = (state: SosStatus["state"]): SosStatus => ({ crisisEventId: "c1", state, raisedAt: "2026-11-22T10:00:00Z", careTeamAlerted: true, acknowledgedAt: null, clinicianName: null });
 
@@ -63,5 +64,15 @@ describe("SOS sent line", () => {
     expect(sosSentKey(sent({ recipientAssigned: true, delivery: "RECIPIENT_ASSIGNED" }))).toBe("sentTeam");
     expect(sosSentKey(sent({ careTeamAlerted: false, delivery: "NO_CLINICAL_ALERT" }))).toBe("sentSupport");
     expect(sosSentKey(sent({}))).toBe("sentTeam");
+  });
+});
+
+describe("sendProblemOf", () => {
+  it("tells a coordinator-only conversation apart from a generic failure", () => {
+    expect(sendProblemOf(new ApiError("refused", 403, "NO_CLINICAL_RECIPIENT"))).toBe("noClinician");
+    expect(sendProblemOf(new ApiError("refused", 403, "EMAIL_NOT_VERIFIED"))).toBe("unverified");
+    expect(sendProblemOf(new ApiError("gone", 409))).toBe("closed");
+    expect(sendProblemOf(new ApiError("boom", 500))).toBe("failed");
+    expect(sendProblemOf(new Error("network"))).toBe("failed");
   });
 });

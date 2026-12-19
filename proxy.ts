@@ -88,7 +88,6 @@ export const config = {
     "/mira",
     "/lumina",
     "/clinician",
-    "/care-paths",
     "/care-paths/adhd",
     "/care-paths/bipolar-disorder",
     "/care-paths/psychosis",
@@ -97,6 +96,7 @@ export const config = {
     "/invite",
     "/clinic-access",
     "/support",
+    "/about",
     "/family/register",
   ],
 };

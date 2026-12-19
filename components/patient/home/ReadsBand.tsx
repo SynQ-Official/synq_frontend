@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookHeart } from "lucide-react";
-import { SERIF } from "@/components/home/typography";
+import { ArrowRight } from "lucide-react";
+import { DISPLAY_M } from "@/components/home/typography";
 import { ArticleCard } from "@/components/patient/library/ArticleCard";
 import { Skeleton } from "@/components/patient/ui/primitives";
 import { Button } from "@/components/ui/button";
@@ -29,13 +29,7 @@ export function ReadsBand() {
     <section data-tour="reads" aria-labelledby="reads-band-title" className="lm-glass mt-5 overflow-hidden lg:mt-6">
       <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)] lg:items-center lg:gap-10 lg:p-10">
         <div className="min-w-0">
-          <p className="lm-eyebrow flex items-center gap-2.5">
-            <span className="lm-page-icon">
-              <BookHeart className="size-4" aria-hidden />
-            </span>
-            {copy.curated}
-          </p>
-          <h2 id="reads-band-title" className={cn(SERIF, "mt-4 text-[clamp(1.625rem,1rem+1.6vw,2.375rem)] font-light leading-[1.12] tracking-[-0.02em] text-ink  rtl:leading-[1.35] rtl:tracking-normal")}>
+          <h2 id="reads-band-title" className={cn(DISPLAY_M, "text-ink rtl:leading-[1.35]")}>
             {copy.title}
           </h2>
           <p className="mt-3 max-w-md text-[0.9375rem] leading-[1.7] text-ink-soft">{copy.subtitle}</p>

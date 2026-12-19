@@ -29,7 +29,6 @@ function Rail({ copy, screen, compact }: { copy: PsyPreviewCopy; screen: PsyScre
     <aside className={cn("flex shrink-0 flex-col p-3", compact ? "w-[64px] items-center" : "w-[204px]")}>
       <div className={cn("flex h-11 items-center gap-2.5", compact ? "justify-center" : "px-1")}>
         <AgentAvatar agent="psy" className="size-9 rounded-xl bg-white ring-1 ring-slate-200/80" />
-        {!compact && <span className="text-sm  text-slate-900">SynQ</span>}
       </div>
 
       <nav aria-hidden className="mt-3 flex-1">

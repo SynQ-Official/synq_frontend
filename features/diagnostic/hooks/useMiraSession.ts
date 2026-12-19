@@ -5,6 +5,7 @@ import { sleep } from "@/lib/async";
 import { ApiError } from "@/lib/api/client";
 import { copy, LANGUAGE_STORAGE_KEY, LEGACY_LANGUAGE_STORAGE_KEY, normalizeLanguage, type Lang } from "@/lib/i18n/config";
 import { miraApi, ORIENTATION_COMPLETED, ORIENTATION_CONSENT_REQUIRED, TRACK_ASSIGNED_BY_CLINICIAN, type MiraStart } from "../lib/mira-api";
+import { EMAIL_NOT_VERIFIED } from "@/lib/patient/turn-errors";
 import { typingDelay } from "../lib/pacing";
 import { assistantMessage, countOf, lastProgress, restoredMessages, uid } from "../lib/transcript";
 import type { MiraAttemptState } from "../types";
@@ -84,6 +85,7 @@ function openSession({ set, refs }: Context, data: MiraStart, storageKey: string
   refs.language.current = data.language;
   set.setSessionLanguage(data.language);
   set.setSessionReady(true);
+  set.setUnverified(false); // the start went through, so the account is verified now
   if (storageKey) window.localStorage.setItem(storageKey, data.session_id);
   set.setSessionId(data.session_id);
   set.setProgress(0);
@@ -121,6 +123,7 @@ function useMiraStart(
       if (refusalOf(err) === ORIENTATION_COMPLETED || refusalOf(err) === TRACK_ASSIGNED_BY_CLINICIAN) return lockConversation(set, refs);
       startedRef.current = false;
       if (refusalOf(err) === ORIENTATION_CONSENT_REQUIRED) return onConsentRequired();
+      if (refusalOf(err) === EMAIL_NOT_VERIFIED) return set.setUnverified(true); // the notice offers Try again
       set.setError(copy[requestedLanguage].diagnostic.errors.start);
     } finally {
       setIsStarting(false);

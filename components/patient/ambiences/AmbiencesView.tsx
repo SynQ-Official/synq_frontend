@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { ArrowLeft, Headphones } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { AmbiencePlayer } from "@/components/patient/ambiences/AmbiencePlayer";
 import { ErrorState, PageIntro, Skeleton } from "@/components/patient/ui/primitives";
 import { Button } from "@/components/ui/button";
@@ -29,8 +29,7 @@ export function AmbiencesView() {
   return (
     <div className="lm-rise">
       <PageIntro
-        eyebrow={copy.eyebrow}
-        icon={Headphones}
+        form="echoes"
         title={copy.title[track]}
         subtitle={ambiences ? copy.subtitle[track] : undefined}
         action={

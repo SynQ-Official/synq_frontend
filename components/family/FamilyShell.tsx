@@ -13,6 +13,7 @@ import { LogoLoader, LogoSpinner } from "@/components/shared/LogoLoader";
 import { familyApi, type ChildLink } from "@/lib/family/api";
 import { hasOpenSpace } from "@/lib/family/logic";
 import { signInHref } from "@/lib/config/auth-role";
+import { useFamilyRealtime } from "@/hooks/family/useFamilyRealtime";
 import { ensureFamilySession, familySession, familySignOut } from "@/lib/family/session";
 import { cn } from "@/lib/utils";
 import { clearSosCache, flushSos, refreshKits } from "@/lib/family/sos";
@@ -44,6 +45,7 @@ function FamilyShellFrame({ children, guarded = true }: { children: ReactNode; g
   useEffect(() => {
     if (guarded) void ensureFamilySession();
   }, [guarded]);
+  useFamilyRealtime(guarded && signedIn === true);
   useEffect(() => {
     if (guarded && signedIn === false) router.replace(signInHref("parent", pathname));
   }, [guarded, signedIn, router, pathname]);

@@ -40,7 +40,7 @@ export function LibraryView() {
   if (!reads) {
     return (
       <div className="lm-rise">
-        <PageIntro eyebrow={copy.eyebrow} icon={BookHeart} title={copy.title} action={back} />
+        <PageIntro form="chosen" title={copy.title} action={back} />
         <EmptyState icon={BookHeart} title={copy.unavailableTitle} body={copy.unavailableBody} />
       </div>
     );
@@ -52,7 +52,7 @@ export function LibraryView() {
 
   return (
     <div className="lm-rise">
-      <PageIntro eyebrow={copy.eyebrow} icon={BookHeart} title={copy.title} subtitle={fill(copy.subtitle, { topic })} action={back} />
+      <PageIntro form="chosen" title={copy.title} subtitle={fill(copy.subtitle, { topic })} action={back} />
 
       {library.error ? (
         <ErrorState onRetry={() => void library.refresh()} />

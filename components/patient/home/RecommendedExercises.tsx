@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Activity, BatteryMedium, Brain, Check, Clock, Link2, ListChecks, Moon, Play, RotateCcw, Sparkles, Wind } from "lucide-react";
+import { DISPLAY_S } from "@/components/home/typography";
 import { ExerciseSession } from "@/components/patient/ui/ExerciseSession";
 import { GlassCard, Skeleton } from "@/components/patient/ui/primitives";
 import { Button } from "@/components/ui/button";
@@ -68,7 +69,7 @@ export function RecommendedExercises() {
     <GlassCard className="p-0" aria-labelledby="recommended-title">
       <div className="flex flex-col gap-4 p-5 pb-4 sm:flex-row sm:items-end sm:justify-between sm:p-6 sm:pb-4">
         <div className="min-w-0">
-          <h2 id="recommended-title" className="text-xl leading-snug text-ink">{ex.title}</h2>
+          <h2 id="recommended-title" className={cn(DISPLAY_S, "text-ink")}>{ex.title}</h2>
           <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-soft">{ex.lead[profile.track]}</p>
         </div>
         {kinds.length > 1 && (
@@ -81,7 +82,7 @@ export function RecommendedExercises() {
                 onClick={() => setKind(value)}
                 className={cn(
                   "min-h-9 shrink-0 cursor-pointer rounded-full border px-3.5 text-xs  transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500",
-                  kind === value ? "border-teal-600 bg-teal-600 text-white" : "border-line bg-white/70 text-ink-soft hover:border-teal-300 hover:text-ink",
+                  kind === value ? "border-ink bg-ink text-white" : "border-line bg-white/70 text-ink-soft hover:border-teal-300 hover:text-ink",
                 )}
               >
                 {value === "ALL" ? ex.filterAll : ex.kinds[value]}
@@ -93,25 +94,14 @@ export function RecommendedExercises() {
 
       <div className="grid gap-4 p-5 pt-0 sm:p-6 sm:pt-0 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-5">
         {/* Featured: the best fit right now. */}
-        <article className="lm-soft relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl">
-          <div className="lm-hero relative flex min-h-40 items-end overflow-hidden rounded-none border-0 p-5" style={{ boxShadow: "none" }}>
-            <div aria-hidden className="pointer-events-none absolute end-5 top-1/2 flex size-28 -translate-y-1/2 items-center justify-center sm:size-32">
-              {[1, 0.72, 0.46].map((scale, index) => (
-                <span key={scale} className="absolute inset-0 rounded-full border border-teal-500/25 bg-white/25" style={{ scale, opacity: 1 - index * 0.15 }} />
-              ))}
-              <span className="relative flex size-14 items-center justify-center rounded-2xl bg-white/80 text-teal-700 shadow-lg shadow-teal-900/10 ring-1 ring-white">
-                <FeaturedIcon className="size-7" aria-hidden />
-              </span>
-            </div>
-            <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-teal-800 ring-1 ring-white">
-              <Sparkles className="size-3 text-gold-600" aria-hidden />
+        <article className="lm-hero flex min-w-0 flex-col rounded-[1.5rem]">
+          <div className="flex flex-1 flex-col gap-4 p-5 sm:p-7">
+            <p className="flex items-center justify-between gap-3 text-sm text-ink-soft">
               {kind === "ALL" ? ex.featured : ex.kinds[featured.type]}
-            </span>
-          </div>
-
-          <div className="flex flex-1 flex-col gap-3.5 p-5">
+              <FeaturedIcon className="size-8 text-teal-600" strokeWidth={1} aria-hidden />
+            </p>
             <div>
-              <h3 className="text-lg  leading-snug text-ink">{item.title}</h3>
+              <h3 className={cn(DISPLAY_S, "text-ink")}>{item.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-ink-soft">{item.description}</p>
             </div>
             <ul className="flex flex-wrap gap-2 text-xs font-medium text-ink-soft">
@@ -150,11 +140,9 @@ export function RecommendedExercises() {
                   <button
                     type="button"
                     onClick={() => start(exercise)}
-                    className="group lm-inset flex w-full cursor-pointer items-center gap-3.5 px-3.5 py-3 text-start transition-[transform,box-shadow] duration-200 motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
+                    className="group lm-inset flex w-full cursor-pointer items-center gap-3.5 px-3.5 py-3 text-start transition-[transform,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
                   >
-                    <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-2xl", finished ? "bg-sage-100 text-sage-700" : "bg-teal-100 text-teal-700")}>
-                      {finished ? <Check className="size-5" aria-hidden /> : <Icon className="size-5" aria-hidden />}
-                    </span>
+                    {finished ? <Check className="size-5 shrink-0 text-gold-600" aria-hidden /> : <Icon className="size-5 shrink-0 text-teal-500" strokeWidth={1.5} aria-hidden />}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm  text-ink">{local.title}</span>
                       <span className="mt-0.5 block truncate text-xs text-ink-soft">

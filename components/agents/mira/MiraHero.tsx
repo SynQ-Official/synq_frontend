@@ -2,7 +2,7 @@
 
 import { Magnetic, WordReveal } from "@/components/home/AnimationUtilities";
 import { Grain } from "@/components/home/Atmosphere";
-import { ACCENT_LIGHT, BODY, SERIF } from "@/components/home/typography";
+import { ACCENT_LIGHT, BODY, DISPLAY_PAGE } from "@/components/home/typography";
 import { AgentAvatar } from "@/components/layout/site-header";
 import { fadeUp, stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -61,11 +61,12 @@ export function MiraHero() {
           <motion.div variants={fadeUp(0, 10)} className="flex flex-wrap items-center gap-3">
             <AgentAvatar agent="mira" className="size-12 rounded-2xl ring-1 ring-line shadow-xs" />
             <AgentStatusPill agent={config} label={identity.status} />
+            {/* Audience and cadence: real information, not a decorative eyebrow. */}
             <span className="text-[0.8125rem] font-medium text-ink-muted">{identity.meta}</span>
           </motion.div>
 
 
-          <h1 id="agent-title" className={cn(SERIF, "mt-6 text-[clamp(2.75rem,4.6vw+1rem,5rem)] font-light leading-[1.02] tracking-[-0.035em] text-ink rtl:tracking-normal")}>
+          <h1 id="agent-title" className={cn(DISPLAY_PAGE, "mt-6 text-ink")}>
             <span className="block">
               <WordReveal>{page.hero.titleA}</WordReveal>
             </span>{" "}

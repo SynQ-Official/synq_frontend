@@ -91,7 +91,7 @@ function SavedResult({ entry, onDismiss, onOpenInsights }: { entry: JournalEntry
   }
 
   return (
-    <section aria-label={j.saved} className="overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/90 via-sage-50/80 to-teal-50/80 shadow-[var(--shadow-soft)]" role="status">
+    <section aria-label={j.saved} className="overflow-hidden rounded-3xl border border-line bg-white" role="status">
       <div className="flex items-start gap-3 p-5">
         <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18 }} className="stat-tile stat-tile-sage size-12 shrink-0"><Check className="size-5" aria-hidden /></motion.span>
         <div className="min-w-0 flex-1">

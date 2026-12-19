@@ -96,11 +96,12 @@ const en = {
     title: "Add your child",
     firstName: "Child's first name", birthDate: "Date of birth", relationship: "You are the child's…",
     legalRep: "I hold parental responsibility for this child (legal representative).",
+    terms: "I accept the SynQ terms of use on behalf of my child.",
     verification: "How can the clinician verify that you are the parent? (optional)",
     verificationHint: "For example: a document you will show at the next appointment. Do not upload anything here.",
     save: "Save child", cancel: "Cancel",
     note: "Adding a child does not create a diagnosis or a care path. Only the clinician sets the care path.",
-    errors: { adult: "This person is 18 or older: they create their own account.", required: "Please fill in the name and date of birth." },
+    errors: { adult: "This person is 18 or older: they create their own account.", required: "Please fill in the name and date of birth.", terms: "Please accept the terms of use for your child." },
   },
   relationship: { MOTHER: "Mother", FATHER: "Father", LEGAL_GUARDIAN: "Legal guardian", OTHER_CAREGIVER: "Other caregiver" } satisfies Record<Relationship, string>,
   // Child's orientation is an indication the parent gives, shown only when the API offers it.
@@ -492,11 +493,12 @@ const ar: FamilyCopy = {
     title: "أضف طفلك",
     firstName: "اسم الطفل", birthDate: "تاريخ الميلاد", relationship: "صلتك بالطفل",
     legalRep: "أنا صاحب السلطة الأبوية على هذا الطفل (الممثل القانوني).",
+    terms: "أوافق على شروط استخدام SynQ نيابةً عن طفلي.",
     verification: "كيف يمكن للمختص التحقق من أنك ولي الأمر؟ (اختياري)",
     verificationHint: "مثلاً: وثيقة ستعرضها في الموعد القادم. لا ترفع أي ملف هنا.",
     save: "حفظ", cancel: "إلغاء",
     note: "إضافة طفل لا تعني تشخيصاً ولا مساراً علاجياً. المختص وحده يحدد مسار الرعاية.",
-    errors: { adult: "هذا الشخص يبلغ 18 عاماً أو أكثر: يُنشئ حسابه الخاص.", required: "يرجى إدخال الاسم وتاريخ الميلاد." },
+    errors: { adult: "هذا الشخص يبلغ 18 عاماً أو أكثر: يُنشئ حسابه الخاص.", required: "يرجى إدخال الاسم وتاريخ الميلاد.", terms: "يرجى الموافقة على شروط الاستخدام لطفلك." },
   },
   relationship: { MOTHER: "الأم", FATHER: "الأب", LEGAL_GUARDIAN: "الوصي القانوني", OTHER_CAREGIVER: "مقدّم رعاية آخر" },
   orientation: {
@@ -791,6 +793,47 @@ const ar: FamilyCopy = {
   loading: "جارٍ التحميل…", retry: "إعادة المحاولة", error: "حدث خطأ.",
 };
 
-export const familyCopy = { en, ar };
+const fr: FamilyCopy = {
+  ...en,
+  brand: "SynQ Famille",
+  disclaimer: "SynQ Famille propose un soutien éducatif et organisationnel. Il ne pose pas de diagnostic, ne traite pas et ne remplace ni l'équipe soignante de votre enfant ni les services d'urgence.",
+  language: "العربية",
+  signOut: "Se déconnecter",
+  auth: {
+    signInTitle: "Se connecter à SynQ Famille",
+    registerTitle: "Créez votre compte parent",
+    registerLead: "Votre propre compte, distinct de tout compte patient. Une fois créé, vous demandez à relier votre enfant ; son clinicien l'approuve avant que quoi que ce soit s'ouvre.",
+    panel: {
+      eyebrow: "SynQ Famille",
+      titleA: "Accompagnez votre enfant,",
+      titleB: "avec son clinicien.",
+      body: "Un compte parent distinct : notez comment se passent les journées de votre enfant, et utilisez les conseils et le plan de sécurité que son clinicien autorise. Il ne pose jamais de diagnostic et ne remplace jamais l'équipe soignante.",
+      points: [
+        "1 · Créez votre compte parent",
+        "2 · Demandez à relier votre enfant, en nommant son clinicien",
+        "3 · Le clinicien approuve et fixe ce que vous pouvez voir",
+        "4 · L'espace de votre enfant s'ouvre",
+      ],
+      quote: "Rien sur votre enfant n'est partagé avant l'approbation de son clinicien.",
+    },
+    email: "E-mail", password: "Mot de passe", firstName: "Prénom", lastName: "Nom", phone: "Téléphone (facultatif)",
+    terms: "J'accepte les conditions et la politique de confidentialité de SynQ Famille.",
+    submitSignIn: "Se connecter", submitRegister: "Créer le compte",
+    toRegister: "Pas encore de compte ? Créez-en un", toSignIn: "Déjà un compte ? Se connecter",
+    patientLink: "Vous êtes patient ? Utilisez la connexion patient",
+    errors: { invalid: "L'e-mail ou le mot de passe est incorrect.", exists: "Un compte existe déjà pour cet e-mail.", password: "Votre mot de passe ne respecte pas encore toutes les conditions.", passwordTooLong: "Ce mot de passe est trop long. Choisissez-en un plus court.", terms: "Acceptez les conditions pour continuer.", generic: "Une erreur est survenue. Réessayez." },
+    passwordRules: {
+      title: "Votre mot de passe doit contenir",
+      length: "Au moins 8 caractères",
+      upper: "Une lettre majuscule",
+      number: "Un chiffre",
+      special: "Un caractère spécial (par exemple ! @ # $)",
+      strengthLabel: "Robustesse",
+      strength: ["Très faible", "Faible", "Moyen", "Bon", "Solide"],
+    },
+  },
+};
+
+export const familyCopy = { en, ar, fr };
 export const FAMILY_TERMS_VERSION = "2026-11";
 export const FAMILY_CONSENT_VERSION = "2026-11";

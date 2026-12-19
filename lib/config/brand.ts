@@ -5,19 +5,23 @@ export const BRAND = {
 } as const;
 
 /**
- * How to reach SynQ. Left empty on purpose: the real institutional details are provided by the company
- * and shown on /privacy only when set (never invented, never a placeholder in front of a health authority).
+ * How to reach SynQ. SynQ shows `email`; clicking it opens a message to `inbox`. Phone and address stay empty until the company provides them.
+ * Each field is shown on /privacy and the support screen only when set (never invented, never a placeholder).
  */
-export const CONTACT: { email: string | null; phone: string | null; address: string | null } = {
-    email: null,
+export const CONTACT: { email: string | null; inbox: string; phone: string | null; address: string | null } = {
+    /** Shown to visitors. */
+    email: "contact@synqae.com",
+    /** Where the mail link actually goes. */
+    inbox: "info@synqae.com",
     phone: null,
-    address: null,
+    address: "Tunisia",
 };
 
 /**
  * Official profiles (LinkedIn, X, Instagram…), emitted as `sameAs` in the Organization JSON-LD.
- * Owner to add the real profile URLs. Empty on purpose: none is guessed, and `sameAs` is omitted until then.
+ * Only real profiles provided by the owner: none is guessed.
  */
-export const SOCIAL_PROFILES: readonly string[] = [];
+export const LINKEDIN_URL = "https://www.linkedin.com/company/synq971/";
+export const SOCIAL_PROFILES: readonly string[] = [LINKEDIN_URL];
 
 // Emergency and crisis numbers live in config/emergency.ts.

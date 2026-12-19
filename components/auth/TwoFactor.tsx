@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { AUTH_TITLE } from "@/components/auth/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -45,8 +46,8 @@ export function TwoFactorStep({ onVerify, onBack }: { onVerify: (code: string) =
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-2xl text-ink">{copy.title}</h1>
-        <p className="mt-2 text-sm leading-6 text-ink-soft">{copy.lead}</p>
+        <h1 className={AUTH_TITLE}>{copy.title}</h1>
+        <p className="mt-4 text-[1rem] leading-7 text-ink-soft">{copy.lead}</p>
       </div>
       <CodeForm submitLabel={copy.verify} onSubmit={onVerify} />
       <button type="button" onClick={onBack} className="min-h-11 self-start text-sm text-teal-700 underline-offset-4 hover:underline">{copy.back}</button>

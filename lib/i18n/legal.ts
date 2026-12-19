@@ -5,9 +5,8 @@ import { trustCopy } from "@/lib/i18n/trust";
 /**
  * Copy for /privacy ("Privacy Policy & Terms of Use"), the legal links, the consent line and the 404 page.
  *
- * Legal text is never written here. Each section reuses statements already published in lib/i18n/trust.ts (so the two can
- * never drift) and names the facts it needs from config/legal.ts. A fact that is `null`, or a section with no approved
- * text, renders <PendingLegalField />: "To be confirmed before launch". Titles are interface labels, not legal wording.
+ * Sections reuse statements already published in lib/i18n/trust.ts (so the two can never drift) and name the facts it needs from config/legal.ts. A fact that is `null`, or a section with no approved
+ * text, is left out. Titles are interface labels, not legal wording.
  */
 
 /** Facts a section renders from config/legal.ts, in order. */
@@ -26,15 +25,11 @@ export type LegalSection = {
   /** Emergency numbers from config/emergency.ts. */
   emergency?: boolean;
   contact?: boolean;
-  /** A part with no approved text yet: shown as one pending line with this label. */
-  pending?: string;
 };
 
 export type LegalDocument = { id: "privacy" | "terms"; title: string; sections: readonly LegalSection[] };
 
 type LegalUi = {
-  /** Shown wherever a fact or a text is not confirmed yet. */
-  pending: string;
   title: string;
   seoTitle: string;
   seoDescription: string;
@@ -81,15 +76,21 @@ function documents(lang: SiteLang): readonly [LegalDocument, LegalDocument] {
           facts: ["aiSubprocessors"],
           training: true,
         },
-        { id: "privacy-where", title: pick({ en: "Where your data is stored", ar: "أين تُحفظ البيانات", fr: "Où vos données sont conservées" }), points: [], facts: ["hostingCountry", "hostingProvider"] },
         { id: "privacy-retention", title: pick({ en: "How long we keep it", ar: "مدة الاحتفاظ", fr: "Durée de conservation" }), points: [], retention: true },
         {
           id: "privacy-rights",
           title: pick({ en: "Your rights", ar: "حقوقك", fr: "Vos droits" }),
-          points: [point(lang, "privacy", 2), point(lang, "data-handling", 3)],
-          pending: pick({ en: "Rights of access, rectification, deletion, withdrawal of consent and export, and how to exercise them", ar: "حقوق الاطلاع والتصحيح والحذف وسحب الموافقة والتصدير، وطريقة ممارستها", fr: "Droits d'accès, de rectification, de suppression, de retrait du consentement et de portabilité, et façon de les exercer" }),
+          points: [
+            point(lang, "privacy", 2),
+            point(lang, "data-handling", 3),
+            pick({
+              en: "You can ask to access, correct, delete or export your data, and withdraw your consent at any time, using the contact details at the bottom of this page. We reply by e-mail.",
+              ar: "يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها أو تصديرها، وسحب موافقتك في أي وقت، عبر بيانات التواصل في أسفل هذه الصفحة. نردّ عليك بالبريد الإلكتروني.",
+              fr: "Vous pouvez demander l'accès à vos données, leur rectification, leur suppression ou leur export, et retirer votre consentement à tout moment, via les coordonnées en bas de cette page. Nous répondons par e-mail.",
+            }),
+          ],
         },
-        { id: "privacy-minors", title: pick({ en: "Minors and guardians", ar: "القاصرون وأولياء الأمور", fr: "Mineurs et représentants légaux" }), points: [], pending: pick({ en: "Use by minors and the role of guardians", ar: "شروط استخدام القاصرين ودور أولياء الأمور", fr: "Utilisation par les mineurs et rôle des représentants légaux" }) },
+        { id: "privacy-minors", title: pick({ en: "Minors and guardians", ar: "القاصرون وأولياء الأمور", fr: "Mineurs et représentants légaux" }), points: [pick({ en: "A child's account is created and managed by a parent or legal guardian, who gives consent on the child's behalf and decides what is shared. Adults create their own account.", ar: "يُنشئ أحد الوالدين أو الوصي القانوني حساب الطفل ويديره، ويعطي الموافقة نيابةً عنه ويقرر ما يُشارَك. أما البالغون فينشئون حساباتهم بأنفسهم.", fr: "Le compte d'un enfant est créé et géré par un parent ou un représentant légal, qui donne son consentement au nom de l'enfant et décide de ce qui est partagé. Les adultes créent leur propre compte." })] },
         { id: "privacy-security", title: pick({ en: "Security", ar: "الأمان", fr: "Sécurité" }), points: [point(lang, "security", 0), point(lang, "security", 1), point(lang, "security", 3)] },
         { id: "privacy-emergency", title: pick({ en: "SynQ is not an emergency service", ar: "SynQ ليست خدمة طوارئ", fr: "SynQ n'est pas un service d'urgence" }), points: [trustCopy[lang].contact.urgent], emergency: true },
         { id: "privacy-contact", title: contactTitle, points: [], contact: true },
@@ -99,13 +100,13 @@ function documents(lang: SiteLang): readonly [LegalDocument, LegalDocument] {
       id: "terms",
       title: pick({ en: "Terms of Use", ar: "شروط الاستخدام", fr: "Conditions d'utilisation" }),
       sections: [
-        { id: "terms-purpose", title: pick({ en: "Purpose", ar: "الغرض", fr: "Objet" }), points: [], pending: pick({ en: "Purpose of the service and who may use it", ar: "الغرض من الخدمة ومن يحق له استخدامها", fr: "Objet du service et personnes autorisées à l'utiliser" }) },
+        { id: "terms-purpose", title: pick({ en: "Purpose", ar: "الغرض", fr: "Objet" }), points: [pick({ en: "SynQ gives adults, parents and clinicians a place to prepare for and follow up on care for ADHD, bipolar disorder and psychosis. It is available in Tunisia. You must be an adult, or a child with an account managed by a parent or guardian.", ar: "تمنح SynQ البالغين والأهل والمختصين مساحة للتحضير للرعاية ومتابعتها في حالات فرط الحركة وتشتت الانتباه والاضطراب ثنائي القطب والذهان. الخدمة متاحة في تونس. يجب أن تكون بالغاً، أو طفلاً بحساب يديره أحد الوالدين أو الوصي.", fr: "SynQ offre aux adultes, aux parents et aux cliniciens un espace pour préparer et suivre les soins du TDAH, du trouble bipolaire et de la psychose. Le service est disponible en Tunisie. Vous devez être majeur, ou un enfant dont le compte est géré par un parent ou un représentant légal." })] },
         { id: "terms-scope", title: pick({ en: "No diagnosis, no emergency service", ar: "لا تشخيص ولا طوارئ", fr: "Ni diagnostic, ni service d'urgence" }), points: [point(lang, "terms", 0), trustCopy[lang].contact.urgent] },
         { id: "terms-account", title: pick({ en: "Your account", ar: "حسابك", fr: "Votre compte" }), points: [point(lang, "terms", 1)] },
         { id: "terms-clinical", title: pick({ en: "Clinical responsibility", ar: "المسؤولية السريرية", fr: "Responsabilité clinique" }), points: [point(lang, "terms", 2)] },
-        { id: "terms-use", title: pick({ en: "Acceptable use", ar: "الاستخدام المقبول", fr: "Utilisation acceptable" }), points: [], pending: pick({ en: "Acceptable use rules", ar: "قواعد الاستخدام المقبول", fr: "Règles d'utilisation acceptable" }) },
-        { id: "terms-liability", title: pick({ en: "Limitation of liability", ar: "حدود المسؤولية", fr: "Limitation de responsabilité" }), points: [], pending: pick({ en: "Limits of SynQ's liability", ar: "حدود مسؤولية SynQ", fr: "Limites de la responsabilité de SynQ" }) },
-        { id: "terms-ip", title: pick({ en: "Intellectual property", ar: "الملكية الفكرية", fr: "Propriété intellectuelle" }), points: [], pending: pick({ en: "Intellectual property terms", ar: "أحكام الملكية الفكرية", fr: "Conditions relatives à la propriété intellectuelle" }) },
+        { id: "terms-use", title: pick({ en: "Acceptable use", ar: "الاستخدام المقبول", fr: "Utilisation acceptable" }), points: [pick({ en: "Use SynQ only for yourself or for a child you are responsible for. Do not share your login, try to reach other people's data, or use SynQ to harm anyone. We may suspend an account that puts people or the service at risk.", ar: "استخدم SynQ لنفسك فقط أو لطفل أنت مسؤول عنه. لا تشارك بيانات دخولك، ولا تحاول الوصول إلى بيانات الآخرين، ولا تستخدم SynQ لإيذاء أحد. يجوز لنا تعليق أي حساب يعرّض الأشخاص أو الخدمة للخطر.", fr: "Utilisez SynQ uniquement pour vous ou pour un enfant dont vous êtes responsable. Ne partagez pas vos identifiants, n'essayez pas d'accéder aux données d'autrui et n'utilisez pas SynQ pour nuire à qui que ce soit. Nous pouvons suspendre un compte qui met des personnes ou le service en danger." })] },
+        { id: "terms-liability", title: pick({ en: "Limitation of liability", ar: "حدود المسؤولية", fr: "Limitation de responsabilité" }), points: [pick({ en: "SynQ supports care between appointments and does not replace your clinician. We work to keep the service available and accurate, but cannot promise it will be uninterrupted or error-free. Within the limits of the law, SynQ is not liable for decisions taken only on the basis of what the service shows.", ar: "تدعم SynQ الرعاية بين المواعيد ولا تحل محل مختصك. نعمل على إبقاء الخدمة متاحة ودقيقة، لكننا لا نعد بأنها ستعمل دون انقطاع أو أخطاء. وضمن حدود القانون، لا تتحمل SynQ مسؤولية القرارات المتخذة بالاعتماد على ما تعرضه الخدمة وحده.", fr: "SynQ accompagne les soins entre les rendez-vous et ne remplace pas votre clinicien. Nous veillons à la disponibilité et à l'exactitude du service, sans pouvoir promettre qu'il sera sans interruption ni erreur. Dans les limites de la loi, SynQ n'est pas responsable des décisions prises sur la seule base de ce que le service affiche." })] },
+        { id: "terms-ip", title: pick({ en: "Intellectual property", ar: "الملكية الفكرية", fr: "Propriété intellectuelle" }), points: [pick({ en: "The SynQ name, software and content belong to SynQ. What you write stays yours: you only give SynQ the right to store and process it to provide the service to you.", ar: "اسم SynQ وبرمجياتها ومحتواها ملك لـ SynQ. ما تكتبه يبقى ملكك: أنت تمنح SynQ فقط حق حفظه ومعالجته لتقديم الخدمة لك.", fr: "Le nom SynQ, le logiciel et les contenus appartiennent à SynQ. Ce que vous écrivez reste à vous : vous accordez seulement à SynQ le droit de le conserver et de le traiter pour vous fournir le service." })] },
         { id: "terms-law", title: pick({ en: "Governing law", ar: "القانون الواجب التطبيق", fr: "Droit applicable" }), points: [], facts: ["governingLaw"] },
         { id: "terms-contact", title: contactTitle, points: [], contact: true },
       ],
@@ -117,7 +118,6 @@ export const legalDocuments: Record<SiteLang, readonly [LegalDocument, LegalDocu
 
 export const legalUi: Record<SiteLang, LegalUi> = {
   en: {
-    pending: "To be confirmed before launch",
     title: "Privacy Policy & Terms of Use",
     seoTitle: "Privacy Policy & Terms of Use",
     seoDescription: "How SynQ handles your information, who sees what, and the terms of use. SynQ is not a diagnosis or an emergency service.",
@@ -162,7 +162,6 @@ export const legalUi: Record<SiteLang, LegalUi> = {
     },
   },
   ar: {
-    pending: "يُؤكَّد قبل الإطلاق",
     title: "سياسة الخصوصية وشروط الاستخدام",
     seoTitle: "سياسة الخصوصية وشروط الاستخدام",
     seoDescription: "كيف تتعامل SynQ مع معلوماتك، ومن يرى ماذا، وشروط الاستخدام. SynQ ليست تشخيصاً ولا خدمة طوارئ.",
@@ -207,7 +206,6 @@ export const legalUi: Record<SiteLang, LegalUi> = {
     },
   },
   fr: {
-    pending: "À confirmer avant le lancement",
     title: "Politique de confidentialité et conditions d'utilisation",
     seoTitle: "Politique de confidentialité et conditions d'utilisation",
     seoDescription: "Comment SynQ traite vos informations, qui voit quoi, et les conditions d'utilisation. SynQ n'est ni un diagnostic ni un service d'urgence.",

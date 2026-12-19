@@ -11,7 +11,7 @@ import { FatigueNudge, TonightCard } from "./ParentFlow";
 import { ScoreRing } from "@/components/patient/ui/ScoreRing";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { familyApi, type ChildLink, type Overview, type Permission, type Relationship } from "@/lib/family/api";
-import { FAMILY_CONSENT_VERSION } from "@/lib/family/copy";
+import { FAMILY_CONSENT_VERSION, FAMILY_TERMS_VERSION } from "@/lib/family/copy";
 import { connectOffered, errorKind, grantedOf, hasOpenSpace, protectionGestures, todayEntry, visibleTabs, type FamilyTab } from "@/lib/family/logic";
 import { dayPart, formatDay } from "@/lib/patient/format";
 import { EASE_OUT } from "@/lib/motion";
@@ -344,17 +344,18 @@ function RequestCard({ link, onChange }: { link: ChildLink; onChange: () => void
 
 function AddChild({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
   const { t } = useFamilyCopy();
-  const [form, setForm] = useState({ firstName: "", birthDate: "", relationship: "MOTHER" as Relationship, legal: false, verification: "" });
+  const [form, setForm] = useState({ firstName: "", birthDate: "", relationship: "MOTHER" as Relationship, legal: false, terms: false, verification: "" });
   const [error, setError] = useState("");
   const [unverified, setUnverified] = useState(false);
   const [busy, setBusy] = useState(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.firstName.trim() || !form.birthDate) return setError(t.addChild.errors.required);
+    if (!form.terms) return setError(t.addChild.errors.terms);
     setBusy(true);
     setError("");
     try {
-      await familyApi.addChild({ firstName: form.firstName.trim(), birthDate: form.birthDate, relationship: form.relationship, isLegalRepresentative: form.legal, verificationNote: form.verification.trim() || undefined });
+      await familyApi.addChild({ firstName: form.firstName.trim(), birthDate: form.birthDate, relationship: form.relationship, isLegalRepresentative: form.legal, verificationNote: form.verification.trim() || undefined, termsVersion: FAMILY_TERMS_VERSION });
       onDone();
     } catch (err) {
       if (errorKind(err) === "unverified") setUnverified(true);
@@ -381,6 +382,9 @@ function AddChild({ onDone, onCancel }: { onDone: () => void; onCancel: () => vo
         </label>
         <label className={checkRowClass}>
           <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-teal-700" checked={form.legal} onChange={(e) => setForm({ ...form, legal: e.target.checked })} />{t.addChild.legalRep}
+        </label>
+        <label className={checkRowClass}>
+          <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-teal-700" checked={form.terms} onChange={(e) => setForm({ ...form, terms: e.target.checked })} />{t.addChild.terms}
         </label>
         <label className="block text-sm font-medium">{t.addChild.verification}
           <textarea className={inputClass} rows={2} maxLength={1000} value={form.verification} onChange={(e) => setForm({ ...form, verification: e.target.value })} />

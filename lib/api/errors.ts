@@ -73,9 +73,13 @@ export function apiErrorFrom(payload: unknown, status: number): ApiError {
   return new ApiError(messageFrom(payload, status), status, errorCode(payload), payload);
 }
 
-/** Emergency resources the API attaches to a refusal tied to a safety concern. */
+/**
+ * Emergency resources the API attaches to a refusal tied to a safety concern: at the top level, or inside the
+ * `support` answer the refusal carries (the real 403 body of a flagged message, e.g. EMAIL_NOT_VERIFIED).
+ */
 export function resourcesOf(payload: unknown): string[] {
-  const list = asRecord(payload)?.emergencyResources;
+  const record = asRecord(payload);
+  const list = record?.emergencyResources ?? asRecord(record?.support)?.emergencyResources;
   return Array.isArray(list) ? list.filter((item): item is string => typeof item === "string") : [];
 }
 

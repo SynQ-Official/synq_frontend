@@ -29,7 +29,6 @@ export function Card({ icon, title, children }: { icon?: ReactNode; title: strin
       transition={{ duration: DURATION.base, ease: EASE_OUT }}
       className={cn(AUTH_CARD, "flex flex-col gap-6")}
     >
-      <span aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
       <header className="flex flex-col gap-3">
         {icon}
         <h1 className={cn(AUTH_TITLE, "text-balance")}>{title}</h1>
@@ -42,7 +41,7 @@ export function Card({ icon, title, children }: { icon?: ReactNode; title: strin
 export const Badge = ({ tone, children }: { tone: "teal" | "gold"; children: ReactNode }) => (
   <span
     aria-hidden
-    className={`flex size-12 items-center justify-center rounded-2xl ${tone === "teal" ? "bg-teal-50 text-teal-700" : "bg-gold-100 text-gold-700"}`}
+    className={`[&_svg]:size-9 [&_svg]:stroke-[1.25] ${tone === "teal" ? "text-teal-600" : "text-gold-700"}`}
   >
     {children}
   </span>

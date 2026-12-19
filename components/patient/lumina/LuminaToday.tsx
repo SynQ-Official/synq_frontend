@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Clock, MessageCircle, Play, ShieldCheck, Sparkles } from "lucide-react";
+import { Check, Clock, MessageCircle, Play, ShieldCheck } from "lucide-react";
+import { DISPLAY_M, DISPLAY_S } from "@/components/home/typography";
 import { ExerciseSession } from "@/components/patient/ui/ExerciseSession";
 import { ErrorState, GlassCard, Skeleton } from "@/components/patient/ui/primitives";
 import { SosButton } from "@/components/patient/sos/SosButton";
@@ -15,6 +16,7 @@ import type { Exercise } from "@/lib/api/patient-types";
 import { fill } from "@/lib/i18n/patient";
 import { localizeExercise } from "@/lib/patient/exercises";
 import { rationaleText } from "@/lib/patient/lumina";
+import { cn } from "@/lib/utils";
 import { RatingRow } from "./RatingRow";
 
 /**
@@ -59,25 +61,19 @@ export function LuminaToday() {
 
   const done = new Set(doneToday.data ?? []);
   return (
-    <GlassCard aria-labelledby="lumina-today-title">
-      <div className="flex items-start gap-3">
-        <Sparkles className="mt-0.5 size-5 shrink-0 text-teal-700" aria-hidden />
-        <div className="min-w-0">
-          <h2 id="lumina-today-title" className="text-xl leading-snug text-ink">{t.title}</h2>
-          <span className="chip mt-1.5 inline-flex">{copy.lumina.tracks[data.track]}</span>
-          <p className="mt-1 text-sm text-ink-soft">{t.subtitle}</p>
-        </div>
-      </div>
+    <section aria-labelledby="lumina-today-title" className="rounded-[2.25rem] bg-ink p-5 sm:p-8 lg:p-10">
+      <h2 id="lumina-today-title" className={cn(DISPLAY_M, "text-gold-300")}>{t.title}</h2>
+      <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-white/85">{t.subtitle}</p>
       {data.activities.length === 0 ? (
-        <p className="mt-4 text-sm text-ink-soft">{t.empty}</p>
+        <p className="mt-4 text-[0.9375rem] text-white/85">{t.empty}</p>
       ) : (
-        <ul className="mt-5 grid gap-3 md:grid-cols-3">
+        <ul className="mt-7 grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]">
           {data.activities.map(({ exercise, rationaleKey }) => {
             const item = localizeExercise(exercise, language);
             const isDone = done.has(exercise.id);
             return (
-              <li key={exercise.id} className="flex min-w-0 flex-col rounded-2xl border border-border p-4">
-                <h3 className="text-base leading-snug text-ink">{item.title}</h3>
+              <li key={exercise.id} className="flex min-w-0 flex-col rounded-[1.5rem] bg-white p-5">
+                <h3 className={cn(DISPLAY_S, "text-ink")}>{item.title}</h3>
                 {item.minutes !== null && (
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><Clock className="size-3.5" aria-hidden />{fill(t.minutes, { n: item.minutes })}</p>
                 )}
@@ -109,6 +105,6 @@ export function LuminaToday() {
           if (active) await complete({ exerciseId: active.id, durationSeconds });
         }}
       />
-    </GlassCard>
+    </section>
   );
 }

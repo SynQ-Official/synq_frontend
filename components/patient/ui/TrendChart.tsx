@@ -24,6 +24,7 @@ export function TrendChart({
   domain = [0, 10],
   ticks = [0, 5, 10],
   unit,
+  highlightLast = false,
   className,
 }: {
   data: TrendPoint[];
@@ -32,16 +33,19 @@ export function TrendChart({
   domain?: [number, number];
   ticks?: number[];
   unit?: string;
+  /** The most recent value as a gold point. */
+  highlightLast?: boolean;
   className?: string;
 }) {
   const gradientId = useId().replace(/:/g, "");
+  const lastIndex = highlightLast ? data.findLastIndex((point) => point.value !== null) : -1;
   return (
     <div dir="ltr" style={{ height }} className={cn("w-full", className)}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={FIRST_MEASURE}>
         <AreaChart data={data} margin={{ top: 8, right: 12, left: -6, bottom: 0 }}>
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity={0.38} />
+              <stop offset="0%" stopColor={color} stopOpacity={0.14} />
               <stop offset="100%" stopColor={color} stopOpacity={0.02} />
             </linearGradient>
           </defs>
@@ -63,12 +67,14 @@ export function TrendChart({
             type="monotone"
             dataKey="value"
             stroke={color}
-            strokeWidth={2.5}
+            strokeWidth={2}
             fill={`url(#${gradientId})`}
             connectNulls={false}
             // A smooth line carries the trend; a dot is drawn only where a day stands alone between gaps, so it never vanishes.
             dot={({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) =>
-              index !== undefined && cx != null && cy != null && data[index]?.value != null && data[index - 1]?.value == null && data[index + 1]?.value == null ? (
+              index !== undefined && cx != null && cy != null && index === lastIndex ? (
+                <circle key={index} cx={cx} cy={cy} r={5.5} fill="var(--color-gold)" stroke="#fff" strokeWidth={2.5} />
+              ) : index !== undefined && cx != null && cy != null && data[index]?.value != null && data[index - 1]?.value == null && data[index + 1]?.value == null ? (
                 <circle key={index} cx={cx} cy={cy} r={3.5} fill="#fff" stroke={color} strokeWidth={2} />
               ) : (
                 <g key={index} />

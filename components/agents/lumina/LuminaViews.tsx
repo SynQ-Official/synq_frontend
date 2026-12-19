@@ -29,7 +29,7 @@ const rise = (delay: number, reduce: boolean | null) => ({
 
 function Pane({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <div className="p-5 sm:p-7">
+    <div className="flex h-full flex-col p-5 sm:p-7">
       <div className="flex items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-3">
           <AgentAvatar agent="lumina" className="size-9 rounded-xl ring-1 ring-line" />
@@ -37,7 +37,7 @@ function Pane({ title, aside, children }: { title: string; aside?: ReactNode; ch
         </span>
         {aside}
       </div>
-      <div className="mt-6">{children}</div>
+      <div className="my-auto pt-6">{children}</div>
     </div>
   );
 }
@@ -79,7 +79,7 @@ export function CheckinView({ copy }: { copy: LuminaPreviewCopy }) {
             <span className="truncate text-[0.9375rem] font-medium text-ink-soft">{signal}</span>
             <span className="relative h-2.5 rounded-full bg-line">
               <motion.span
-                className="absolute inset-y-0 start-0 rounded-full bg-gradient-to-r from-teal-300 via-teal-500 to-gold"
+                className="absolute inset-y-0 start-0 rounded-full bg-teal-500"
                 initial={reduce ? false : { width: 0 }}
                 animate={{ width: `${(SIGNAL_LEVELS[row] / 5) * 100}%` }}
                 transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.4 + row * 0.12 }}
@@ -98,11 +98,10 @@ export function CheckinView({ copy }: { copy: LuminaPreviewCopy }) {
 export function JournalView({ copy }: { copy: LuminaPreviewCopy }) {
   const reduce = useReducedMotion();
   const { entry, themes, note } = copy.views.journal;
-  const [typed, setTyped] = useState(reduce ? entry.length : 0);
+  const [typed, setTyped] = useState(0);
 
   useEffect(() => {
-    if (reduce) return;
-    const timer = window.setInterval(() => setTyped((count) => (count >= entry.length ? count : count + 1)), 32);
+    const timer = window.setInterval(() => setTyped((count) => (reduce ? entry.length : Math.min(entry.length, count + 1))), 32);
     return () => window.clearInterval(timer);
   }, [entry, reduce]);
 
@@ -111,7 +110,7 @@ export function JournalView({ copy }: { copy: LuminaPreviewCopy }) {
   return (
     <Pane title={copy.views.journal.title}>
       <div className="grid gap-5 sm:grid-cols-[1.25fr_1fr]">
-        <div className="min-h-[9.5rem] rounded-2xl border border-gold-100 bg-[linear-gradient(155deg,var(--color-gold-50),#ffffff_80%)] p-5">
+        <div className="min-h-[9.5rem] rounded-2xl border border-gold-100 bg-gold-50 p-5">
           <p className={cn(SERIF, "text-[1.1875rem] font-light leading-[1.5] tracking-[-0.01em] text-ink rtl:font-normal rtl:tracking-normal")}>
             {entry.slice(0, typed)}
             {!done && <span aria-hidden className="ms-0.5 inline-block h-[1.1em] w-px translate-y-1 bg-gold-600" />}
@@ -230,16 +229,35 @@ export function TrendView({ copy }: { copy: LuminaPreviewCopy }) {
   );
 }
 
+const GOAL_MARKS = ["bg-teal-500 border-teal-500", "border-teal-500 bg-[linear-gradient(to_top,var(--color-teal-500)_50%,transparent_50%)]", "border-line-strong"] as const;
+
+/** Three goals of the day: done, partly done, missed, all set the same way. */
+export function GoalsView({ title, goals }: { title: string; goals: readonly (readonly [goal: string, state: string])[] }) {
+  const reduce = useReducedMotion();
+  return (
+    <Pane title={title}>
+      <ul className="border-b border-line-strong">
+        {goals.map(([goal, state], index) => (
+          <motion.li key={goal} {...rise(0.15 + index * 0.15, reduce)} className="flex items-center gap-4 border-t border-line-strong py-6">
+            <span className={cn("size-6 shrink-0 rounded-full border-2", GOAL_MARKS[index])} />
+            <span className={cn(SERIF, "min-w-0 flex-1 text-[1.375rem] font-light leading-tight text-ink rtl:font-normal")}>{goal}</span>
+            <span className="text-[0.875rem] text-ink-soft">{state}</span>
+          </motion.li>
+        ))}
+      </ul>
+    </Pane>
+  );
+}
+
 /** A report page taking shape, and the consent switch that decides whether anyone sees it. */
 export function ReportView({ copy }: { copy: LuminaPreviewCopy }) {
   const reduce = useReducedMotion();
   const { direction } = useLanguage();
   const report = copy.views.report;
-  const [shared, setShared] = useState(reduce ?? false);
+  const [shared, setShared] = useState(false);
 
   useEffect(() => {
-    if (reduce) return;
-    const timer = window.setTimeout(() => setShared(true), 1700);
+    const timer = window.setTimeout(() => setShared(true), reduce ? 0 : 1700);
     return () => window.clearTimeout(timer);
   }, [reduce]);
 

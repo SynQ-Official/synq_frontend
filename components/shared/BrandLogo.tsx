@@ -4,10 +4,8 @@ import { BRAND } from "@/lib/config/brand";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
-  sm: { mark: "size-10", wordmark: "text-sm" },
-  md: { mark: "size-10 sm:size-16", wordmark: "text-base sm:text-lg" },
-  lg: { mark: "size-12 sm:size-14", wordmark: "text-2xl sm:text-3xl" },
-  xl: { mark: "size-24 sm:size-28", wordmark: "text-5xl sm:text-6xl" },
+  sm: "size-10",
+  md: "size-12 sm:size-14",
 } as const;
 
 type BrandLogoProps = {
@@ -19,26 +17,25 @@ type BrandLogoProps = {
 };
 
 /**
- * The single SynQ logo used across every header, loader and footer.
- * Pair the existing brand mark with a text wordmark so the product name stays current.
+ * The single SynQ logo used across every header, loader and footer: the mark alone, in every language.
+ * Its name is carried by the link's label and the picture's alt text.
  */
 export function BrandLogo({ size = "md", href = "/", className, priority = true }: BrandLogoProps) {
   const content = (
-    <>
-      <Image
-        src="/assets/logo-512.png"
-        // The home link carries its own aria-label; the alt still names the logo for crawlers and image search.
-        alt={`${BRAND.name} logo`}
-        aria-hidden={href ? true : undefined}
-        width={512}
-        height={384}
-        priority={priority}
-        className={cn("shrink-0 select-none object-contain", SIZES[size].mark)}
-      />
-    </>
+    <Image
+      src="/assets/logo-512.png"
+      // The home link carries its own aria-label; the alt still names the logo for crawlers and image search.
+      alt={`${BRAND.name} logo`}
+      aria-hidden={href ? true : undefined}
+      width={512}
+      height={384}
+      priority={priority}
+      // `cover` trims the air the file has on either side of the mark.
+      className={cn("shrink-0 select-none object-cover", SIZES[size])}
+    />
   );
 
-  if (!href) return <span className={cn("inline-flex shrink-0 items-center gap-2", className)}>{content}</span>;
+  if (!href) return <span className={cn("inline-flex shrink-0 items-center", className)}>{content}</span>;
 
   return (
     <Link

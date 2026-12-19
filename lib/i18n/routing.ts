@@ -1,5 +1,5 @@
 import { ROUTES } from "@/lib/config/routes";
-import { CONDITION_SLUGS } from "@/lib/config/conditions";
+import { CONDITION_PATHS } from "@/lib/config/conditions";
 import type { SiteLang } from "@/lib/i18n/config";
 
 /**
@@ -11,29 +11,30 @@ export const LOCALIZED_PATHS: readonly string[] = [
   ROUTES.mira,
   ROUTES.lumina,
   ROUTES.psy,
-  ROUTES.tracks,
-  ...CONDITION_SLUGS.map((slug) => `${ROUTES.tracks}/${slug}`),
+  ...CONDITION_PATHS,
   ROUTES.privacy,
   ROUTES.help,
   ROUTES.invite,
   ROUTES.clinicAccess,
   ROUTES.support,
+  ROUTES.about,
   ROUTES.familyRegister,
 ];
 
-/**
- * Public pages that also exist in French, under /fr: the static pages only. The forms behind invite, clinic access,
- * support and family registration talk to the API and stay English/Arabic for now.
- */
+/** Public pages that also exist in French, under /fr: every public page, forms included. */
 export const FR_PATHS: readonly string[] = [
   ROUTES.home,
   ROUTES.mira,
   ROUTES.lumina,
   ROUTES.psy,
-  ROUTES.tracks,
-  ...CONDITION_SLUGS.map((slug) => `${ROUTES.tracks}/${slug}`),
+  ...CONDITION_PATHS,
   ROUTES.privacy,
   ROUTES.help,
+  ROUTES.invite,
+  ROUTES.clinicAccess,
+  ROUTES.support,
+  ROUTES.about,
+  ROUTES.familyRegister,
 ];
 
 /** Unprefixed pages that also show French when the saved choice is French: the sign-in and account screens. They follow the cookie, like the app, so they have no /fr URL. */

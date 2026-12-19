@@ -4,6 +4,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { LocaleLink as Link } from "@/components/shared/LocaleLink";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { homeSerif } from "@/components/home/fonts";
+import { SERIF } from "@/components/home/typography";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { EASE_OUT, SPRING_SOFT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -15,7 +17,7 @@ const CLOSE_DELAY = 160;
 
 type ProductMenuProps = {
   triggerClassName: string;
-  /** Rendered inside the trigger (e.g. the shared active pill). */
+  /** Rendered inside the trigger (e.g. the shared active thread). */
   indicator?: React.ReactNode;
   /** Highlights the trigger while one of its pages is open. */
   current?: boolean;
@@ -105,11 +107,10 @@ export function ProductMenu({ triggerClassName, indicator, current, onOpenChange
             animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1, transition: SPRING_SOFT }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.16, ease: EASE_OUT } }}
             style={{ transformOrigin: "top" }}
-            className="absolute start-1/2 top-full z-50 w-[min(21.5rem,calc(100vw-2rem))] -translate-x-1/2 pt-3 rtl:translate-x-1/2"
+            className={cn(homeSerif.variable, "absolute start-0 top-full z-50 w-[min(23rem,calc(100vw-2rem))] pt-3")}
           >
             {/* pt-3 above bridges the gap under the trigger so hover intent survives the trip to the panel. */}
-            <div className="relative overflow-hidden rounded-[1.75rem] border border-white/70 bg-white/85 p-2 shadow-float ring-1 ring-line/60 backdrop-blur-2xl">
-              <div aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
+            <div className="rounded-[1.75rem] border border-line bg-white p-2 shadow-float">
               <p className="flex items-center gap-2.5 px-3.5 pb-2 pt-3 text-[0.8125rem] leading-none text-ink-muted">
                 <span aria-hidden className="h-px w-5 bg-gold" />
                 {copy.menu.title}
@@ -127,8 +128,8 @@ export function ProductMenu({ triggerClassName, indicator, current, onOpenChange
                       >
                         <AgentAvatar agent={agent.id} className="size-12 rounded-2xl ring-1 ring-line transition-transform duration-500 ease-out-soft motion-safe:group-hover:scale-105" />
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[1rem]  tracking-[-0.01em] text-ink">{item.name}</span>
-                          <span className={cn("mt-0.5 block truncate text-[0.8125rem] font-medium", agent.tone.text)}>{item.role}</span>
+                          <span className={cn(SERIF, "block text-[1.375rem] leading-tight tracking-[-0.02em] text-ink rtl:tracking-normal")}>{item.name}</span>
+                          <span className={cn("mt-0.5 block truncate text-[0.875rem]", agent.tone.text)}>{item.role}</span>
                         </span>
                         <ArrowRight
                           aria-hidden

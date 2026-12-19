@@ -1,44 +1,43 @@
 "use client";
 
+import { LocaleLink as Link } from "@/components/shared/LocaleLink";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ROUTES } from "@/lib/config/routes";
 import { homeHowCopy } from "@/lib/i18n/homeHow";
-import { REVEAL_VIEWPORT, fadeUp, stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
-import { LocaleLink as Link } from "@/components/shared/LocaleLink";
+import type { CSSProperties } from "react";
 import { HomeSection } from "./HomeSection";
 import { SectionHeader } from "./SectionHeader";
-import { DISPLAY_S } from "./typography";
+import { TREADS, Veil } from "./Veil";
+import { DISPLAY_M, DISPLAY_S } from "./typography";
 
 /** Where each step leads, in the order of `copy.steps`. */
-const STEP_HREFS: readonly string[] = [ROUTES.mira, ROUTES.lumina, ROUTES.privacy];
+const STEP_HREFS: readonly string[] = [ROUTES.signUp, ROUTES.lumina, ROUTES.privacy];
 
-/** The three steps after sign-up. Each title links to the page that explains that step. */
+/** Three steps, words only, each one standing on its own tread of the relief. On phones they are read first, above it. */
 export const HowSection = () => {
   const { siteLanguage: language } = useLanguage();
   const copy = homeHowCopy[language].how;
 
   return (
-    <HomeSection id="how" labelledBy="how-title" tone="tint">
-      <SectionHeader variant="editorial" id="how-title" layout="split" eyebrow={copy.eyebrow} titleA={copy.titleA} titleB={copy.titleB} intro={copy.intro} />
+    <HomeSection id="how" labelledBy="how-title" tone="tint" className="!pb-0">
+      <SectionHeader variant="editorial" id="how-title" eyebrow={copy.eyebrow} titleA={copy.titleA} titleB={copy.titleB} />
 
-      {/* list-none keeps the grid layout; role="list" keeps the list semantics that some browsers drop with it. */}
-      <motion.ol role="list" variants={stagger(0.12, 0.1)} initial="hidden" whileInView="show" viewport={REVEAL_VIEWPORT} className="mt-12 grid list-none grid-cols-1 gap-10 md:mt-16 md:grid-cols-3 md:gap-8 lg:gap-12">
-        {copy.steps.map(([title, line], index) => (
-          <motion.li key={index} variants={fadeUp(0, 20)} className="flex flex-col border-t-2 border-teal-900 pt-6">
-            <span aria-hidden className="text-[0.9375rem] font-medium tabular-nums text-teal-700">
-              {index + 1}
-            </span>
-            <h3 className={cn(DISPLAY_S, "mt-4 text-balance text-ink")}>
-              <Link href={STEP_HREFS[index]} className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-500 hover:text-teal-700">
-                {title}
+      <div className="relative mt-10 md:mt-0 md:h-[clamp(33rem,72svh,46rem)]">
+        <ol role="list" className="relative z-10 grid list-none gap-8 md:h-full md:grid-cols-3 md:gap-10">
+          {copy.steps.map((step, index) => (
+            <li key={step} style={{ "--tread": `${TREADS[index] * 100}%` } as CSSProperties} className="md:relative">
+              <Link href={STEP_HREFS[index]} className="group block rounded-md md:absolute md:inset-x-0 md:bottom-[calc(var(--tread)+2rem)] text-ink outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-8 max-md:flex max-md:gap-5">
+                <span className={cn(DISPLAY_S, "block text-gold-700 max-md:pt-0.5")}>{index + 1}</span>
+                <span className={cn(DISPLAY_M, "block max-w-[12em] text-balance md:mt-2 rtl:leading-[1.4]")}>
+                  <span className="home-link-line">{step}</span>
+                </span>
               </Link>
-            </h3>
-            <p className="mt-3 max-w-[38ch] text-pretty text-[1rem] leading-[1.7] text-ink-soft">{line}</p>
-          </motion.li>
-        ))}
-      </motion.ol>
+            </li>
+          ))}
+        </ol>
+        <Veil form="steps" className="relative ms-[calc(50%-50vw)] mt-4 h-72 w-screen max-w-none md:absolute md:bottom-0 md:mt-0 md:h-full" />
+      </div>
     </HomeSection>
   );
 };

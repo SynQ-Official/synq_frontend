@@ -49,7 +49,6 @@ export function EmergencyNumbers({ language, className, headingLevel = 3 }: { la
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-medium leading-snug text-ink">
                       {copy.lines[line.labelKey]}
-                      {line.region ? <span className="text-ink-soft"> · {copy.regions[line.region]}</span> : null}
                     </span>
                     <span className="mt-0.5 block text-sm text-ink-soft">
                       {line.hours === "24/7" ? copy.allDay : <bdi dir="ltr">{line.hours}</bdi>}

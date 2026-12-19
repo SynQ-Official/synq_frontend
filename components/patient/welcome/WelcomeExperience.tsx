@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, HeartPulse, NotebookPen, ShieldCheck, Target, Volume2, VolumeX } from "lucide-react";
 import { homeSerif } from "@/components/home/fonts";
-import { BODY, SERIF } from "@/components/home/typography";
+import { BODY, DISPLAY_PAGE, SERIF } from "@/components/home/typography";
+import { Veil } from "@/components/home/Veil";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
-import { PatientLoading } from "@/components/patient/shell/PatientShell";
+import { PatientLoading, SURFACE, usePatientSurface } from "@/components/patient/shell/PatientShell";
 import { HelpNow } from "@/components/help/HelpNow";
-import { LuminaHero3D } from "@/components/patient/welcome/LuminaHero3D";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePatient } from "@/hooks/patient/usePatient";
@@ -36,11 +36,12 @@ const REDIRECT_MS = 3200;
 const CAPTIONS_START_MS = 700;
 
 /**
- * The first thing a new patient sees after signing up: a 3D presence, a spoken welcome (with
+ * The first thing a new patient sees after signing up: the door to their space, a spoken welcome (with
  * captions, and a silent path) and a hand-off to the first check-in. No navigation, no dashboard
  * chrome — only a language switch and "skip".
  */
 export function WelcomeExperience() {
+  usePatientSurface();
   const copy = usePatientCopy();
   const w = copy.welcome;
   const router = useRouter();
@@ -50,7 +51,6 @@ export function WelcomeExperience() {
   const { profile, name, refreshProfile } = usePatient();
   const [phase, setPhase] = useState<Phase>("intro");
   const [visible, setVisible] = useState(0);
-  const [speaking, setSpeaking] = useState(false);
   const [withSound, setWithSound] = useState(true);
   const voice = useRef<SpeakHandle | null>(null);
   const timers = useRef<number[]>([]);
@@ -69,7 +69,6 @@ export function WelcomeExperience() {
   const stopVoice = useCallback(() => {
     voice.current?.cancel();
     voice.current = null;
-    setSpeaking(false);
   }, []);
 
   // Where this welcome leads is decided once, when it opens: completing the onboarding refreshes the profile,
@@ -128,9 +127,8 @@ export function WelcomeExperience() {
 
       if (sound) {
         void speakWelcome(fill(w.voiceText, { name }), language, {
-          onStart: () => setSpeaking(true),
-          onEnd: () => { setSpeaking(false); speechDone = true; finish(); },
-          onError: () => { setSpeaking(false); speechDone = true; finish(); },
+          onEnd: () => { speechDone = true; finish(); },
+          onError: () => { speechDone = true; finish(); },
         }).then((handle) => {
           voice.current = handle;
           if (!handle) { speechDone = true; finish(); }
@@ -152,49 +150,27 @@ export function WelcomeExperience() {
   if (seen) return <PatientLoading />;
 
   return (
-    <div className={cn(homeSerif.variable, "lm-canvas relative flex min-h-dvh flex-col overflow-hidden")}>
-      <header className="relative z-10 flex items-center justify-between gap-3 px-5 py-4 sm:px-8">
+    <div {...SURFACE} className={cn(homeSerif.variable, "lm-canvas relative flex min-h-dvh flex-col overflow-hidden")}>
+      <header className="relative z-10 flex items-center justify-between gap-2 px-4 py-4 sm:px-8">
         <BrandLogo size="sm" href={null} />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
           <HelpNow label="short" />
           {phase === "intro" && <LanguageSwitcher />}
           <Button variant="ghost" size="sm" onClick={go}>{w.skip}</Button>
         </div>
       </header>
 
-      {/* One centred column on every screen: the presence in the middle, the words beneath it.
+      {/* One centred column on every screen: the door at the top, the words beneath it.
           Top-aligned rather than vertically centred, so nothing jumps when the intro gives way to the captions. */}
-      <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center px-5 pb-10 pt-[clamp(0.5rem,3vh,2.5rem)] text-center sm:px-8 lg:pb-14">
-        <div className="relative flex flex-col items-center">
-          <motion.div
-            className="relative aspect-square w-[min(14rem,30vh)] sm:w-[min(17rem,32vh)] lg:w-[min(20rem,34vh)]"
-            animate={{ scale: phase === "intro" ? 1 : 1.05 }}
-            transition={{ duration: reduce ? 0 : 1.2, ease: EASE_OUT }}
-          >
-            <div aria-hidden className="pointer-events-none absolute -inset-[35%] rounded-full bg-[radial-gradient(circle,var(--lm-g1),var(--lm-g4)_45%,transparent_70%)] opacity-80 blur-2xl" />
-            {/* While the voice speaks, soft rings breathe out from the presence (none on calm tracks or under reduced motion). */}
-            {!reduce && !calm &&
-              [0, 1].map((ring) => (
-                <motion.span
-                  key={ring}
-                  aria-hidden
-                  className="pointer-events-none absolute inset-[8%] rounded-full border border-teal-400/40"
-                  initial={{ opacity: 0 }}
-                  animate={speaking ? { scale: [1, 1.38], opacity: [0.55, 0] } : { scale: 1, opacity: 0 }}
-                  transition={speaking ? { duration: 2.6, repeat: Infinity, ease: "easeOut", delay: ring * 1.3 } : { duration: 0.6 }}
-                />
-              ))}
-            <LuminaHero3D speaking={speaking} />
-          </motion.div>
-          {/* A soft floor shadow grounds the presence on the page. */}
-          <span aria-hidden className="-mt-3 h-5 w-[min(9rem,55%)] rounded-[50%] bg-teal-900/15 blur-lg" />
-        </div>
+      <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center px-5 pb-10 pt-0 text-center sm:px-8 lg:pb-14">
+        {/* The door to their space: ajar at first, wider with each line, open at the end. */}
+        <Veil form="door" still={calm} level={phase === "done" ? 1 : 0.3 + 0.5 * (visible / Math.max(1, lines.length))} className="h-[min(15rem,30vh)] w-screen [mask-image:linear-gradient(#000_55%,transparent)] sm:h-[min(20rem,36vh)]" />
 
-        <div className="mt-6 flex w-full min-w-0 flex-col items-center sm:mt-8">
+        <div className="mt-4 flex w-full min-w-0 flex-col items-center">
           <AnimatePresence mode="wait">
             {phase === "intro" ? (
               <motion.div key="intro" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.5, ease: EASE_OUT }} className="flex w-full flex-col items-center">
-                <h1 className={cn(SERIF, "mt-4 max-w-[18ch] text-[clamp(2.125rem,2.4vw+1.4rem,3.5rem)] font-light leading-[1.06] tracking-[-0.03em] text-ink  rtl:tracking-normal")}>
+                <h1 className={cn(DISPLAY_PAGE, "max-w-[18ch] text-ink")}>
                   {w.tap}
                 </h1>
                 <p className={cn(BODY, "mt-4 max-w-xl")}>{w.intro}</p>
@@ -206,10 +182,10 @@ export function WelcomeExperience() {
                     return (
                       <li
                         key={pillar.title}
-                        className="inline-flex items-center gap-2 rounded-full bg-white/75 py-1.5 pe-3.5 ps-1.5 ring-1 ring-line sm:flex sm:flex-col sm:items-center sm:gap-2.5 sm:rounded-none sm:bg-transparent sm:p-0 sm:text-center sm:ring-0"
+                        className="inline-flex items-center gap-2 rounded-full py-1.5 pe-3.5 ps-1.5 ring-1 ring-line max-sm:bg-white sm:flex sm:flex-col sm:items-center sm:gap-2.5 sm:rounded-none sm:bg-transparent sm:p-0 sm:text-center sm:ring-0"
                       >
-                        <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/80 text-teal-700 sm:size-10 sm:shadow-sm sm:ring-1 sm:ring-line">
-                          <Icon className="size-4 sm:size-[1.125rem]" />
+                        <span aria-hidden className="flex size-7 shrink-0 items-center justify-center text-teal-600">
+                          <Icon className="size-4 sm:size-6" strokeWidth={1.5} />
                         </span>
                         <span className="min-w-0">
                           <span className="block text-[0.9375rem]  text-ink">{pillar.title}</span>

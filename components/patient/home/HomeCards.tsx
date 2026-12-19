@@ -1,19 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Activity, BatteryMedium, Brain, CalendarDays, Check, ChevronRight, Clock, HeartPulse,
   Link2, Moon, Target, TrendingUp, Wind, Zap,
 } from "lucide-react";
+import { SERIF } from "@/components/home/typography";
 import { ErrorState, GlassCard, SectionTitle, Skeleton } from "@/components/patient/ui/primitives";
 import { ExerciseSession } from "@/components/patient/ui/ExerciseSession";
-import { ScoreRing } from "@/components/patient/ui/ScoreRing";
 import { TrendChart } from "@/components/patient/ui/TrendChart";
 import { usePatient } from "@/hooks/patient/usePatient";
 import { useCheckinHistory, useTodayCheckin } from "@/hooks/patient/useCheckin";
 import { useAssignedExercises, useCompleteExercise, useCompletedToday, useExerciseCatalog } from "@/hooks/patient/useCare";
+import { useLuminaToday } from "@/hooks/patient/useLumina";
+import { showLegacyExercises } from "@/lib/patient/lumina";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
 import type { Exercise } from "@/lib/api/patient-types";
@@ -21,7 +22,6 @@ import { fill } from "@/lib/i18n/patient";
 import { addDaysLocal, formatDay, localDay } from "@/lib/patient/format";
 import { localizeExercise, suggestedExercises } from "@/lib/patient/exercises";
 import { bandLabel, deriveSignals, readWellbeing, WELLBEING_KEYS, type SignalTone, type WellbeingKey } from "@/lib/patient/home";
-import { scaleColor } from "@/lib/patient/moods";
 import { cn } from "@/lib/utils";
 
 const DIM_ICON: Record<WellbeingKey | "consistency", typeof Activity> = {
@@ -33,55 +33,41 @@ const EXERCISE_ICON: Record<Exercise["type"], typeof Activity> = {
 };
 
 const TONE_CLASS: Record<SignalTone, string> = {
-  positive: "bg-sage-100 text-sage-700",
-  neutral: "bg-teal-100 text-teal-700",
-  attention: "bg-gold-100 text-gold-700",
+  positive: "text-teal-600",
+  neutral: "text-teal-500",
+  attention: "text-gold-600",
 };
 
-/** Today's four rings: mood, energy, focus and sleep. */
+/** Today's four readings on one sheet: the figure in the serif, a gold thread as long as the figure is high, and its word. */
 export function WellbeingCard() {
   const copy = usePatientCopy();
   const today = useTodayCheckin();
 
   return (
-    <GlassCard data-tour="wellbeing" aria-labelledby="wellbeing-title">
-      <SectionTitle id="wellbeing-title" title={copy.home.wellbeing.title} subtitle={copy.home.wellbeing.subtitle} />
+    <GlassCard data-tour="wellbeing" aria-labelledby="wellbeing-title" className="p-0 shadow-[0_24px_60px_-44px_rgb(17_76_97/0.55)]">
+      <h2 id="wellbeing-title" className="px-5 pt-5 text-[0.9375rem] text-ink-soft sm:px-7 sm:pt-6">{copy.home.wellbeing.title}</h2>
       {today.error ? (
-        <ErrorState onRetry={() => void today.refresh()} />
+        <div className="p-5 sm:p-7"><ErrorState onRetry={() => void today.refresh()} /></div>
       ) : (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 py-2 sm:grid-cols-4">
+        <ul className="grid grid-cols-2 pb-5 pt-1 sm:pb-6 lg:grid-cols-4">
           {WELLBEING_KEYS.map((key) => {
             const reading = readWellbeing(key, today.data ?? null);
-            const Icon = DIM_ICON[key];
             return (
-              <div key={key} className="flex flex-col items-center gap-2 text-center">
+              <li key={key} className="min-w-0 border-line px-5 py-3 sm:px-7 even:border-s lg:[&:not(:first-child)]:border-s">
+                <p className="text-[0.9375rem] text-ink">{copy.dimensions[key]}</p>
                 {today.isLoading ? (
-                  <Skeleton className="size-[76px] rounded-full" />
+                  <Skeleton className="mt-2 h-10 w-20" />
                 ) : (
-                  <ScoreRing value={reading.value} display={reading.display} label={copy.dimensions[key]} icon={<Icon className="size-5" aria-hidden />} />
+                  <p className={cn(SERIF, "mt-1.5 text-[2.25rem] font-light leading-none tracking-[-0.03em] tabular-nums text-ink sm:text-[2.75rem] rtl:tracking-normal")}>{reading.display}</p>
                 )}
-                <div>
-                  <p className="text-sm  text-ink">{copy.dimensions[key]}</p>
-                  <p className="text-sm tabular-nums text-ink-soft">{reading.display}</p>
-                  {/* The mood colour sits in the dot; the words stay in a readable ink (the light tints fail contrast as text). */}
-                  <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-ink-muted">
-                    <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: scaleColor(reading.value) }} />
-                    {bandLabel(reading, copy)}
-                  </p>
-                </div>
-              </div>
+                <span aria-hidden className="mt-4 block h-px bg-line-strong">
+                  <span className="block h-0.5 -translate-y-px rounded-full bg-gold transition-[width] duration-700 ease-out-soft motion-reduce:transition-none" style={{ width: `${(reading.value ?? 0) * 10}%` }} />
+                </span>
+                <p className="mt-2.5 text-[0.875rem] text-ink-soft">{bandLabel(reading, copy)}</p>
+              </li>
             );
           })}
-        </div>
-      )}
-      {!today.isLoading && today.data === null && (
-        <Link
-          href="/dashboard/check-in"
-          className="mt-4 flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-teal-50/80 px-3 py-2 text-center text-sm font-medium text-teal-800 transition-colors hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
-        >
-          {copy.home.wellbeing.checkinFirst}
-          <ChevronRight className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden />
-        </Link>
+        </ul>
       )}
     </GlassCard>
   );
@@ -133,7 +119,7 @@ export function TrendCard() {
       ) : history.isLoading ? (
         <Skeleton className="h-44 w-full" />
       ) : hasData ? (
-        <TrendChart data={series} height={190} domain={[1, 5]} ticks={[1, 3, 5]} className="lm-soft px-2 pb-1 pt-3" />
+        <TrendChart data={series} height={260} domain={[1, 5]} ticks={[1, 3, 5]} highlightLast />
       ) : (
         <p className="lm-inset px-4 py-10 text-center text-sm text-muted-foreground">{copy.home.trend.empty}</p>
       )}
@@ -155,7 +141,7 @@ export function SignalsCard() {
       ) : loading ? (
         <div className="space-y-3"><Skeleton className="h-12" /><Skeleton className="h-12" /><Skeleton className="h-12" /></div>
       ) : signals.length ? (
-        <ul className="space-y-2">
+        <ul className="-my-2">
           {signals.map((signal, index) => {
             const Icon = DIM_ICON[signal.dimension];
             return (
@@ -164,10 +150,10 @@ export function SignalsCard() {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.06, duration: 0.35 }}
-                className="flex items-center gap-3 lm-inset px-3.5 py-3"
+                className="flex items-center gap-4 border-line py-3.5 [&:not(:last-child)]:border-b"
               >
-                <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", TONE_CLASS[signal.tone])}><Icon className="size-4" aria-hidden /></span>
-                <p className="min-w-0 text-sm leading-snug text-ink">{signal.text}</p>
+                <Icon className={cn("size-5 shrink-0", TONE_CLASS[signal.tone])} strokeWidth={1.5} aria-hidden />
+                <p className="min-w-0 text-[0.9375rem] leading-snug text-ink">{signal.text}</p>
               </motion.li>
             );
           })}
@@ -181,13 +167,18 @@ export function SignalsCard() {
 
 type PlanRow = { exercise: Exercise; assignmentId?: string; assigned: boolean };
 
-/** Today's plan: what the care team assigned first, then suggestions for this track. */
+/**
+ * Today's plan: what the care team assigned first, then suggestions for this track.
+ * Suggestions only when Lumina said NORMAL (fails closed). Assigned exercises always show.
+ */
 export function PlanCard() {
   const copy = usePatientCopy();
   const { language } = useLanguage();
   const { profile } = usePatient();
   const assigned = useAssignedExercises();
   const catalog = useExerciseCatalog();
+  const lumina = useLuminaToday();
+  const suggest = showLegacyExercises(lumina.data?.mode);
   const doneToday = useCompletedToday();
   const { complete } = useCompleteExercise();
   const [active, setActive] = useState<PlanRow | null>(null);
@@ -196,11 +187,11 @@ export function PlanCard() {
   const rows = useMemo<PlanRow[]>(() => {
     const own = (assigned.data ?? []).map((item) => ({ exercise: item.exercise, assignmentId: item.id, assigned: true }));
     const taken = new Set(own.map((row) => row.exercise.id));
-    const suggested = suggestedExercises(catalog.data ?? [], profile.track, undefined, 6)
+    const suggested = suggest ? suggestedExercises(catalog.data ?? [], profile.track, undefined, 6)
       .filter((exercise) => !taken.has(exercise.id))
-      .map((exercise) => ({ exercise, assigned: false }));
+      .map((exercise) => ({ exercise, assigned: false })) : [];
     return [...own, ...suggested].slice(0, 4);
-  }, [assigned.data, catalog.data, profile.track]);
+  }, [assigned.data, catalog.data, profile.track, suggest]);
 
   const loading = assigned.isLoading || catalog.isLoading;
   const localized = active ? localizeExercise(active.exercise, language) : null;
@@ -211,7 +202,7 @@ export function PlanCard() {
       {loading ? (
         <div className="space-y-3"><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
       ) : rows.length ? (
-        <ul className="grid gap-2">
+        <ul className="-mx-3 -my-2 grid sm:grid-cols-2 sm:gap-x-6">
           {rows.map((row) => {
             const item = localizeExercise(row.exercise, language);
             const Icon = EXERCISE_ICON[row.exercise.type];
@@ -224,15 +215,13 @@ export function PlanCard() {
                     setActive(row);
                     setOpen(true);
                   }}
-                  className="group flex w-full items-center gap-3 lm-inset px-3.5 py-3 text-start"
+                  className="group flex w-full cursor-pointer items-center gap-4 rounded-2xl px-3 py-3.5 text-start transition-colors duration-200 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
                 >
-                  <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", done ? "bg-sage-100 text-sage-700" : "bg-teal-100 text-teal-700")}>
-                    {done ? <Check className="size-4" aria-hidden /> : <Icon className="size-[1.125rem]" aria-hidden />}
-                  </span>
+                  {done ? <Check className="size-5 shrink-0 text-gold-600" strokeWidth={1.75} aria-hidden /> : <Icon className="size-5 shrink-0 text-teal-500" strokeWidth={1.5} aria-hidden />}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm  text-ink">{item.title}</span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                      {item.minutes ? <><Clock className="size-3" aria-hidden />{fill(copy.common.min, { n: item.minutes })} ·</> : null}
+                    <span className="block truncate text-base text-ink">{item.title}</span>
+                    <span className="mt-0.5 flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
+                      {item.minutes ? <><Clock className="size-3" aria-hidden />{fill(copy.common.min, { n: item.minutes })} · </> : null}
                       {done ? copy.home.plan.completed : row.assigned ? copy.home.plan.assigned : copy.home.plan.suggested}
                     </span>
                   </span>
@@ -243,7 +232,9 @@ export function PlanCard() {
           })}
         </ul>
       ) : (
-        <p className="lm-inset px-4 py-6 text-center text-sm text-muted-foreground">{copy.home.plan.empty}</p>
+        <p className="lm-inset px-4 py-6 text-center text-sm text-muted-foreground">
+          {profile.track === "SCHIZOPHRENIA" ? copy.home.plan.emptyPsychosis : copy.home.plan.empty}
+        </p>
       )}
       <ExerciseSession
         exercise={localized}

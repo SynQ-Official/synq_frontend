@@ -76,12 +76,12 @@ export function FocusTimer({
   const ss = String(left % 60).padStart(2, "0");
 
   return (
-    <div className="lm-soft flex flex-col items-center gap-4 p-4 sm:flex-row sm:gap-5">
+    <div className="lm-soft flex flex-col items-center gap-4 p-4 sm:flex-row sm:gap-5 lg:flex-col xl:flex-row">
       <div className="relative size-28 shrink-0" role="timer" aria-label={`${mm}:${ss}`}>
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
-          <circle cx="50" cy="50" r={RADIUS} fill="none" stroke="var(--color-teal-100)" strokeWidth="6" />
+          <circle cx="50" cy="50" r={RADIUS} fill="none" stroke="var(--color-teal-100)" strokeWidth="2" />
           <circle
-            cx="50" cy="50" r={RADIUS} fill="none" stroke="var(--color-teal-600)" strokeWidth="6" strokeLinecap="round"
+            cx="50" cy="50" r={RADIUS} fill="none" stroke="var(--color-gold)" strokeWidth="3" strokeLinecap="round"
             strokeDasharray={CIRC} strokeDashoffset={CIRC * (1 - progress)} style={{ transition: reduce ? "none" : "stroke-dashoffset 1s linear" }}
           />
         </svg>
@@ -90,7 +90,7 @@ export function FocusTimer({
           {running && <span className="size-1.5 animate-pulse rounded-full bg-teal-500" aria-hidden />}
         </span>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
+      <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start lg:items-center xl:items-start">
         <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start" role="group" aria-label={copy.title}>
           {LENGTHS.map((value) => (
             <button
@@ -101,7 +101,7 @@ export function FocusTimer({
               title={value === suggested ? copy.suggested : undefined}
               className={cn(
                 "rounded-full border px-3 py-1 text-xs  transition-colors",
-                minutes === value ? "border-teal-600 bg-teal-600 text-white" : "border-line-strong bg-white/60 text-ink-soft hover:bg-white",
+                minutes === value ? "border-ink bg-ink text-white" : "border-line-strong bg-white/60 text-ink-soft hover:bg-white",
                 value === suggested && minutes !== value && "border-teal-300",
               )}
             >

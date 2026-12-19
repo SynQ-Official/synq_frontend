@@ -1,3 +1,4 @@
+import { ApiError } from "@/lib/api/errors";
 import { crisisSupport, type SupportAnswer } from "./support";
 
 /** What a response asks for: Crisis Mode in the patient app, or the SOS screen in the family app. */
@@ -85,7 +86,14 @@ export function reportFamilySupport<T extends object>(response: T, childId?: str
 /** The API clients' wrappers: the report is kept only if no sign-out happened while the request was in flight. */
 export function guardedPatient<T extends object>(send: () => Promise<T>): Promise<T> {
   const started = epoch;
-  return send().then((response) => (started === epoch ? reportPatientSupport(response) : response));
+  return send().then(
+    (response) => (started === epoch ? reportPatientSupport(response) : response),
+    // A flagged message refused by the API (e.g. EMAIL_NOT_VERIFIED) carries its support in the error body: same screen.
+    (error: unknown) => {
+      if (started === epoch && error instanceof ApiError && error.payload && typeof error.payload === "object") reportPatientSupport(error.payload);
+      throw error;
+    },
+  );
 }
 
 export function guardedFamily<T extends object>(send: () => Promise<T>, childId?: string): Promise<T> {

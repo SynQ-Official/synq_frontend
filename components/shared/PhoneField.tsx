@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 export type PhoneValue = { country: CountryCode; national: string };
 
 /** Countries most of our patients live in are offered first; the rest follow alphabetically. */
-const PINNED: CountryCode[] = ["TN", "SA", "AE", "EG", "MA", "DZ", "FR", "US", "GB"];
+const PINNED: CountryCode[] = ["TN", "DZ", "MA", "EG", "FR", "US", "GB"];
 
 type CountryOption = { code: CountryCode; name: string; dial: string };
 
@@ -26,7 +26,7 @@ function buildCountries(language: SiteLang): CountryOption[] {
 }
 
 /** A sensible starting country: the browser's own region, else a regional default by language. */
-/** Forms open on +216 (Tunisia); the picker still offers every country, the UAE (+971) included. */
+/** Forms open on +216 (Tunisia); the picker still offers every country. */
 export function defaultCountry(): CountryCode {
   return "TN";
 }

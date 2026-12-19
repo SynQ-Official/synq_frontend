@@ -149,10 +149,8 @@ export function CheckinScheduleCard() {
   const zone = deviceTimeZone();
   const done = schedule.today.completed;
   return (
-    <GlassCard className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 lg:mb-6">
-      <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", done ? "bg-sage-50 text-sage-700" : "bg-teal-50 text-teal-700")}>
-        {done ? <CheckCircle2 className="size-5" /> : <AlarmClock className="size-5" />}
-      </span>
+    <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-1 pb-6 lg:mb-10">
+      {done ? <CheckCircle2 aria-hidden strokeWidth={1.5} className="size-6 shrink-0 text-gold-600" /> : <AlarmClock aria-hidden strokeWidth={1.5} className="size-6 shrink-0 text-teal-600" />}
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2 text-[0.9375rem]  text-ink">
           <span>{fill(t.statusTitle, { time: schedule.time })}</span>
@@ -178,6 +176,6 @@ export function CheckinScheduleCard() {
         </p>
       </div>
       <Button variant="outline" onClick={() => setEditing(true)}>{t.change}</Button>
-    </GlassCard>
+    </div>
   );
 }

@@ -5,7 +5,7 @@ import type { SiteLang } from "@/lib/i18n/config";
  * the people themselves). `ar` is typed against the same shape as `en`.
  */
 
-type Member = { name: string; role: string };
+type Member = { name: string; role: string; linkedin: string };
 
 export type TeamCopy = {
   /** Short label for the section rail. */
@@ -13,21 +13,25 @@ export type TeamCopy = {
   eyebrow: string;
   titleA: string;
   titleB: string;
-  intro: string;
-  /** In the order of `PHOTOS` in TeamSection: Chedi, Roua. */
+  /** In the order of `PHOTOS` in TeamSection: Roua, Chedi. */
   members: readonly [Member, Member];
+  /** Accessible name of the LinkedIn link; `{name}` is replaced. */
+  linkedinLabel: string;
 };
+
+export const ROUA_LINKEDIN = "https://www.linkedin.com/in/roua-bellasoued-543780237/";
+export const CHEDI_LINKEDIN = "https://www.linkedin.com/in/chedi-ouerghi-21860a24a/";
 
 const en: TeamCopy = {
   rail: "Team",
   eyebrow: "The people behind SynQ",
-  titleA: "Built by a small team,",
+  titleA: "A small team,",
   titleB: "close to the care.",
-  intro: "SynQ's two founders lead its product, technology and operations.",
   members: [
-    { name: "Chedi Ouerghi", role: "CTO & Co-founder" },
-    { name: "Roua Bellasoued", role: "CEO & Co-founder" },
+    { name: "Roua Bellasoued", role: "CEO and co-founder", linkedin: ROUA_LINKEDIN },
+    { name: "Chedi Ouerghi", role: "CTO and co-founder", linkedin: CHEDI_LINKEDIN },
   ],
+  linkedinLabel: "{name} on LinkedIn",
 };
 
 const ar: TeamCopy = {
@@ -35,23 +39,23 @@ const ar: TeamCopy = {
   eyebrow: "من يقف خلف SynQ",
   titleA: "فريق صغير،",
   titleB: "قريب من الرعاية.",
-  intro: "مؤسِّسا SynQ يقودان المنتج والتقنية والعمليات.",
   members: [
-    { name: "Chedi Ouerghi", role: "مدير التقنية ومؤسس مشارك" },
-    { name: "Roua Bellasoued", role: "الرئيس التنفيذي ومؤسسة مشاركة" },
+    { name: "Roua Bellasoued", role: "الرئيسة التنفيذية وشريكة مؤسسة", linkedin: ROUA_LINKEDIN },
+    { name: "Chedi Ouerghi", role: "المدير التقني وشريك مؤسس", linkedin: CHEDI_LINKEDIN },
   ],
+  linkedinLabel: "{name} على LinkedIn",
 };
 
 const fr: TeamCopy = {
   rail: "Équipe",
   eyebrow: "Les personnes derrière SynQ",
-  titleA: "Conçu par une petite équipe,",
-  titleB: "proche des soins.",
-  intro: "Les deux fondateurs de SynQ dirigent le produit, la technologie et les opérations.",
+  titleA: "Une petite équipe,",
+  titleB: "proche du soin.",
   members: [
-    { name: "Chedi Ouerghi", role: "CTO et cofondateur" },
-    { name: "Roua Bellasoued", role: "CEO et cofondatrice" },
+    { name: "Roua Bellasoued", role: "CEO et cofondatrice", linkedin: ROUA_LINKEDIN },
+    { name: "Chedi Ouerghi", role: "CTO et cofondateur", linkedin: CHEDI_LINKEDIN },
   ],
+  linkedinLabel: "{name} sur LinkedIn",
 };
 
 export const teamCopy: Record<SiteLang, TeamCopy> = { en, ar, fr };

@@ -75,5 +75,19 @@ describe("showLegacyExercises (P1-1: no recommendation under SAFETY_YIELD)", () 
     const home = readFileSync(fileURLToPath(new URL("../../components/patient/lumina/LuminaHome.tsx", import.meta.url)), "utf8");
     expect(home).toMatch(/showLegacyExercises\(today\.data\?\.mode\) && <RecommendedExercises/);
   });
+
+  it("Today's plan suggests only when Lumina said NORMAL, and keeps the assigned exercises", () => {
+    const card = readFileSync(fileURLToPath(new URL("../../components/patient/home/HomeCards.tsx", import.meta.url)), "utf8");
+    expect(card).toMatch(/const suggest = showLegacyExercises\(lumina\.data\?\.mode\)/);
+    expect(card).toMatch(/const suggested = suggest \?/);
+  });
+});
+
+describe("Today's plan empty state for the psychosis track", () => {
+  it("says the clinician assigns exercises, in both languages", () => {
+    expect(en.home.plan.emptyPsychosis).toMatch(/assign/i);
+    expect(ar.home.plan.emptyPsychosis).toBeTruthy();
+    expect(ar.home.plan.emptyPsychosis).not.toBe(en.home.plan.emptyPsychosis);
+  });
 });
 

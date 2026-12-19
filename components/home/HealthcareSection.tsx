@@ -3,47 +3,34 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ROUTES } from "@/lib/config/routes";
 import { healthcareCopy } from "@/lib/i18n/healthcare";
-import { REVEAL_VIEWPORT, fadeUp, stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
-import { ArrowRight, Lock, ShieldAlert, Stethoscope } from "lucide-react";
-import { LocaleLink as Link } from "@/components/shared/LocaleLink";
 import { HomeSection } from "./HomeSection";
+import { MoreLink } from "./Links";
 import { SectionHeader } from "./SectionHeader";
+import { Veil } from "./Veil";
 import { DISPLAY_S } from "./typography";
 
-/** One mark per pillar, in the order of `copy.pillars`: in charge, governed, escalated. */
-const ICONS = [Stethoscope, Lock, ShieldAlert] as const;
-
-/**
- * How healthcare professionals are involved: the professional decides, patient information is governed by consent, and
- * a serious case always reaches a human. The full trust pillars live on /privacy.
- */
+/** Who stays in charge: the words hold the centre and everything else turns around them. */
 export const HealthcareSection = () => {
   const { siteLanguage: language } = useLanguage();
   const copy = healthcareCopy[language];
 
   return (
-    <HomeSection id="healthcare" labelledBy="healthcare-title" tone="base">
-      <SectionHeader variant="editorial" id="healthcare-title" layout="split" eyebrow={copy.eyebrow} titleA={copy.titleA} titleB={copy.titleB} intro={copy.intro} />
-
-      <motion.ul variants={stagger(0.12, 0.1)} initial="hidden" whileInView="show" viewport={REVEAL_VIEWPORT} className="mt-12 grid grid-cols-1 gap-10 md:mt-16 md:grid-cols-3 md:gap-8 lg:gap-12">
-        {copy.pillars.map(([title, line], index) => {
-          const Icon = ICONS[index];
-          return (
-            <motion.li key={index} variants={fadeUp(0, 20)} className="flex flex-col border-t-2 border-teal-900 pt-6">
-              <Icon className="size-5 text-teal-700" strokeWidth={1.75} aria-hidden />
-              <h3 className={cn(DISPLAY_S, "mt-5 text-balance text-ink")}>{title}</h3>
-              <p className="mt-3 max-w-[38ch] text-pretty text-[1rem] leading-[1.7] text-ink-soft">{line}</p>
-            </motion.li>
-          );
-        })}
-      </motion.ul>
-
-      <Link href={ROUTES.privacy} className="mt-8 inline-flex min-h-10 items-center gap-2 rounded-md text-[0.9375rem]  text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-500">
-        <span className="home-link-line">{copy.link}</span>
-        <ArrowRight className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden />
-      </Link>
+    <HomeSection id="healthcare" labelledBy="healthcare-title" tone="deep" className="grid min-h-[calc(100svh+3.5rem)] content-center !overflow-hidden !py-40 md:!pb-32 md:!pt-20">
+      <Veil form="ring" tone="dark" className="absolute inset-x-0 top-0 -z-10 h-[calc(100%-2rem)] w-full md:h-[calc(100%-3.5rem)]" />
+      <SectionHeader variant="editorial" tone="dark" align="center" id="healthcare-title" eyebrow={copy.eyebrow} titleA={copy.titleA} titleB={copy.titleB} className="max-w-2xl" />
+      <ul role="list" className="mx-auto mt-10 grid max-w-3xl list-none max-md:max-w-[17rem] md:mt-12 md:max-lg:max-w-xl md:grid-cols-3">
+        {copy.limits.map((limit) => (
+          <li key={limit} className={cn(DISPLAY_S, "flex items-center justify-center text-balance border-white/25 px-5 py-4 text-center text-white max-md:[&+li]:border-t md:py-2 md:[&+li]:border-s")}>
+            {limit}
+          </li>
+        ))}
+      </ul>
+      <div className="mx-auto mt-8 flex max-w-[17rem] justify-center md:mt-12 md:max-w-none">
+        <MoreLink href={ROUTES.privacy} tone="dark">
+          {copy.link}
+        </MoreLink>
+      </div>
     </HomeSection>
   );
 };
