@@ -249,6 +249,25 @@ export const clinicalApi = {
 export const accountApi = {
   exportData: (): Promise<Blob> => apiDownload("/me/export"),
   deleteAccount: (password: string): Promise<{ data: { deleted: boolean } }> => api.delete<{ data: { deleted: boolean } }>("/me", { body: { password } }),
+  /** Clinician accesses to my data, last 90 days, newest first. */
+  accessHistory: (page: number, limit: number): Promise<AccessHistoryPage> => api.get<AccessHistoryPage>("/me/access-history", { page, limit }),
+};
+
+export type AccessHistoryEntry = {
+  id: string;
+  /** A PsychologistAuditAction (see synq_backend/prisma/schema.prisma); unknown values must still render. */
+  action: string;
+  at: string;
+  clinician: { firstName: string; lastName: string; role: string };
+};
+export type AccessHistoryPage = {
+  data: AccessHistoryEntry[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
 };
 
 /** Smart Library: the patient is the token's own; the library comes from their account, never from the request. */
