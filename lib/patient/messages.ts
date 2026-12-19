@@ -1,3 +1,4 @@
+import { ApiError } from "@/lib/api/client";
 import type { SecureMessage, SosDelivery, SosResult, SosStatus } from "@/lib/api/patient-types";
 
 /**
@@ -7,6 +8,14 @@ import type { SecureMessage, SosDelivery, SosResult, SosStatus } from "@/lib/api
 export function bubbleKind(role: SecureMessage["senderRole"]): "mine" | "clinician" | "system" {
   if (role === "PATIENT") return "mine";
   return role === "SYSTEM" ? "system" : "clinician";
+}
+
+/** Why a patient message was not sent: the API refuses a coordinator-only conversation with NO_CLINICAL_RECIPIENT. */
+export function sendProblemOf(error: unknown): "unverified" | "closed" | "noClinician" | "failed" {
+  if (!(error instanceof ApiError)) return "failed";
+  if (error.code === "EMAIL_NOT_VERIFIED") return "unverified";
+  if (error.code === "NO_CLINICAL_RECIPIENT") return "noClinician";
+  return error.isConflict ? "closed" : "failed";
 }
 
 /** The count shown on the Care tab: nothing at zero, "9+" beyond nine so it never widens the tab. */

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { ApiError } from "@/lib/api/errors";
 import {
   closeCrisis, familyCrisisFrom, getCrisis, guardedFamily, guardedPatient, openCrisis, patientCrisisFrom, reportFamilySupport,
   reportPatientSupport, resetCrisis, subscribeCrisis,
@@ -136,5 +137,12 @@ describe("guarded requests: a report that resolves after sign-out is dropped", (
   it("an ordinary care message opens nothing", async () => {
     await guardedPatient(async () => ({ monitoringNotice: {}, data: {} }));
     expect(getCrisis()).toBeNull();
+  });
+
+  it("a flagged care message refused as unverified still opens the patient crisis, and the refusal is passed on", async () => {
+    const URGENT = { level: "URGENT", emergencyResources: ["Samaritans 116 123"] };
+    const refusal = new ApiError("unverified", 403, "EMAIL_NOT_VERIFIED", { support: URGENT });
+    await expect(guardedPatient(() => Promise.reject(refusal))).rejects.toBe(refusal);
+    expect(getCrisis()).toMatchObject({ surface: "patient", resources: URGENT.emergencyResources });
   });
 });

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import Link from "next/link";
 import { CheckCheck, MessageCircleHeart, ShieldAlert } from "lucide-react";
 import { EmptyState, ErrorState, GlassCard, Skeleton } from "@/components/patient/ui/primitives";
+import { VerifyToUseNotice } from "@/components/auth/EmailVerificationBanner";
 import { SupportCard } from "@/components/patient/ui/SupportCard";
 import { LogoSpinner } from "@/components/shared/LogoLoader";
 import { Button } from "@/components/ui/button";
@@ -12,11 +13,10 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useConsents, useConversation, useSendMessage } from "@/hooks/patient/useCare";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
 import { MIRA_STREAM_COPY } from "@/features/diagnostic/lib/stream-copy";
-import { ApiError } from "@/lib/api/client";
 import type { Consent, SecureMessage } from "@/lib/api/patient-types";
 import { fill } from "@/lib/i18n/patient";
 import { formatDay } from "@/lib/patient/format";
-import { bubbleKind } from "@/lib/patient/messages";
+import { bubbleKind, sendProblemOf } from "@/lib/patient/messages";
 import { cn } from "@/lib/utils";
 
 /** The API's own limit for one message. */
@@ -87,7 +87,7 @@ export function MessagesPanel() {
   const { send, sending, support, hideSupport } = useSendMessage();
   const { language } = useLanguage();
   const [draft, setDraft] = useState("");
-  const [problem, setProblem] = useState<"failed" | "closed" | null>(null);
+  const [problem, setProblem] = useState<"failed" | "closed" | "unverified" | "noClinician" | null>(null);
   const thread = useRef<HTMLOListElement>(null);
   const messages = conversation.data?.messages;
 
@@ -124,7 +124,7 @@ export function MessagesPanel() {
       if (await send(assignmentId, text)) setDraft("");
     } catch (error) {
       // The draft stays: nothing the patient wrote is lost on a failure.
-      setProblem(error instanceof ApiError && error.isConflict ? "closed" : "failed");
+      setProblem(sendProblemOf(error));
     }
   }
 
@@ -177,6 +177,7 @@ export function MessagesPanel() {
       )}
 
       <form onSubmit={submit} className="flex flex-col gap-2">
+        {problem === "unverified" && <VerifyToUseNotice audience="patient" />}
         <label htmlFor="care-message" className="sr-only">{copy.label}</label>
         <Textarea
           id="care-message"
@@ -194,7 +195,7 @@ export function MessagesPanel() {
           <span className="text-xs text-muted-foreground" aria-hidden>{fill(copy.count, { n: draft.length, max: MAX_LENGTH })}</span>
           <div className="flex items-center gap-3">
             <span role="status" className="text-sm text-rose-700">
-              {problem === "closed" ? copy.closed : problem === "failed" ? copy.sendError : ""}
+              {problem === "closed" ? copy.closed : problem === "noClinician" ? copy.noClinician : problem === "failed" ? copy.sendError : ""}
             </span>
             <Button type="submit" disabled={!text || sending} aria-busy={sending}>
               {sending && <LogoSpinner size={18} />}

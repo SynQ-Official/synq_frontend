@@ -60,6 +60,8 @@ export function useMiraChat(chatId?: string | null, lang: Lang = "en", { locked 
     /** Current pacing beat while Mira prepares a reply (null when idle). */
     phase: conv.phase,
     error: conv.error,
+    /** The e-mail is not confirmed: a message or the session was refused, and the text is kept. */
+    unverified: conv.unverified,
     safety: conv.safety,
     /** Answers to tap for the current situation; empty when typing is the only way to reply. */
     options: conv.options,

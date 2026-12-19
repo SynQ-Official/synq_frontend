@@ -5,6 +5,7 @@ import { AlertCircle, Info, RotateCcw, Sparkles } from "lucide-react";
 import { LogoSpinner } from "@/components/shared/LogoLoader";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { VerifyToUseNotice } from "@/components/auth/EmailVerificationBanner";
 import { SupportCard } from "@/components/patient/ui/SupportCard";
 import { copy, type Lang } from "@/lib/i18n/config";
 import { fill } from "@/lib/i18n/format";
@@ -40,6 +41,8 @@ type NoticesProps = {
   support: string[] | null;
   onHideSupport: () => void;
   failure: TurnFailureKind | null;
+  /** The e-mail is not confirmed: the notice says so, and Try again sends the kept message once it is. */
+  unverified: boolean;
   error: string | null;
   onRetry: () => void;
   /** The error banner's retry: resend the draft when there is one, else the unanswered message. */
@@ -50,13 +53,22 @@ type NoticesProps = {
 };
 
 /** Everything said above the message box: support, why a reply failed, errors, hints and the "almost there" note. */
-export function MiraComposerNotices({ language, support, onHideSupport, failure, error, onRetry, onErrorRetry, reconnecting, status, almostThere }: NoticesProps) {
+export function MiraComposerNotices({ language, support, onHideSupport, failure, unverified, error, onRetry, onErrorRetry, reconnecting, status, almostThere }: NoticesProps) {
   const diagnostic = copy[language].diagnostic;
   const stream = MIRA_STREAM_COPY[language];
   const failed = failureText(failure, stream);
   return (
     <>
       {support && <SupportCard resources={support} labels={stream.support} onHide={onHideSupport} className="mb-3" />}
+      {unverified && (
+        <div className="mb-3">
+          <VerifyToUseNotice audience="patient" />
+          <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-2 min-h-9 gap-1.5 rounded-full bg-white">
+            <RotateCcw className="size-3.5" aria-hidden />
+            {stream.tryAgain}
+          </Button>
+        </div>
+      )}
       <Collapsible show={Boolean(failed) && !error}>
         <motion.div role="status" {...collapse} className="overflow-hidden">
           <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-line bg-ivory px-3.5 py-2.5 text-[0.8125rem] text-ink-soft">

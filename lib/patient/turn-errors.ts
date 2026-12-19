@@ -7,6 +7,7 @@ import { StreamInterrupted, StreamTurnError } from "@/lib/api/stream";
  */
 export type TurnFailureKind =
   | "support" // emergency resources came with the failure: show the support card
+  | "unverified" // 403 EMAIL_NOT_VERIFIED: the message is kept on screen until the e-mail is confirmed
   | "offline"
   | "timeout"
   | "rateLimited"
@@ -24,7 +25,13 @@ export type TurnFailure = {
   partialText: string;
 };
 
+/** API code: the account's e-mail is not confirmed yet, so the message is refused (sensitive actions are gated). */
+export const EMAIL_NOT_VERIFIED = "EMAIL_NOT_VERIFIED";
+
 const resourcesFor = (error: ApiError): string[] => (error instanceof StreamTurnError ? error.emergencyResources : resourcesOf(error.payload));
+
+/** The refusal's own `support` answer is URGENT (the API's word for a crisis). */
+const isUrgent = (error: ApiError): boolean => (error.payload as { support?: { level?: unknown } } | null | undefined)?.support?.level === "URGENT";
 
 export function classifyTurnFailure(error: unknown): TurnFailure {
   if (error instanceof StreamInterrupted) {
@@ -36,7 +43,9 @@ export function classifyTurnFailure(error: unknown): TurnFailure {
   const partialText = error instanceof StreamTurnError ? error.partialText : "";
   const base = { code: error.code, emergencyResources, partialText };
 
-  if (emergencyResources.length > 0) return { ...base, kind: "support" };
+  // An URGENT answer means Crisis Mode even when the resource list is empty.
+  if (emergencyResources.length > 0 || isUrgent(error)) return { ...base, kind: "support" };
+  if (error.code === EMAIL_NOT_VERIFIED) return { ...base, kind: "unverified" };
   if (error.isTimeout) return { ...base, kind: "timeout" };
   if (error.isNetwork) return { ...base, kind: "offline" };
   if (error.status === 429) return { ...base, kind: "rateLimited" };

@@ -28,6 +28,8 @@ export function useMiraConversation(locked: boolean) {
   /** The result just arrived with the last answer (not restored from history): worth a proper finishing beat. */
   const [finishedLive, setFinishedLive] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The e-mail is not confirmed (EMAIL_NOT_VERIFIED): the session or message was refused, and the visitor's text is kept. */
+  const [unverified, setUnverified] = useState(false);
   // Patients who already completed their orientation: no session is started or continued.
   const [completed, setCompleted] = useState(locked);
   const [phase, setPhase] = useState<MiraPhase | null>(null);
@@ -36,11 +38,11 @@ export function useMiraConversation(locked: boolean) {
   const language = useRef<Lang | null>(null);
   const lockedRef = useRef(locked);
   const set = useMemo(
-    () => ({ setMessages, setSessionId, setSessionLanguage, setSessionReady, setProgress, setQuestions, setSafety, setOptions, setResult, setFinishedLive, setError, setCompleted, setPhase, setIsBotTyping }),
+    () => ({ setMessages, setSessionId, setSessionLanguage, setSessionReady, setProgress, setQuestions, setSafety, setOptions, setResult, setFinishedLive, setError, setUnverified, setCompleted, setPhase, setIsBotTyping }),
     [],
   );
   const refs = useMemo(() => ({ session, language, locked: lockedRef }), []);
-  return { messages, sessionId, sessionLanguage, sessionReady, progress, questions, safety, options, result, finishedLive, error, completed, phase, isBotTyping, set, refs };
+  return { messages, sessionId, sessionLanguage, sessionReady, progress, questions, safety, options, result, finishedLive, error, unverified, completed, phase, isBotTyping, set, refs };
 }
 
 export type MiraConversation = ReturnType<typeof useMiraConversation>;
@@ -62,6 +64,7 @@ export function resetConversation(set: ConversationSetters, refs: ConversationRe
   set.setResult(null);
   set.setFinishedLive(false);
   set.setError(null);
+  set.setUnverified(false);
 }
 
 /** The account has already completed its orientation: the chat locks for good. */

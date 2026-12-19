@@ -25,7 +25,7 @@ export function MiraTranscript({ chat, language, name, busy, showNameIntake, onN
   // The visitor's latest message has no reply yet: on its way while sending, not delivered once the turn failed.
   const last = messages.at(-1);
   const pendingId = last?.role === "user" ? last.id : null;
-  const pendingStatus = chat.isSending ? "sending" : chat.failure || chat.error ? "failed" : undefined;
+  const pendingStatus = chat.isSending ? "sending" : chat.failure || chat.error || chat.unverified ? "failed" : undefined;
   useEffect(() => {
     // While a reply is being written, follow it without queueing smooth scrolls.
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: isStreaming ? "auto" : "smooth" });
