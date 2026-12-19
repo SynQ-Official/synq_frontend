@@ -17,7 +17,7 @@ const buttonVariants = cva(
         destructive: "bg-destructive text-white shadow-xs hover:bg-rose-700/90",
         nav: "bg-primary text-white shadow-brand hover:bg-primary-hover",
         hero: "bg-primary text-base text-white shadow-brand hover:bg-primary-hover hover:shadow-[0_18px_36px_-14px_rgb(17_76_97/0.65)]",
-        auth: "w-full bg-primary text-[0.9375rem] text-white shadow-brand hover:bg-primary-hover",
+        auth: "w-full rounded-full bg-ink text-[1rem] text-white hover:bg-teal-900",
       },
       size: {
         default: "min-h-11 px-5 py-2.5",

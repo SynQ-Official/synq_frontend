@@ -39,17 +39,20 @@ export const SITE_LANGS: { code: SiteLang; label: string; flag: string; bcp47: s
 
 const arabicHomeLanding = {
   nav: { home: "الرئيسية", features: "الميزات", process: "كيف نعمل", getStarted: "ابدأ الآن", menu: "فتح القائمة", close: "إغلاق القائمة" },
-  hero: { titleA: "رعاية تستمر", titleB: "بين المواعيد.", subtitle: "لمن يعيشون مع اضطراب فرط الحركة وتشتت الانتباه أو الاضطراب ثنائي القطب أو الذهان. ميرا ترشدك في خطوتك الأولى، ولومينا تحفظ فحصك اليومي ومفكرتك، وأنت من يقرّر ما يراه مختصك.", audiences: { clinicians: "المركز السريري", parents: "للأهل", adults: "للبالغين" }, discover: "اكتشف المزيد", preview: "معاينة مباشرة", dashboard: ["لوحة التحكم", "التحليلات", "الدعم", "المذكرات", "الإعدادات"], stats: ["مؤشر العافية", "الجلسات"], scoreChange: "+4.2٪", days: "أيام", thisMonth: "هذا الشهر", baseline: "نطاقك المعتاد", last30: "آخر 30 يوماً", stable: "مستقر", insight: "بين موعدين", pattern: "لا يضيع شيء مهم", encrypted: "خاص في التصميم — أنت تختار ما يُشارَك" },
+  hero: { titleA: "المتابعة تستمر", titleB: "بين موعد وآخر.", subtitle: "تربط SynQ بين الأشخاص المعنيين وعائلاتهم وأخصائييهم عبر متابعة واضحة تُشارَك بالموافقة.", choose: "اختر فضاءك", enter: "ادخل", audiences: { parents: { title: "الأولياء", line: "رافق طفلك بالتعاون مع أخصائيه." }, adults: { title: "الراشدون", line: "تابع أيامك واستعدّ لمواعيدك." }, clinicians: { title: "الأخصائيون", line: "اطّلع على ما تغيّر منذ الزيارة الأخيرة." } }, discover: "اكتشف المزيد", preview: "معاينة مباشرة", dashboard: ["لوحة التحكم", "التحليلات", "الدعم", "المذكرات", "الإعدادات"], stats: ["مؤشر العافية", "الجلسات"], scoreChange: "+4.2٪", days: "أيام", thisMonth: "هذا الشهر", baseline: "نطاقك المعتاد", last30: "آخر 30 يوماً", stable: "مستقر", insight: "بين موعدين", pattern: "لا يضيع شيء مهم", encrypted: "خاص في التصميم — أنت تختار ما يُشارَك" },
   cta: { eyebrow: "البداية مع ميرا", titleA: "هل أنت مستعد", titleB: "للخطوة التالية؟", body: "أنشئ حسابك وابدأ التوجيه، واربطه بمختصك متى شئت.", primary: "ابدأ الآن", demo: "للمختصين: قدّموا طلب انضمام", benefits: ["التوجيه مشمول في حسابك", "أنت من يقرّر ما يُشارَك"] },
   footer: {
-    product: "المنتج",
+    product: "الفضاءات",
     company: "المساعدة",
     legal: "قانوني",
-    links: ["ميرا", "لومينا", "مسارات الرعاية", "المركز السريري"],
-    companyLinks: ["الدعم", "تسجيل الدخول", "إنشاء حساب", "طلب انضمام للعيادات"],
+    links: ["الأولياء", "الراشدون", "الأخصائيون"],
+    companyLinks: ["عن SynQ", "الدعم", "تسجيل الدخول", "إنشاء حساب"],
     legalLinks: ["سياسة الخصوصية", "شروط الاستخدام"],
-    tagline: "دعم متواصل بين المواعيد، ويبقى القرار بيد مختصك.",
+    tagline: "متابعة بين المواعيد، والقرار يبقى لأخصائيك.",
     rights: "جميع الحقوق محفوظة.",
+    followLinkedIn: "تابع SynQ على LinkedIn",
+    contact: "التواصل",
+    city: "تونس",
   },
 } as const;
 
@@ -76,13 +79,15 @@ const baseCopy = {
     },
     header: {
       links: { product: "Companions", tracks: "Care paths", trust: "Privacy & terms", support: "Support" },
+      // Same order as CONDITION_SLUGS.
+      conditions: ["ADHD", "Bipolar disorder", "Psychosis"],
       menu: { title: "Product" },
       agents: {
         items: {
           mira: {
             name: "Mira",
             role: "Orientation agent",
-            status: "Available now",
+            status: "Available in Tunisia",
             description:
               "Mira leads a structured conversation around three areas — ADHD, bipolar disorder and psychotic symptoms — using questions based on established screening tools, to surface signals worth discussing with a professional.",
             impact: "She suggests a next step and prepares a summary for your clinician. A diagnosis is always made by a licensed professional.",
@@ -102,14 +107,14 @@ const baseCopy = {
             tagline: "Check-in, journal and goals — your days, kept in one private place.",
           },
           psy: {
-            name: "Clinical Hub",
+            name: "Clinician Hub",
             role: "For licensed clinicians",
             status: "For clinicians",
             description:
               "Where a licensed clinician follows the patients who choose to share: requests, alerts, assessments, sessions, notes and monthly reports, in one place.",
             impact: "It supports clinical judgment; it never replaces it. Every decision stays with the clinician.",
             meta: "Clinicians · Consent-based",
-            cta: "Open Clinical Hub",
+            cta: "Open Clinician Hub",
             tagline: "Follow your patients between sessions, with what they choose to share.",
           },
         },
@@ -121,9 +126,9 @@ const baseCopy = {
       titleC: "toward clarity",
       subtitle:
         "A guided conversation that helps people describe how they feel before a clinical evaluation.",
-      partners: "Supported by",
-      partnerBackedLabel: "Programmes",
-      partnerBackedNames: ["NVIDIA Inception Program", "Google for Startups"],
+      partners: "Member of",
+      partnerBackedLabel: "Programs",
+      partnerBackedNames: ["NVIDIA Inception"],
       cta: "Start an assessment",
       secondaryCta: "Create your account",
       disclaimer:
@@ -139,8 +144,14 @@ const baseCopy = {
       hero: {
         titleA: "Care that continues",
         titleB: "between appointments.",
-        subtitle: "For people living with ADHD, bipolar disorder or psychosis. Mira guides your first orientation, Lumina holds your daily check-ins and journal, and you decide what your clinician sees.",
-        audiences: { clinicians: "Clinical Hub", parents: "For parents", adults: "For adults" },
+        subtitle: "SynQ connects people, their families and their clinicians around clear follow-up, shared with consent.",
+        choose: "Choose your space",
+        enter: "Enter",
+        audiences: {
+          parents: { title: "Parents", line: "Support your child, together with their clinician." },
+          adults: { title: "Adults", line: "Follow your days and prepare your appointments." },
+          clinicians: { title: "Clinicians", line: "See what changed since the last visit." },
+        },
         discover: "Discover",
         preview: "Live preview",
         dashboard: ["Dashboard", "Analytics", "Therapy", "Journal", "Settings"],
@@ -157,14 +168,17 @@ const baseCopy = {
       },
       cta: { eyebrow: "Begin with Mira", titleA: "Ready to take", titleB: "the next step?", body: "Create your account and start your orientation. Connect your clinician whenever you choose.", primary: "Get started", demo: "Clinicians: apply for access", benefits: ["Orientation included with your account", "You decide what is shared"] },
       footer: {
-        product: "Product",
+        product: "Spaces",
         company: "Help",
         legal: "Legal",
-        links: ["Mira", "Lumina", "Care paths", "Clinical Hub"],
-        companyLinks: ["Support", "Sign in", "Create account", "Request clinic access"],
+        links: ["Parents", "Adults", "Clinicians"],
+        companyLinks: ["About", "Support", "Sign in", "Create account"],
         legalLinks: ["Privacy Policy", "Terms of Use"],
-        tagline: "Support between appointments, with your clinician still in charge.",
+        tagline: "Support between appointments, with your clinician in charge.",
         rights: "All rights reserved.",
+        followLinkedIn: "Follow SynQ on LinkedIn",
+        contact: "Contact",
+        city: "Tunis",
       },
     },
     auth: {
@@ -551,7 +565,7 @@ const baseCopy = {
       channels: [
         { title: "Not for emergencies", body: "For urgent help, use the numbers on this page." },
         { title: "Private by design", body: "Only our care-support team reads your message." },
-        { title: "Your language", body: "Write to us in English or العربية." },
+        { title: "Your language", body: "Write to us in English, العربية or français." },
       ],
       urgentTitle: "Need help right now?",
       urgentBody: "Support cannot respond urgently. If you are in danger or thinking of harming yourself, call one of these numbers now.",
@@ -891,13 +905,14 @@ const arabicCopy = {
   nav: { badge: "واجهة صحة نفسية ديناميكية", language: "اللغة", support: "الدعم", mainNav: "التنقل الرئيسي", signIn: "تسجيل الدخول", signUp: "إنشاء حساب", invite: "عندي دعوة من العيادة", diagnostic: "ابدأ التوجيه", backHome: "العودة للرئيسية", back: "رجوع", backToDashboard: "العودة إلى لوحتي" },
   header: {
     links: { product: "الرفيقتان", tracks: "مسارات الرعاية", trust: "الخصوصية والشروط", support: "الدعم" },
+    conditions: ["فرط الحركة وتشتت الانتباه", "الاضطراب ثنائي القطب", "الذهان"],
     menu: { title: "المنتج" },
     agents: {
       items: {
         mira: {
           name: "ميرا",
           role: "وكيلة التوجيه",
-          status: "متاحة الآن",
+          status: "متاحة في تونس",
           description: "تقود ميرا محادثة منظمة حول ثلاثة مجالات — اضطراب فرط الحركة وتشتت الانتباه، والاضطراب ثنائي القطب، وأعراض الذهان — وتعتمد على أسئلة مبنية على أدوات فحص معروفة لرصد إشارات تستحق نقاشاً مع مختص.",
           impact: "توجّهك إلى الخطوة التالية المناسبة، ولا تقدّم تشخيصاً أبداً.",
           meta: "للبالغين · مرة واحدة في البداية",
@@ -915,13 +930,13 @@ const arabicCopy = {
           tagline: "الفحص والمفكرة والأهداف — أيامك محفوظة في مكان خاص واحد.",
         },
         psy: {
-          name: "المركز السريري",
+          name: "فضاء الأخصائيين",
           role: "للمختصين المرخّصين",
           status: "للمختصين",
           description: "حيث يتابع المختص المرخّص مرضاه الذين يختارون المشاركة: الطلبات والتنبيهات والتقييمات والجلسات والملاحظات والتقارير الشهرية في مكان واحد.",
           impact: "يدعم الحكم السريري ولا يحلّ محله. يبقى كل قرار بيد المختص.",
           meta: "للمختصين · بموافقة المريض",
-          cta: "افتح المركز السريري",
+          cta: "افتح فضاء الأخصائيين",
           tagline: "تابع مرضاك بين الجلسات، بما يختارون مشاركته.",
         },
       },
@@ -932,9 +947,9 @@ const arabicCopy = {
     titleB: "خطوتك الأولى",
     titleC: "نحو الوضوح",
     subtitle: "محادثة موجّهة تساعدك على وصف شعورك قبل التقييم السريري.",
-    partners: "بدعم من",
-    partnerBackedLabel: "برامج",
-    partnerBackedNames: ["NVIDIA Inception Program", "Google for Startups"],
+    partners: "عضو في",
+    partnerBackedLabel: "البرامج",
+    partnerBackedNames: ["NVIDIA Inception"],
     cta: "ابدأ جلسة تشخيص",
     secondaryCta: "أنشئ حسابك",
     disclaimer: "ليس تشخيصاً طبياً. SynQ توجيه يكمّل الرعاية المتخصصة.",
@@ -1057,7 +1072,7 @@ const arabicCopy = {
     channels: [
       { title: "ليست للطوارئ", body: "للمساعدة العاجلة، استخدم الأرقام في هذه الصفحة." },
       { title: "خصوصية بالتصميم", body: "لا يقرأ رسالتك سوى فريق دعم الرعاية." },
-      { title: "بلغتك", body: "راسلنا بالعربية أو English." },
+      { title: "بلغتك", body: "راسلنا بالعربية أو English أو Français." },
     ],
     urgentTitle: "تحتاج مساعدة الآن؟",
     urgentBody: "لا يستطيع الدعم الرد بشكل عاجل. إذا كنت في خطر أو تفكر في إيذاء نفسك، اتصل بأحد هذه الأرقام الآن.",
@@ -1163,13 +1178,14 @@ const frenchCopy = {
   },
   header: {
     links: { product: "Assistants", tracks: "Parcours de soins", trust: "Confidentialité", support: "Assistance" },
+    conditions: ["TDAH", "Trouble bipolaire", "Psychose"],
     menu: { title: "Produit" },
     agents: {
       items: {
         mira: {
           name: "Mira",
           role: "Assistante d'orientation",
-          status: "Disponible maintenant",
+          status: "Disponible en Tunisie",
           description:
             "Mira mène une conversation structurée autour de trois domaines (TDAH, trouble bipolaire et symptômes psychotiques), avec des questions inspirées d'outils de dépistage reconnus, pour faire ressortir les signaux dont il vaut la peine de parler avec un professionnel.",
           impact: "Elle suggère une prochaine étape et prépare une synthèse pour votre clinicien. Un diagnostic est toujours posé par un professionnel de santé habilité.",
@@ -1189,14 +1205,14 @@ const frenchCopy = {
           tagline: "Point quotidien, journal et objectifs : vos journées réunies dans un lieu privé.",
         },
         psy: {
-          name: "Espace clinique",
+          name: "Espace cliniciens",
           role: "Pour les cliniciens habilités",
           status: "Pour les cliniciens",
           description:
             "Le lieu où un clinicien habilité suit les patients qui choisissent de partager : demandes, alertes, évaluations, séances, notes et rapports mensuels, au même endroit.",
           impact: "Il soutient le jugement clinique sans jamais le remplacer. Chaque décision reste celle du clinicien.",
           meta: "Cliniciens · Sur consentement",
-          cta: "Ouvrir l'Espace clinique",
+          cta: "Ouvrir l'Espace cliniciens",
           tagline: "Suivez vos patients entre les séances, à partir de ce qu'ils choisissent de partager.",
         },
       },
@@ -1208,9 +1224,9 @@ const frenchCopy = {
     titleC: "vers plus de clarté",
     subtitle:
       "Une conversation guidée qui aide à décrire ce que l'on ressent avant une évaluation clinique.",
-    partners: "Soutenu par",
+    partners: "Membre de",
     partnerBackedLabel: "Programmes",
-    partnerBackedNames: ["NVIDIA Inception Program", "Google for Startups"],
+    partnerBackedNames: ["NVIDIA Inception"],
     cta: "Commencer une évaluation",
     secondaryCta: "Créer votre compte",
     disclaimer:
@@ -1224,10 +1240,16 @@ const frenchCopy = {
   homeLanding: {
     nav: { home: "Accueil", features: "Fonctionnalités", process: "Fonctionnement", getStarted: "Commencer", menu: "Ouvrir le menu", close: "Fermer le menu" },
     hero: {
-      titleA: "Des soins qui se poursuivent",
-      titleB: "entre les rendez-vous.",
-      subtitle: "Pour les personnes qui vivent avec un TDAH, un trouble bipolaire ou une psychose. Mira guide votre première orientation, Lumina accueille vos points quotidiens et votre journal, et vous décidez de ce que voit votre clinicien.",
-      audiences: { clinicians: "Espace clinique", parents: "Pour les parents", adults: "Pour les adultes" },
+      titleA: "Le suivi continue",
+      titleB: "entre deux consultations.",
+      subtitle: "SynQ relie les personnes concernées, leurs proches et leurs cliniciens autour d'un suivi clair et partagé avec accord.",
+      choose: "Choisissez votre espace",
+      enter: "Entrer",
+      audiences: {
+        parents: { title: "Parents", line: "Accompagnez votre enfant, avec son clinicien." },
+        adults: { title: "Adultes", line: "Suivez vos journées et préparez vos consultations." },
+        clinicians: { title: "Cliniciens", line: "Voyez ce qui a changé depuis la dernière visite." },
+      },
       discover: "Découvrir",
       preview: "Aperçu en direct",
       dashboard: ["Tableau de bord", "Analyses", "Thérapie", "Journal", "Paramètres"],
@@ -1244,14 +1266,17 @@ const frenchCopy = {
     },
     cta: { eyebrow: "Commencez avec Mira", titleA: "Et si vous franchissiez", titleB: "l'étape suivante ?", body: "Créez votre compte et commencez votre orientation. Reliez votre clinicien quand vous le souhaitez.", primary: "Commencer", demo: "Cliniciens : demander un accès", benefits: ["Orientation incluse avec votre compte", "Vous décidez de ce qui est partagé"] },
     footer: {
-      product: "Produit",
+      product: "Espaces",
       company: "Aide",
       legal: "Informations légales",
-      links: ["Mira", "Lumina", "Parcours de soins", "Espace clinique"],
-      companyLinks: ["Assistance", "Se connecter", "Créer un compte", "Demander un accès clinique"],
+      links: ["Parents", "Adultes", "Cliniciens"],
+      companyLinks: ["À propos", "Assistance", "Se connecter", "Créer un compte"],
       legalLinks: ["Politique de confidentialité", "Conditions d'utilisation"],
-      tagline: "Un soutien entre les rendez-vous, votre clinicien gardant la main.",
+      tagline: "Le suivi entre les consultations, avec votre clinicien aux commandes.",
       rights: "Tous droits réservés.",
+      followLinkedIn: "Suivre SynQ sur LinkedIn",
+      contact: "Contact",
+      city: "Tunis",
     },
   },
   auth: {
@@ -1353,6 +1378,42 @@ const frenchCopy = {
       strengthLabel: "Force ",
       strength: ["Trop faible", "Faible", "Moyen", "Bon", "Fort"],
     },
+  },
+  support: {
+    ...baseCopy.en.support,
+    eyebrow: "Nous sommes là",
+    title: "Comment pouvons-nous vous aider ?",
+    description: "Une question sur Mira, Lumina ou vos données ? Écrivez-nous.",
+    formTitle: "Écrire à l'assistance",
+    formDescription: "Dites-nous en quelques mots ce dont vous avez besoin, nous nous occupons du reste.",
+    name: "Nom",
+    namePlaceholder: "Votre nom",
+    email: "E-mail",
+    emailPlaceholder: "bonjour@exemple.com",
+    subject: "Objet",
+    subjectPlaceholder: "Comment pouvons-nous vous aider ?",
+    message: "Message",
+    messagePlaceholder: "Écrivez votre message…",
+    send: "Envoyer le message",
+    success: "Votre application de messagerie s'ouvre avec votre message. Envoyez-le depuis celle-ci.",
+    topicLabel: "De quoi s'agit-il ?",
+    topics: ["Compte et connexion", "Utiliser Mira ou Lumina", "Confidentialité et partage avec mon clinicien", "Autre chose"],
+    channels: [
+      { title: "Pas pour les urgences", body: "En cas d'urgence, utilisez les numéros de cette page." },
+      { title: "Confidentiel par conception", body: "Seule notre équipe d'assistance lit votre message." },
+      { title: "Votre langue", body: "Écrivez-nous en français, en English ou en العربية." },
+    ],
+    urgentTitle: "Besoin d'aide tout de suite ?",
+    urgentBody: "L'assistance ne peut pas répondre en urgence. Si vous êtes en danger ou si vous pensez à vous faire du mal, appelez l'un de ces numéros maintenant.",
+    thread: { you: "Vous", question: "Mon clinicien peut-il voir mon journal ?", team: "Équipe d'assistance", reply: "Seulement si vous choisissez de le partager. Vous pouvez changer cela à tout moment dans vos paramètres.", eta: "Exemple de conversation" },
+    faqEyebrow: "Réponses rapides",
+    faqTitle: "Questions fréquentes",
+    faqMore: "Comment nous protégeons vos informations",
+    faq: [
+      { question: "SynQ pose-t-il un diagnostic ou prescrit-il ?", answer: "Non. Mira propose une orientation qui soutient l'évaluation clinique, et Lumina vous aide à suivre vos journées entre les consultations. Ni l'une ni l'autre ne pose de diagnostic, ne recommande de traitement ni ne prescrit de médicament : chaque décision clinique revient à un professionnel habilité." },
+      { question: "Qui peut voir mon journal ?", answer: "Vous seul, par défaut. L'IA de Lumina lit vos notes pour repérer des thèmes et des émotions ; votre clinicien ne voit ces thèmes dans la synthèse mensuelle que si vous activez le partage. Dans les paramètres, vous choisissez si votre clinicien ne voit rien, des extraits que vous sélectionnez, ou le texte complet. Vos notes privées sont chiffrées et analysées uniquement pour votre suivi personnel et la détection des urgences, et restent invisibles pour votre clinicien sauf si vous l'acceptez. Vous pouvez le modifier à tout moment. SynQ ne donne jamais à votre famille, à votre employeur ou à votre assureur l'accès à votre journal. Si un danger est détecté, votre clinicien reçoit une alerte sans aucun texte. Vous l'acceptez en vous inscrivant." },
+      { question: "Que se passe-t-il en cas d'urgence ?", answer: "SynQ n'est pas un service d'urgence. Si vous êtes en danger maintenant, appelez {numbers}. Quand ce que vous notez ou écrivez laisse penser à un risque sérieux, l'application vous montre les numéros d'urgence et, si vous avez relié un clinicien, alerte celui-ci{sla}.{cover}" },
+    ],
   },
   dashboard: {
     ...baseCopy.en.dashboard,

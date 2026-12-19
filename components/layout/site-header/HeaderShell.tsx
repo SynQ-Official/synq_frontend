@@ -66,11 +66,11 @@ type HeaderShellProps = {
   /**
    * `edge` — full-width, part of the page at the top; a hairline surface fades in on scroll (marketing).
    * `bar`  — floating pill surface (application chrome).
-   * `capsule` — marketing: wide and open at the top, condenses into a floating glass capsule on scroll,
-   *            tucks away while reading down and returns on the way up.
+   * `sheet` — public pages: part of the page at the top; on scroll a white sheet with rounded shoulders comes down behind it.
+   *            Its content never leaves the page's own edges. Tucks away while reading down, returns on the way up.
    * `bare` — same metrics, no surface.
    */
-  surface?: "edge" | "bar" | "bare" | "capsule";
+  surface?: "edge" | "bar" | "bare" | "sheet";
   /** Force the scrolled surface (e.g. while a menu is open). */
   solid?: boolean;
   className?: string;
@@ -87,46 +87,51 @@ export function HeaderShell({ children, position = "sticky", surface = "edge", s
   const raised = scrolled || solid;
   const reduce = useReducedMotion();
   const [focusInside, setFocusInside] = useState(false);
-  const hidden = useHeaderHidden(surface === "capsule", solid || focusInside);
+  const hidden = useHeaderHidden(surface === "sheet", solid || focusInside);
+  // Reduced motion: the header simply stays. The markup is the same either way, so hydration always matches.
+  const tucked = hidden && !reduce;
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
 
-  if (surface === "capsule") {
+  if (surface === "sheet") {
     return (
       <motion.header
         dir={direction}
         // Visible in the server HTML: the entrance is CSS (header-enter), so the header never waits for hydration.
         initial={false}
-        animate={reduce ? { opacity: 1 } : { opacity: hidden ? 0 : 1, y: hidden ? "-130%" : "0%" }}
-        transition={{ duration: hidden ? 0.35 : 0.5, ease: EASE_OUT }}
+        animate={{ opacity: tucked ? 0 : 1, y: tucked ? "-130%" : "0%" }}
+        transition={{ duration: tucked ? 0.35 : 0.5, ease: EASE_OUT }}
         onFocusCapture={() => setFocusInside(true)}
         onBlurCapture={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusInside(false);
         }}
         className={cn(
-          "header-enter pointer-events-none z-50 w-full px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 sm:pt-4",
+          "header-enter pointer-events-none z-50 w-full pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-4",
           position === "fixed" && "fixed inset-x-0 top-0",
           position === "sticky" && "sticky top-0",
           position === "static" && "relative",
           className,
         )}
       >
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-auto absolute inset-x-0 bottom-2 top-0 overflow-hidden rounded-b-[1.75rem] bg-white shadow-[0_20px_44px_-32px_rgb(17_76_97/0.5)] transition-[translate,opacity] duration-500 ease-out-soft motion-reduce:transition-none md:rounded-b-[2.25rem]",
+            !raised && "pointer-events-none -translate-y-full opacity-0",
+          )}
+        >
+          {/* The gold thread: how far down the page the reader is. */}
+          <motion.span style={{ scaleX: reduce ? scrollYProgress : progress }} className="absolute inset-x-0 bottom-0 block h-0.5 origin-left bg-gold rtl:origin-right" />
+        </span>
         <div
           className={cn(
             HEADER_HEIGHT,
-            "pointer-events-auto relative mx-auto flex w-full items-center gap-2 rounded-full border px-3 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-out-soft motion-reduce:transition-none sm:gap-3 sm:px-4",
-            raised ? "max-w-[min(74rem,100%)] border-white/70 bg-white/80 shadow-float ring-1 ring-line/50 backdrop-blur-xl" : "max-w-page border-transparent bg-transparent",
+            "page-container pointer-events-auto relative flex items-center gap-2 transition-[translate] duration-500 ease-out-soft motion-reduce:transition-none sm:gap-3",
+            raised && "-translate-y-2.5 sm:-translate-y-3",
             innerClassName,
           )}
         >
           {children}
-          {/* Reading progress, drawn along the capsule's lower edge once it has condensed */}
-          <span
-            aria-hidden
-            className={cn("pointer-events-none absolute inset-x-8 -bottom-px h-px overflow-hidden transition-opacity duration-500", raised ? "opacity-100" : "opacity-0")}
-          >
-            <motion.span style={{ scaleX: reduce ? scrollYProgress : progress }} className="block h-full origin-left bg-[linear-gradient(90deg,var(--color-teal-500),var(--color-gold))] rtl:origin-right" />
-          </span>
         </div>
       </motion.header>
     );

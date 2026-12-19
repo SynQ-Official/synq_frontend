@@ -4,7 +4,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { LABEL } from "./typography";
 
-const ITEM = "inline-flex items-center gap-2.5 whitespace-nowrap px-6 text-[0.9375rem]  text-ink-soft sm:px-9";
+const ITEM = "inline-flex items-center gap-2.5 whitespace-nowrap text-[0.9375rem] text-ink-soft";
 
 type PartnerLogosProps = {
   hidden?: boolean;
@@ -30,14 +30,11 @@ export function PartnerStrip() {
   const { dictionary } = useLanguage();
   const home = dictionary.home;
   return (
-    <div role="group" aria-labelledby="partners-label" className="flex flex-col items-center gap-2.5 border-y border-line/80 bg-white/40 py-3.5 backdrop-blur-sm sm:flex-row sm:gap-0">
-      <p id="partners-label" className={cn(LABEL, "shrink-0 px-4 text-ink-soft sm:ps-8 lg:ps-12")}>
-        {home.partners}
+    <div role="group" aria-labelledby="partners-label" className="page-container flex w-full flex-wrap items-center justify-between gap-x-8 gap-y-1">
+      <p id="partners-label" className={cn(LABEL, "shrink-0 text-ink-soft")}>
+        {home.partnerBackedLabel}
       </p>
-      {/* The layout the ticker already used under reduced motion. */}
-      <div className="flex w-full min-w-0 flex-1 flex-wrap justify-center gap-3">
-        <PartnerLogos backedLabel={home.partnerBackedLabel} backedNames={home.partnerBackedNames} />
-      </div>
+      <PartnerLogos backedLabel={home.partners} backedNames={home.partnerBackedNames} />
     </div>
   );
 }

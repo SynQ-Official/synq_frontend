@@ -11,6 +11,8 @@ export const ROUTES = {
   /** The Terms of Use are the second document on /privacy; /terms redirects here (next.config.ts). */
   terms: "/privacy#terms",
   support: "/support",
+  /** Who builds SynQ: the founders and what the product stands for. */
+  about: "/about",
   /** Emergency numbers, static: the "Need help now" button's no-JavaScript target. */
   help: "/help",
   /** "I have a clinic invitation": how to open the e-mailed link, and what to do without one. */

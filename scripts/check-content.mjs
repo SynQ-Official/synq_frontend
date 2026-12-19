@@ -53,14 +53,16 @@ const COPY_RULES = [
  * Rules marked "public" apply to the public site only. Inside the care app and the parent safety plan "calm" names a
  * feature ("Calm corner") or is an instruction ("one calm adult speaks"), and "watch for" is guidance to a parent.
  */
-const PUBLIC = /^(app\/(?!dashboard|family|welcome)|components\/(home|agents|legal|support|tracks|layout|help|invite)\/|lib\/i18n\/(config|agents|homeStory|healthcare|team|tracks|trust|legal|help)\.ts|lib\/config\/|config\/|content\/)/;
+const PUBLIC = /^(app\/(?!dashboard|family|welcome)|components\/(home|agents|legal|support|conditions|layout|help|invite)\/|lib\/i18n\/(config|agents|assistants|homeStory|healthcare|team|conditions|trust|legal|help)\.ts|lib\/config\/|config\/|content\/)/;
 
 /** Exact-literal exceptions: [file suffix, literal]. Keep this list short; each entry is code, never copy. */
 const ALLOW = [
   // The header menu keeps its original name by the product owner's choice ("Companions", with Mira, Lumina, Clinician Workspace).
   ["lib/i18n/config.ts", "Companions"],
-  // A symptom of psychosis described in the person's own words on /tracks, not SynQ watching anyone.
-  ["lib/i18n/tracks.ts", "Strong beliefs, or a sense of being watched"],
+  // A symptom of psychosis described in the person's own words on the psychosis page, not SynQ watching anyone.
+  ["lib/i18n/conditions.ts", "Strong beliefs, or a sense of being watched"],
+  // Guidance on how to be with someone in a crisis, not a selling point.
+  ["lib/i18n/conditions.ts", "If someone is in danger, talks about suicide or about harming themselves or others, hears voices telling them to cause harm, or cannot look after themselves, contact emergency services immediately. Stay calm, listen, and do not argue about what they experience."],
 ];
 
 /** A literal that is code, not copy: one token (key, path, identifier) or a Tailwind class list. */

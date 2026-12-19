@@ -14,7 +14,9 @@ import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { notifySessionChange, useAuthSession } from "@/hooks/useAuthSession";
 import { authApi } from "@/lib/api/auth";
+import { CONDITION_PATHS } from "@/lib/config/conditions";
 import { ROUTES } from "@/lib/config/routes";
+import { splitLangPrefix } from "@/lib/i18n/routing";
 import { EASE_IN_OUT, EASE_OUT, fadeUp, stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { AgentAvatar } from "./AgentAvatar";
@@ -45,13 +47,13 @@ type MobileNavigationProps = {
 
 /**
  * Mobile & tablet navigation: a deep-teal sheet that unrolls from the top edge.
- * Agents first (the product), then large numbered destinations, then language and the visitor's own actions —
+ * Agents first (the product), then large destinations, then language and the visitor's own actions —
  * the way in when signed out, their space and sign-out when signed in.
  */
 export function MobileNavigation({ activeId, open, onOpenChange, className }: MobileNavigationProps) {
   const { dictionary, direction } = useLanguage();
   const reduce = useReducedMotion();
-  const pathname = usePathname();
+  const { path: pathname } = splitLangPrefix(usePathname());
   const { signedIn, name } = useAuthSession();
   const [leaving, setLeaving] = useState(false);
   const copy = dictionary.header;
@@ -77,7 +79,7 @@ export function MobileNavigation({ activeId, open, onOpenChange, className }: Mo
     };
   }, [open]);
 
-  const links = PRIMARY_LINKS.flatMap((link) => (link.href ? [{ ...link, href: link.href }] : []));
+  const links = PRIMARY_LINKS.filter((link) => link.id !== "product");
   const onSignIn = pathname === ROUTES.signIn;
   const onSignUp = pathname === ROUTES.signUp;
 
@@ -126,7 +128,7 @@ export function MobileNavigation({ activeId, open, onOpenChange, className }: Mo
                 {/* Mirrors the header row so the menu opens "in place". */}
                 <div className="pt-[env(safe-area-inset-top)]">
                   <div className="page-container flex h-16 items-center justify-between gap-3">
-                    <span className="inline-flex rounded-full bg-white px-3.5 py-1">
+                    <span className="inline-flex rounded-full bg-white p-1">
                       <BrandLogo size="sm" href={null} />
                     </span>
                     <Dialog.Close asChild>
@@ -183,8 +185,29 @@ export function MobileNavigation({ activeId, open, onOpenChange, className }: Mo
                   </ul>
 
                   <ul className="mt-8 border-t border-white/15">
-                    {links.map((link, index) => {
+                    {links.map((link) => {
                       const active = link.id === activeId;
+                      // The care paths have no page of their own: the heading, then one link per condition.
+                      if (!link.href)
+                        return (
+                          <motion.li key={link.id} variants={fadeUp(0, 14)} className="border-b border-white/15 pb-5 pt-5">
+                            <p className={cn(SERIF, "text-[clamp(1.875rem,7vw,2.75rem)] font-light leading-tight tracking-[-0.025em] rtl:tracking-normal", active && "text-gold-300")}>{copy.links[link.id]}</p>
+                            <ul className="mt-4 flex flex-wrap gap-2">
+                              {CONDITION_PATHS.map((href, position) => (
+                                <li key={href}>
+                                  <Link
+                                    href={href}
+                                    onClick={close}
+                                    aria-current={pathname === href ? "page" : undefined}
+                                    className="inline-flex min-h-11 items-center rounded-full border border-white/25 px-4 text-[0.9375rem] text-white transition-colors duration-300 hover:bg-white/10 aria-[current=page]:border-gold-300 aria-[current=page]:text-gold-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+                                  >
+                                    {copy.conditions[position]}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </motion.li>
+                        );
                       return (
                         <motion.li key={link.id} variants={fadeUp(0, 14)}>
                           <Link
@@ -193,14 +216,11 @@ export function MobileNavigation({ activeId, open, onOpenChange, className }: Mo
                             aria-current={active ? "page" : undefined}
                             className="group flex min-h-[4.5rem] items-center gap-5 border-b border-white/15 py-3 outline-none focus-visible:bg-white/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-300"
                           >
-                            <span className="w-7 shrink-0 text-[0.8125rem] font-medium tabular-nums text-gold-300" aria-hidden>
-                              {String(index + 1).padStart(2, "0")}
-                            </span>
                             <span
                               className={cn(
                                 SERIF,
                                 "min-w-0 flex-1 text-[clamp(1.875rem,7vw,2.75rem)] font-light leading-tight tracking-[-0.025em] rtl:tracking-normal",
-                                active && "text-white",
+                                active && "text-gold-300",
                               )}
                             >
                               {copy.links[link.id]}

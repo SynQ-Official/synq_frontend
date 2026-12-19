@@ -6,6 +6,8 @@ export const SERIF = "font-[family-name:var(--font-home-serif)] rtl:font-sans";
 
 /** Hero headline. */
 export const DISPLAY_XL = `${SERIF} text-[clamp(3rem,7vw+0.5rem,7rem)] font-light leading-[0.98] tracking-[-0.04em] rtl:tracking-normal`;
+/** Page-opening h1 on the public pages other than home (MiraHero, LuminaHero, PsyHero, TracksHero): one size for all of them. */
+export const DISPLAY_PAGE = `${SERIF} text-[clamp(2.5rem,3.4vw+1rem,4.5rem)] font-light leading-[1.02] tracking-[-0.035em] rtl:tracking-normal`;
 /** Section headline. */
 export const DISPLAY_L = `${SERIF} text-[clamp(2.5rem,4.6vw+0.75rem,5rem)] font-light leading-[1.03] tracking-[-0.035em] rtl:tracking-normal`;
 /** Panel / statement headline. */

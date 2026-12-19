@@ -7,7 +7,7 @@ import { HeaderShell } from "./HeaderShell";
 import { MarketingHeader } from "./MarketingHeader";
 
 /**
- * One header system. Public, support and auth pages all wear the same capsule (it adapts to the
+ * One header system. Public, support and auth pages all wear the same sheet (it adapts to the
  * visitor and the page); only the orientation chat has its own application chrome.
  */
 type SiteHeaderProps =
@@ -26,9 +26,9 @@ export function SiteHeader(props: SiteHeaderProps) {
 
     case "app":
       return (
-        // Application chrome: the same floating capsule as the public header, held in its condensed state
+        // Application chrome: the same sheet as the public header, always down
         // and aligned to the chat's width.
-        <HeaderShell position={props.position ?? "sticky"} surface="capsule" solid innerClassName="max-w-chat grid grid-cols-[auto_1fr_auto]">
+        <HeaderShell position={props.position ?? "sticky"} surface="sheet" solid innerClassName="max-w-chat grid grid-cols-[auto_1fr_auto]">
           <BrandLogo size="md" />
           <div className="flex min-w-0 justify-center">{props.center}</div>
           <div className="flex items-center gap-1 sm:gap-1.5">

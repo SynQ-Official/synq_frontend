@@ -1,3 +1,4 @@
+import { CONDITION_PATHS } from "@/lib/config/conditions";
 import { ROUTES } from "@/lib/config/routes";
 
 export type AgentId = "mira" | "lumina" | "psy";
@@ -81,10 +82,10 @@ export const AGENTS: ReadonlyArray<{
   },
 ];
 
-/** Top-level destinations. `product` opens the Mira / Lumina / Clinical Hub list; the others are plain links. */
+/** Top-level destinations. `product` opens the Mira / Lumina / Clinical Hub list and `tracks` the three conditions; the others are plain links. */
 export const PRIMARY_LINKS = [
   { id: "product", href: null },
-  { id: "tracks", href: ROUTES.tracks },
+  { id: "tracks", href: null },
   { id: "trust", href: ROUTES.privacy },
   { id: "support", href: ROUTES.support },
 ] as const;
@@ -98,5 +99,6 @@ export function isActivePath(pathname: string, href: string) {
 /** The primary destination the path belongs to: a plain link, or "product" on any agent page (the orientation chat is Mira's own space). */
 export function activeLinkId(pathname: string): PrimaryLinkId | null {
   if (isActivePath(pathname, ROUTES.orientation) || AGENTS.some((agent) => isActivePath(pathname, agent.href))) return "product";
+  if (CONDITION_PATHS.includes(pathname)) return "tracks";
   return PRIMARY_LINKS.find((link) => link.href && isActivePath(pathname, link.href))?.id ?? null;
 }

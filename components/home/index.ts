@@ -1,4 +1,4 @@
-export { CTASection } from "./CTASection";
+export { FaqSection } from "./FaqSection";
 export { HealthcareSection } from "./HealthcareSection";
 export { HowSection } from "./HowSection";
 export { WhatSection } from "./WhatSection";
