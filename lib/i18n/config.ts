@@ -559,7 +559,6 @@ const baseCopy = {
       messagePlaceholder: "Write your message…",
       send: "Send message",
       success: "Your e-mail app is opening with your message. Send it from there.",
-      sendPending: "Support e-mail address",
       topicLabel: "What is it about?",
       topics: ["Account & sign-in", "Using Mira or Lumina", "Privacy & sharing with my clinician", "Something else"],
       channels: [
@@ -1066,7 +1065,6 @@ const arabicCopy = {
     messagePlaceholder: "اكتب رسالتك…",
     send: "إرسال الرسالة",
     success: "يفتح تطبيق البريد الآن برسالتك. أرسلها من هناك.",
-    sendPending: "عنوان بريد الدعم",
     topicLabel: "ما موضوع رسالتك؟",
     topics: ["الحساب وتسجيل الدخول", "استخدام ميرا أو لومينا", "الخصوصية والمشاركة مع مختصي", "أمر آخر"],
     channels: [
