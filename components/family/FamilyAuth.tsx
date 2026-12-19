@@ -9,8 +9,11 @@ import { errorKind } from "@/lib/family/logic";
 import { familyRegister } from "@/lib/family/session";
 import { AUTH_CARD, AUTH_TITLE } from "@/components/auth/AuthLayout";
 import { PasswordChecklist, passwordMeetsPolicy, passwordTooLong } from "@/components/auth/PasswordChecklist";
+import { FormField, IconInput } from "@/components/shared/FormField";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { inputClass, Notice, PrimaryButton, useFamilyCopy } from "./ui";
+import { Lock, Mail, Phone, UserRound } from "lucide-react";
+import { Notice, useFamilyCopy } from "./ui";
 
 /**
  * Parent registration. Signing in is not here: the one canonical sign-in page is `/auth/signin?role=parent`
@@ -45,30 +48,39 @@ export function FamilyAuth() {
 
   return (
     // The same card and display title as the patient sign-in: one auth system, two account types.
-    <div className={cn(AUTH_CARD, "rounded-[var(--radius-card)] shadow-none")}>
+    <div className={AUTH_CARD}>
       <h1 className={cn(AUTH_TITLE, "text-balance")}>{t.auth.registerTitle}</h1>
-      <p className="mt-3 text-base leading-7 text-ink-soft">{t.auth.registerLead}</p>
+      <p className="mt-4 text-[1rem] leading-7 text-ink-soft">{t.auth.registerLead}</p>
       <div className="mt-7">
         <form onSubmit={submit} className="space-y-5" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-medium">{t.auth.firstName}<input required className={inputClass} value={form.firstName} onChange={set("firstName")} autoComplete="given-name" /></label>
-            <label className="block text-sm font-medium">{t.auth.lastName}<input required className={inputClass} value={form.lastName} onChange={set("lastName")} autoComplete="family-name" /></label>
+            <FormField id="family-first-name" label={t.auth.firstName}>
+              <IconInput id="family-first-name" icon={UserRound} required autoComplete="given-name" value={form.firstName} onChange={set("firstName")} />
+            </FormField>
+            <FormField id="family-last-name" label={t.auth.lastName}>
+              <IconInput id="family-last-name" icon={UserRound} required autoComplete="family-name" value={form.lastName} onChange={set("lastName")} />
+            </FormField>
           </div>
-          <label className="block text-sm font-medium">{t.auth.email}<input type="email" required dir="ltr" className={inputClass} value={form.email} onChange={set("email")} autoComplete="email" /></label>
-          <div className="block text-sm font-medium">
-            <label htmlFor="family-register-password">{t.auth.password}</label>
-            <input id="family-register-password" type="password" required dir="ltr" className={inputClass} value={form.password} onChange={set("password")} autoComplete="new-password" aria-describedby="family-register-password-rules" />
+          <FormField id="family-email" label={t.auth.email}>
+              <IconInput id="family-email" icon={Mail} type="email" inputMode="email" required dir="ltr" autoComplete="email" value={form.email} onChange={set("email")} />
+            </FormField>
+          <div>
+            <FormField id="family-register-password" label={t.auth.password}>
+              <IconInput id="family-register-password" icon={Lock} type="password" required dir="ltr" autoComplete="new-password" aria-describedby="family-register-password-rules" value={form.password} onChange={set("password")} />
+            </FormField>
             <PasswordChecklist id="family-register-password-rules" value={form.password} copy={t.auth.passwordRules} />
           </div>
-          <label className="block text-sm font-medium">{t.auth.phone}<input type="tel" dir="ltr" className={inputClass} value={form.phone} onChange={set("phone")} autoComplete="tel" /></label>
-          <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-1 size-4" checked={form.terms} onChange={set("terms")} /> {t.auth.terms}
+          <FormField id="family-phone" label={t.auth.phone}>
+              <IconInput id="family-phone" icon={Phone} type="tel" dir="ltr" autoComplete="tel" value={form.phone} onChange={set("phone")} />
+            </FormField>
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.9375rem] leading-6 text-ink-soft">
+            <input type="checkbox" className="mt-1 size-[1.125rem] shrink-0 accent-teal-700" checked={form.terms} onChange={set("terms")} /> {t.auth.terms}
           </label>
           {error && <Notice kind="error">{error}</Notice>}
-          <PrimaryButton type="submit" disabled={busy} className="w-full">{t.auth.submitRegister}</PrimaryButton>
+          <Button type="submit" variant="auth" size="lg" disabled={busy} aria-busy={busy} className="min-h-14">{t.auth.submitRegister}</Button>
         </form>
       </div>
-      <div className="mt-6 flex flex-col gap-1 border-t border-line pt-5 text-sm">
+      <div className="mt-6 flex flex-col gap-1 border-t border-line-strong pt-5 text-[0.9375rem]">
         <Link className="inline-flex min-h-11 items-center text-teal-700 underline-offset-4 hover:underline" href={signInHref("parent", params.get("redirect"))}>{t.auth.toSignIn}</Link>
         <Link className="inline-flex min-h-11 items-center text-ink-muted underline-offset-4 hover:underline" href={signInHref("patient")}>{t.auth.patientLink}</Link>
       </div>

@@ -13,7 +13,9 @@ export type RegisterInput = {
   phone?: string;
   lang?: "en" | "ar";
   /** Version of the consent text accepted at signup; the API stores it with the account. */
-  consentVersion?: string;
+  consentVersion: string;
+  /** Version of the Terms of Use and Privacy Policy accepted at signup; the API stores it as a patient-terms consent. */
+  termsVersion: string;
   /** "YYYY-MM-DD". The API refuses anyone under 18 (UNDER_18) and an impossible date (INVALID_BIRTH_DATE). */
   birthDate: string;
   /** ISO 3166-1 alpha-2, uppercase. */
@@ -39,6 +41,8 @@ export type AcceptInvitationInput = {
   confirmPassword: string;
   phone?: string;
   lang?: "en" | "ar";
+  /** Version of the Terms of Use and Privacy Policy the patient accepted (stored as a patient-terms consent). */
+  termsVersion: string;
   /** Only when the patient ticked the orientation consent; it can also be given later, in Mira. */
   consentVersion?: string;
 };
@@ -182,12 +186,13 @@ export const authApi = {
    * Trades the held proof and the patient's own new password for a real session (single use). A refusal that says the
    * proof is spent or expired (401) drops it; a rejected password (400) keeps it so the patient can try another.
    */
-  async completePasswordChange(password: string, confirmPassword: string): Promise<"signed_in" | "two_factor_required"> {
+  async completePasswordChange(password: string, confirmPassword: string, termsVersion: string): Promise<"signed_in" | "two_factor_required"> {
     if (!hasPendingPasswordChange() || !passwordChange) throw new ApiError("Your sign-in expired. Please sign in again.", 401, "PASSWORD_CHANGE_EXPIRED");
     const { token } = passwordChange;
     let res: LoginResponse;
     try {
-      res = await session("change-password", { password_change_token: token, password, confirmPassword }, loginResponseSchema);
+      // The terms are accepted at this first sign-in: the API records them with the new password.
+      res = await session("change-password", { password_change_token: token, password, confirmPassword, termsVersion }, loginResponseSchema);
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) passwordChange = null;
       throw error;

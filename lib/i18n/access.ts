@@ -1,4 +1,4 @@
-import type { Lang } from "@/lib/i18n/config";
+import type { SiteLang } from "@/lib/i18n/config";
 
 /**
  * Copy for /invite (opening a clinician's invitation, or joining without one) and /clinic-access (a clinician applies;
@@ -37,7 +37,7 @@ export type AccessCopy = {
     form: {
       labels: Record<"fullName" | "email" | "clinicName" | "country" | "phone" | "message", string>;
       countryPlaceholder: string;
-      countries: Record<"AE" | "TN", string>;
+      countries: Record<"TN", string>;
       errors: Record<"fullName" | "email" | "clinicName" | "country" | "phone", string>;
       submit: string;
       sending: string;
@@ -90,10 +90,10 @@ const en: AccessCopy = {
   },
   clinic: {
     seoTitle: "Apply as a clinician: ADHD and bipolar follow-up",
-    seoDescription: "Licensed clinicians in the UAE and Tunisia can apply to use SynQ with their patients. The SynQ team reviews every application and replies by e-mail.",
+    seoDescription: "Licensed clinicians in Tunisia can apply to use SynQ with their patients. The SynQ team reviews every application and replies by e-mail.",
     eyebrow: "For clinicians",
     title: "Apply as a clinician",
-    body: "For licensed clinicians and clinics in the UAE and Tunisia. Send us your details and the SynQ team will reply by e-mail. Every licence is verified before a clinician can see patients.",
+    body: "For licensed clinicians and clinics in Tunisia. Send us your details and the SynQ team will reply by e-mail. Every licence is verified before a clinician can see patients.",
     noPatientData: "Please don't include any patient information.",
     opensNewTab: "(opens in a new tab)",
     signUp: "Create your clinician account",
@@ -107,7 +107,7 @@ const en: AccessCopy = {
         message: "Message (optional)",
       },
       countryPlaceholder: "Choose a country",
-      countries: { AE: "United Arab Emirates", TN: "Tunisia" },
+      countries: { TN: "Tunisia" },
       errors: {
         fullName: "Enter your full name.",
         email: "Enter a valid e-mail address.",
@@ -131,9 +131,9 @@ const en: AccessCopy = {
       eyebrow: "For clinicians",
       titleA: "Follow patients",
       titleB: "between visits.",
-      body: "Clinical Hub, for licensed clinicians: patients choose you, you accept who you can follow, and you see only what each one chose to share, plus safety alerts with the evidence behind them.",
+      body: "Clinician Hub, for licensed clinicians: patients choose you, you accept who you can follow, and you see only what each one chose to share, plus safety alerts with the evidence behind them.",
       points: ["Every application reviewed by the SynQ team", "Shared data only, plus safety alerts", "SynQ never diagnoses: you decide"],
-      quote: "No account opens in Clinical Hub before the SynQ team has reviewed it.",
+      quote: "No account opens in Clinician Hub before the SynQ team has reviewed it.",
     },
   },
 };
@@ -174,10 +174,10 @@ const ar: AccessCopy = {
   },
   clinic: {
     seoTitle: "طلب انضمام المختصين: متابعة فرط الحركة وثنائي القطب",
-    seoDescription: "يمكن للمختصين المرخّصين في الإمارات وتونس التقدّم لاستخدام SynQ مع مرضاهم. يراجع فريق SynQ كل طلب ويرد بالبريد الإلكتروني.",
+    seoDescription: "يمكن للمختصين المرخّصين في تونس التقدّم لاستخدام SynQ مع مرضاهم. يراجع فريق SynQ كل طلب ويرد بالبريد الإلكتروني.",
     eyebrow: "للمختصين",
     title: "قدّم طلب انضمام كمختص",
-    body: "للمختصين المرخّصين والعيادات في الإمارات وتونس. أرسل بياناتك وسيرد عليك فريق SynQ بالبريد الإلكتروني. يُتحقق من كل ترخيص قبل أن يتمكن المختص من رؤية المرضى.",
+    body: "للمختصين المرخّصين والعيادات في تونس. أرسل بياناتك وسيرد عليك فريق SynQ بالبريد الإلكتروني. يُتحقق من كل ترخيص قبل أن يتمكن المختص من رؤية المرضى.",
     noPatientData: "يرجى عدم ذكر أي معلومات عن المرضى.",
     opensNewTab: "(يُفتح في نافذة جديدة)",
     signUp: "أنشئ حساب المختص",
@@ -191,7 +191,7 @@ const ar: AccessCopy = {
         message: "رسالة (اختياري)",
       },
       countryPlaceholder: "اختر البلد",
-      countries: { AE: "الإمارات العربية المتحدة", TN: "تونس" },
+      countries: { TN: "تونس" },
       errors: {
         fullName: "أدخل اسمك الكامل.",
         email: "أدخل عنوان بريد إلكتروني صحيحاً.",
@@ -215,11 +215,95 @@ const ar: AccessCopy = {
       eyebrow: "للمختصين",
       titleA: "تابع مرضاك",
       titleB: "بين الزيارات.",
-      body: "المركز السريري للمختصين المرخّصين: يختارك المرضى، وتقبل من تستطيع متابعته، ولا ترى إلا ما اختار كل منهم مشاركته، مع تنبيهات السلامة وأدلتها.",
+      body: "فضاء الأخصائيين للمختصين المرخّصين: يختارك المرضى، وتقبل من تستطيع متابعته، ولا ترى إلا ما اختار كل منهم مشاركته، مع تنبيهات السلامة وأدلتها.",
       points: ["كل طلب يراجعه فريق SynQ", "البيانات المُشارَكة فقط، مع تنبيهات السلامة", "لا تشخّص SynQ أبداً: القرار لك"],
-      quote: "لا يُفتح أي حساب في المركز السريري قبل أن يراجعه فريق SynQ.",
+      quote: "لا يُفتح أي حساب في فضاء الأخصائيين قبل أن يراجعه فريق SynQ.",
     },
   },
 };
 
-export const accessCopy: Record<Lang, AccessCopy> = { en, ar };
+const fr: AccessCopy = {
+  invite: {
+    seoTitle: "Rejoindre SynQ avec l'invitation de votre clinique",
+    seoDescription: "Les patients rejoignent SynQ par leur clinique. Ouvrez l'e-mail d'invitation de votre clinique, ou découvrez comment en parler à votre clinicien.",
+    eyebrow: "Invitation de la clinique",
+    title: "Ouvrez l'invitation de votre clinique",
+    body: "Votre clinique envoie l'invitation par e-mail. Ouvrez le lien de cet e-mail pour créer votre compte privé. Le lien fonctionne une seule fois, pour votre adresse uniquement.",
+    pasteLabel: "Ou collez le lien reçu par e-mail",
+    pastePlaceholder: "https://…/invitation?token=…",
+    pasteHint: "Rien n'est envoyé avant que vous continuiez. Le lien de votre clinique est vérifié sur la page suivante.",
+    pasteSubmit: "Continuer",
+    pasteError: "Ce lien ne ressemble pas à une invitation SynQ. Copiez le lien complet depuis l'e-mail.",
+    signedUp: "Déjà inscrit ?",
+    signIn: "Se connecter",
+    none: {
+      title: "Pas encore d'invitation ?",
+      body: "SynQ fonctionne avec les cliniques. Demandez à votre clinicien si sa clinique le propose. Vous pouvez lui envoyer ce message.",
+      messageLabel: "Message pour votre clinicien",
+      message: "Bonjour. Je souhaiterais utiliser SynQ entre nos rendez-vous. La clinique le propose-t-elle ? Si oui, pourriez-vous m'envoyer une invitation ? Merci.",
+      copy: "Copier le message",
+      copied: "Copié",
+    },
+    parents: {
+      title: "Vous êtes parent ?",
+      body: "Les parents ont leur propre compte, distinct de celui de leur adolescent. Le clinicien de votre adolescent approuve le lien entre vous.",
+      link: "Espace parents",
+    },
+    adults: {
+      title: "Pas d'invitation ? Vous n'en avez pas besoin.",
+      body: "Les adultes peuvent créer leur propre compte et commencer tout de suite avec Mira. Reliez un clinicien plus tard, quand vous le souhaitez.",
+      link: "Créer votre compte",
+    },
+    clinicians: { title: "Vous êtes clinicien ?", link: "Demander l'accès" },
+  },
+  clinic: {
+    seoTitle: "Candidature clinicien : suivi du TDAH et du bipolaire",
+    seoDescription: "Les cliniciens habilités en Tunisie peuvent demander à utiliser SynQ avec leurs patients. L'équipe SynQ examine chaque candidature et répond par e-mail.",
+    eyebrow: "Pour les cliniciens",
+    title: "Candidater comme clinicien",
+    body: "Pour les cliniciens et cliniques habilités en Tunisie. Envoyez-nous vos coordonnées, l'équipe SynQ vous répondra par e-mail. Chaque licence est vérifiée avant qu'un clinicien puisse voir des patients.",
+    noPatientData: "N'indiquez aucune information sur un patient.",
+    opensNewTab: "(s'ouvre dans un nouvel onglet)",
+    signUp: "Créer votre compte clinicien",
+    form: {
+      labels: {
+        fullName: "Nom complet",
+        email: "E-mail professionnel",
+        clinicName: "Clinique ou cabinet",
+        country: "Pays",
+        phone: "Téléphone (facultatif)",
+        message: "Message (facultatif)",
+      },
+      countryPlaceholder: "Choisissez un pays",
+      countries: { TN: "Tunisie" },
+      errors: {
+        fullName: "Saisissez votre nom complet.",
+        email: "Saisissez une adresse e-mail valide.",
+        clinicName: "Saisissez le nom de votre clinique ou cabinet.",
+        country: "Choisissez un pays.",
+        phone: "Saisissez un numéro valide, ou laissez le champ vide.",
+      },
+      submit: "Envoyer ma demande",
+      sending: "Envoi…",
+      privacy: "Nous utilisons ces informations uniquement pour examiner votre demande et vous répondre.",
+      privacyLink: "Politique de confidentialité",
+      sentTitle: "Votre demande est entre les mains de l'équipe SynQ",
+      sentBody: "Nous répondrons à",
+      failures: {
+        rateLimited: "Trop de demandes depuis cette connexion. Patientez quelques minutes puis réessayez.",
+        rejected: "Certaines informations n'ont pas été acceptées. Vérifiez les champs et réessayez.",
+        unavailable: "Nous n'avons pas pu confirmer l'envoi de votre demande. Vérifiez votre connexion et réessayez.",
+      },
+    },
+    brand: {
+      eyebrow: "Pour les cliniciens",
+      titleA: "Suivez vos patients",
+      titleB: "entre les visites.",
+      body: "Un espace pour les cliniciens habilités : les patients vous choisissent, vous acceptez ceux que vous suivez, et vous ne voyez que ce que chacun a choisi de partager, avec les alertes de sécurité et leurs preuves.",
+      points: ["Chaque candidature examinée par l'équipe SynQ", "Uniquement les données partagées, plus les alertes de sécurité", "SynQ ne pose jamais de diagnostic : vous décidez"],
+      quote: "Aucun compte clinicien ne s'ouvre avant que l'équipe SynQ l'ait examiné.",
+    },
+  },
+};
+
+export const accessCopy: Record<SiteLang, AccessCopy> = { en, ar, fr };

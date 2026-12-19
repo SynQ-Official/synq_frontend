@@ -15,9 +15,10 @@ import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------- data
 export function useFamilyCopy(): { t: FamilyCopy; lang: "en" | "ar"; dir: "ltr" | "rtl" } {
-  const { language, direction } = useLanguage();
+  const { language, siteLanguage, direction } = useLanguage();
   const lang = language === "ar" ? "ar" : "en";
-  return { t: familyCopy[lang], lang, dir: direction === "rtl" ? "rtl" : "ltr" };
+  // French exists for the public registration page only (siteLanguage is French only there); the signed-in portal follows `lang`.
+  return { t: familyCopy[siteLanguage], lang, dir: direction === "rtl" ? "rtl" : "ltr" };
 }
 
 /** Load once (and again on `reload`), with the error kept. Small on purpose: every screen reads fresh server state. */

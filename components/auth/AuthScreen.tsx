@@ -25,7 +25,7 @@ import { LocaleLink as Link } from "@/components/shared/LocaleLink";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { ROUTES } from "@/lib/config/routes";
-import { CONSENT_VERSION } from "@/lib/patient/consent";
+import { CONSENT_VERSION, TERMS_VERSION } from "@/lib/patient/consent";
 import { LinkedText } from "@/components/legal/LegalLinks";
 import { accountAccessCopy } from "@/lib/i18n/accountAccess";
 import { LEGAL } from "@/config/legal";
@@ -271,7 +271,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
           cancelAdultConsent();
           cancelTwoFactor();
           if (isSignUp) {
-            await authApi.register({ nickname, email, phone: e164 ?? undefined, password: values.password, lang: language, consentVersion: CONSENT_VERSION, birthDate, country });
+            await authApi.register({ nickname, email, phone: e164 ?? undefined, password: values.password, lang: language, consentVersion: CONSENT_VERSION, termsVersion: TERMS_VERSION, birthDate, country });
           } else {
             const outcome = await authApi.login(email, values.password);
             if (outcome === "password_change_required") {
@@ -740,7 +740,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
             size="lg"
             disabled={isPending || checking}
             aria-busy={isPending}
-            className="group min-h-14 hover:shadow-[0_18px_36px_-14px_rgb(17_76_97/0.65)]"
+            className="group min-h-14"
           >
             {isPending ? (
               <>
@@ -763,7 +763,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
       </motion.form>}
 
       {/* ── SWITCH + LEGAL ───────────────────────────────────────────── */}
-      <footer className="mt-7 border-t border-line pt-6 text-center">
+      <footer className="mt-8 border-t border-line-strong pt-6">
         {role !== null && (
           <p className="text-[0.9375rem] text-ink-soft">
             {isParent ? roleCopy.parentNoAccount : switchPrompt}{" "}
@@ -778,7 +778,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
             <Link href={FAMILY_REGISTER} className={LINK_CLASS}>{roleCopy.signUpParentLink}</Link>
           </p>
         )}
-        <p className="mx-auto mt-3 max-w-xs text-[0.8125rem] leading-5 text-ink-soft">{auth.legal}</p>
+        <p className="mt-3 max-w-[52ch] text-[0.875rem] leading-6 text-ink-soft">{auth.legal}</p>
       </footer>
     </motion.section>
   );

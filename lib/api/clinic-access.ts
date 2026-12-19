@@ -5,7 +5,7 @@ export type ClinicAccessInput = {
   fullName: string;
   email: string;
   clinicName: string;
-  country: "" | "AE" | "TN";
+  country: "" | "TN";
   phone: string;
   message: string;
 };

@@ -78,21 +78,21 @@ describe("mandatory password change", () => {
   it("trades the proof and the new password for a session, once", async () => {
     await holdProof();
     fetchMock.mockResolvedValueOnce(reply(session));
-    await authApi.completePasswordChange("My-new-pass-1!", "My-new-pass-1!");
+    await authApi.completePasswordChange("My-new-pass-1!", "My-new-pass-1!", "2026-12");
 
     expect(fetchMock.mock.calls[0][0]).toBe("/api/session/change-password");
-    expect(bodyOf(0)).toEqual({ password_change_token: "proof-1", password: "My-new-pass-1!", confirmPassword: "My-new-pass-1!" });
+    expect(bodyOf(0)).toEqual({ password_change_token: "proof-1", password: "My-new-pass-1!", confirmPassword: "My-new-pass-1!", termsVersion: "2026-12" });
     expect(isAuthenticated()).toBe(true);
     expect(hasPendingPasswordChange()).toBe(false);
 
     // Single use: a second attempt never reaches the network.
-    const again = await authApi.completePasswordChange("Another-pass-1!", "Another-pass-1!").catch((reason) => reason);
+    const again = await authApi.completePasswordChange("Another-pass-1!", "Another-pass-1!", "2026-12").catch((reason) => reason);
     expect(again).toMatchObject({ status: 401, code: "PASSWORD_CHANGE_EXPIRED" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("without a proof (a reload, a direct visit) sends nothing and says to sign in again", async () => {
-    const error = await authApi.completePasswordChange("My-new-pass-1!", "My-new-pass-1!").catch((reason) => reason);
+    const error = await authApi.completePasswordChange("My-new-pass-1!", "My-new-pass-1!", "2026-12").catch((reason) => reason);
     expect(error).toMatchObject({ status: 401, code: "PASSWORD_CHANGE_EXPIRED" });
     expect(fetchMock).not.toHaveBeenCalled();
     expect(isAuthenticated()).toBe(false);
@@ -101,7 +101,7 @@ describe("mandatory password change", () => {
   it("keeps the proof when the API rejects the PASSWORD (400), so another one can be tried", async () => {
     await holdProof();
     fetchMock.mockResolvedValueOnce(reply({ message: "must differ from the temporary password" }, 400));
-    await expect(authApi.completePasswordChange("Temp-pass-1", "Temp-pass-1")).rejects.toMatchObject({ status: 400 });
+    await expect(authApi.completePasswordChange("Temp-pass-1", "Temp-pass-1", "2026-12")).rejects.toMatchObject({ status: 400 });
     expect(hasPendingPasswordChange()).toBe(true);
     expect(isAuthenticated()).toBe(false);
   });
@@ -109,7 +109,7 @@ describe("mandatory password change", () => {
   it("drops the proof when the API says it is spent or expired (401)", async () => {
     await holdProof();
     fetchMock.mockResolvedValueOnce(reply({ message: "Invalid or expired" }, 401));
-    await expect(authApi.completePasswordChange("My-new-pass-1!", "My-new-pass-1!")).rejects.toMatchObject({ status: 401 });
+    await expect(authApi.completePasswordChange("My-new-pass-1!", "My-new-pass-1!", "2026-12")).rejects.toMatchObject({ status: 401 });
     expect(hasPendingPasswordChange()).toBe(false);
     expect(isAuthenticated()).toBe(false);
   });
@@ -130,7 +130,7 @@ describe("mandatory password change", () => {
 });
 
 describe("invitation acceptance", () => {
-  const input = { token: "t".repeat(43), email: "ana@example.com", nickname: "Ana", birthDate: "1990-05-17", password: "My-new-pass-1!", confirmPassword: "My-new-pass-1!", lang: "en" as const };
+  const input = { token: "t".repeat(43), email: "ana@example.com", nickname: "Ana", birthDate: "1990-05-17", password: "My-new-pass-1!", confirmPassword: "My-new-pass-1!", lang: "en" as const, termsVersion: "2026-12" };
 
   it("creates the session and says where the patient goes next", async () => {
     fetchMock.mockResolvedValueOnce(reply({ ...session, assignmentId: "a1", next: "TRACK" }));
@@ -160,5 +160,14 @@ describe("invitation acceptance", () => {
       await expect(authApi.acceptInvitation(input)).rejects.toMatchObject({ status, code });
       expect(isAuthenticated()).toBe(false);
     }
+  });
+});
+
+describe("sign-up", () => {
+  it("sends the consent version and the terms version with the account", async () => {
+    fetchMock.mockResolvedValueOnce(reply(session));
+    await authApi.register({ email: "ana@example.com", password: "My-new-pass-1!", nickname: "Ana", birthDate: "1990-05-17", country: "TN", consentVersion: "2026-10", termsVersion: "2026-12" });
+    expect(bodyOf(0)).toMatchObject({ consentVersion: "2026-10" });
+    expect(bodyOf(0).termsVersion).toBeTruthy();
   });
 });

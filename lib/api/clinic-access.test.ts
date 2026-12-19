@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { clinicAccessApi, invalidClinicAccessFields, type ClinicAccessInput } from "./clinic-access";
 
-const valid: ClinicAccessInput = { fullName: "Dr Test", email: "doctor@example.com", clinicName: "Test Clinic", country: "AE", phone: "", message: "" };
+const valid: ClinicAccessInput = { fullName: "Dr Test", email: "doctor@example.com", clinicName: "Test Clinic", country: "TN", phone: "", message: "" };
 
 afterEach(() => vi.unstubAllGlobals());
 

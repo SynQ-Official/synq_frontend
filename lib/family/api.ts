@@ -214,7 +214,7 @@ export const familyApi = {
   resendVerification: () => familyRequest<unknown>("POST", "/parent/auth/verify-email/resend", {}),
 
   children: () => familyRequest<One<ChildLink[]>>("GET", "/parent/children"),
-  addChild: (input: { firstName: string; birthDate: string; relationship: Relationship; isLegalRepresentative: boolean; verificationNote?: string }) =>
+  addChild: (input: { firstName: string; birthDate: string; relationship: Relationship; isLegalRepresentative: boolean; verificationNote?: string; termsVersion: string }) =>
     familyRequest<One<ChildLink>>("POST", "/parent/children", input),
   updateChild: (id: string, input: Partial<{ firstName: string; birthDate: string; relationship: Relationship; isLegalRepresentative: boolean; verificationNote: string }>) =>
     familyRequest<One<ChildLink>>("PATCH", child(id), input),

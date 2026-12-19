@@ -18,7 +18,7 @@ import {
 import { ApiError } from "@/lib/api/client";
 import { PSY_APP_URL, ROUTES } from "@/lib/config/routes";
 import { accessCopy } from "@/lib/i18n/access";
-import { Building2, CircleCheck, ExternalLink, Mail, Phone, ShieldAlert, Stethoscope, UserRound } from "lucide-react";
+import { Building2, CircleCheck, ExternalLink, Mail, Phone, ShieldAlert, UserRound } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 const EMPTY: ClinicAccessInput = { fullName: "", email: "", clinicName: "", country: "", phone: "", message: "" };
@@ -37,7 +37,7 @@ const id = (field: ClinicAccessField) => `clinic-${field}`;
  * clinician app's address is configured (NEXT_PUBLIC_PSY_URL), a link to its sign-up is offered as well.
  */
 export function ClinicAccessScreen() {
-  const { language, direction } = useLanguage();
+  const { language: appLanguage, siteLanguage: language, direction } = useLanguage();
   const copy = accessCopy[language].clinic;
   const form = copy.form;
   const signUpHref = PSY_APP_URL ? `${PSY_APP_URL}/signup` : null;
@@ -68,7 +68,7 @@ export function ClinicAccessScreen() {
     if (wrong.length) return document.getElementById(id(wrong[0]))?.focus();
     setPending(true);
     try {
-      await clinicAccessApi.send(values, language === "ar" ? "AR" : "EN");
+      await clinicAccessApi.send(values, appLanguage === "ar" ? "AR" : "EN");
       setSent(true);
     } catch (caught) {
       const status = caught instanceof ApiError ? caught.status : 0;
@@ -79,14 +79,7 @@ export function ClinicAccessScreen() {
   }
 
   return (
-    <Card
-      icon={
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-          <Stethoscope className="size-5" strokeWidth={1.5} aria-hidden />
-        </span>
-      }
-      title={copy.title}
-    >
+    <Card title={copy.title}>
       {sent ? (
         <div ref={sentRef} tabIndex={-1} role="status" className="flex items-start gap-3 rounded-xl border border-sage-100 bg-sage-50 px-4 py-4 outline-none">
           <CircleCheck className="mt-0.5 size-5 shrink-0 text-sage-700" aria-hidden />
@@ -131,7 +124,6 @@ export function ClinicAccessScreen() {
                     <SelectValue placeholder={form.countryPlaceholder} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="AE">{form.countries.AE}</SelectItem>
                     <SelectItem value="TN">{form.countries.TN}</SelectItem>
                   </SelectContent>
                 </Select>
@@ -150,12 +142,12 @@ export function ClinicAccessScreen() {
                 className="rounded-control border-line-strong bg-white px-4 py-3 text-[0.9375rem] text-ink focus-visible:border-teal-500 focus-visible:ring-teal-500 md:text-[0.9375rem]"
               />
             </FormField>
-            <p id="clinic-no-patient-data" role="note" className="flex items-start gap-2.5 rounded-xl border border-gold-100 bg-gold-50 px-4 py-3 text-base font-medium leading-6 text-ink">
+            <p id="clinic-no-patient-data" role="note" className="flex items-start gap-2.5 border-s-2 border-gold ps-4 text-base leading-6 text-ink">
               <ShieldAlert className="mt-0.5 size-4 shrink-0 text-gold-700" aria-hidden />
               {copy.noPatientData}
             </p>
             {failure && <Alert>{form.failures[failure]}</Alert>}
-            <Button type="submit" size="lg" disabled={pending} className="group min-h-12 w-full gap-2 sm:w-auto sm:self-start">
+            <Button type="submit" variant="auth" size="lg" disabled={pending} className="group min-h-14 gap-2">
               <SubmitLabel pending={pending} label={form.submit} busy={form.sending} />
             </Button>
             <p className="text-sm leading-6 text-ink-muted">
