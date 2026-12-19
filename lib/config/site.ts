@@ -3,7 +3,7 @@ import { BRAND, CONTACT, SOCIAL_PROFILES } from "@/lib/config/brand";
 import { ROUTES } from "@/lib/config/routes";
 import type { SiteLang } from "@/lib/i18n/config";
 import { hasTwin, isLocalizedPath, localizedPath } from "@/lib/i18n/routing";
-import { CONDITION_SLUGS } from "@/lib/i18n/conditions";
+import { CONDITION_PATHS } from "@/lib/config/conditions";
 import { teamCopy } from "@/lib/i18n/team";
 
 /**
@@ -25,17 +25,17 @@ export const SITE_COPY: Record<SiteLang, { title: string; description: string }>
   en: {
     title: `${BRAND.name} — ADHD, bipolar & psychosis support with your clinician`,
     description:
-      "Support between appointments for ADHD, bipolar disorder and psychosis, in English and Arabic. For adults, parents and clinicians in the UAE and Tunisia.",
+      "Support between appointments for ADHD, bipolar disorder and psychosis, in English, French and Arabic. For adults, parents and clinicians in Tunisia.",
   },
   ar: {
     title: `${BRAND.name} — دعم فرط الحركة وثنائي القطب والذهان مع مختصك`,
     description:
-      "دعم بين المواعيد لفرط الحركة وتشتت الانتباه والاضطراب ثنائي القطب والذهان، بالعربية والإنجليزية. للبالغين والأهل والمختصين في الإمارات وتونس.",
+      "دعم بين المواعيد لفرط الحركة وتشتت الانتباه والاضطراب ثنائي القطب والذهان، بالعربية والإنجليزية. للبالغين والأهل والمختصين في تونس.",
   },
   fr: {
-    title: `${BRAND.name} — TDAH, trouble bipolaire et psychose, avec votre clinicien`,
+    title: `${BRAND.name} — TDAH, bipolaire et psychose, avec votre clinicien`,
     description:
-      "Un soutien entre les rendez-vous pour le TDAH, le trouble bipolaire et la psychose. Pour adultes, parents et cliniciens aux Émirats et en Tunisie.",
+      "Un soutien entre les rendez-vous pour le TDAH, le trouble bipolaire et la psychose. Pour adultes, parents et cliniciens en Tunisie.",
   },
 };
 
@@ -61,17 +61,16 @@ export const ORGANIZATION_NODE = {
   url: SITE.url,
   description: BRAND.description,
   areaServed: [
-    { "@type": "Country", name: "United Arab Emirates" },
     { "@type": "Country", name: "Tunisia" },
   ],
-  founder: teamCopy.en.members.map(({ name, role }) => ({ "@type": "Person", name, jobTitle: role })),
+  founder: teamCopy.en.members.map(({ name, role, linkedin }) => ({ "@type": "Person", name, jobTitle: role, sameAs: [linkedin] })),
   logo: { "@type": "ImageObject", url: `${SITE.url}/assets/icon-512.png`, width: 512, height: 512 },
-  // The support page is the real contact channel; the email is added only once the owner provides it.
+  // The support page is the real contact channel; the email comes from CONTACT in lib/config/brand.ts.
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
     url: `${SITE.url}${ROUTES.support}`,
-    availableLanguage: ["English", "Arabic"],
+    availableLanguage: ["English", "French", "Arabic"],
     ...(CONTACT.email ? { email: CONTACT.email } : {}),
   },
   ...(SOCIAL_PROFILES.length ? { sameAs: [...SOCIAL_PROFILES] } : {}),
@@ -99,7 +98,7 @@ export function softwareApplicationNode({ path, name, description }: { path: str
     url: `${SITE.url}${path}`,
     applicationCategory: "HealthApplication",
     operatingSystem: "Web",
-    inLanguage: ["en", "ar"],
+    inLanguage: ["en", "ar", "fr"],
     dateModified: SITE_MODIFIED,
     publisher: { "@id": ORGANIZATION_NODE["@id"] },
   };
@@ -108,8 +107,8 @@ export function softwareApplicationNode({ path, name, description }: { path: str
 /** Next replaces (does not merge) `openGraph`/`twitter` when a page sets them, so each page restates the shared parts. */
 const OG_IMAGE = { url: "/og", ...OG_SIZE };
 
-/** Open Graph wants underscores (ar_AE); <html lang> uses the short form. */
-const OG_LOCALE: Record<SiteLang, string> = { en: "en_US", ar: "ar_AE", fr: "fr_FR" };
+/** Open Graph wants underscores (ar_TN); <html lang> uses the short form. */
+const OG_LOCALE: Record<SiteLang, string> = { en: "en_US", ar: "ar_TN", fr: "fr_FR" };
 
 function social(title: string, description: string, path: string, lang: SiteLang = "en", others: readonly SiteLang[] = [lang === "en" ? "ar" : "en"]): Pick<Metadata, "openGraph" | "twitter"> {
   return {
@@ -189,16 +188,16 @@ type SitemapRoute = { path: string; modified: string; priority: number; changeFr
  */
 export const SITEMAP_ROUTES: ReadonlyArray<SitemapRoute> = [
   { path: ROUTES.home, modified: "2026-12-03", priority: 1, changeFrequency: "weekly" },
-  { path: ROUTES.mira, modified: "2026-12-03", priority: 0.8, changeFrequency: "monthly" },
-  { path: ROUTES.lumina, modified: "2026-12-03", priority: 0.8, changeFrequency: "monthly" },
-  { path: ROUTES.psy, modified: "2026-12-03", priority: 0.7, changeFrequency: "monthly" },
-  { path: ROUTES.tracks, modified: "2026-12-03", priority: 0.8, changeFrequency: "monthly" },
+  { path: ROUTES.mira, modified: "2026-12-18", priority: 0.8, changeFrequency: "monthly" },
+  { path: ROUTES.lumina, modified: "2026-12-18", priority: 0.8, changeFrequency: "monthly" },
+  { path: ROUTES.psy, modified: "2026-12-18", priority: 0.7, changeFrequency: "monthly" },
+  ...CONDITION_PATHS.map((path) => ({ path, modified: "2026-12-18", priority: 0.9, changeFrequency: "monthly" as const })),
   ...(PRIVACY_NOINDEX ? [] : [{ path: ROUTES.privacy, modified: "2026-11-21", priority: 0.7, changeFrequency: "monthly" } satisfies SitemapRoute]),
   { path: ROUTES.help, modified: "2026-12-03", priority: 0.5, changeFrequency: "monthly" },
   { path: ROUTES.invite, modified: "2026-11-21", priority: 0.6, changeFrequency: "monthly" },
   { path: ROUTES.clinicAccess, modified: "2026-12-03", priority: 0.6, changeFrequency: "monthly" },
-  { path: ROUTES.support, modified: "2026-12-03", priority: 0.6, changeFrequency: "monthly" },
-  ...CONDITION_SLUGS.map((slug) => ({ path: `${ROUTES.tracks}/${slug}`, modified: "2026-12-03", priority: 0.8, changeFrequency: "monthly" as const })),
+  { path: ROUTES.support, modified: "2026-12-18", priority: 0.6, changeFrequency: "monthly" },
+  { path: ROUTES.about, modified: "2026-12-18", priority: 0.7, changeFrequency: "monthly" },
   { path: ROUTES.familyRegister, modified: "2026-12-03", priority: 0.6, changeFrequency: "monthly" },
 ];
 

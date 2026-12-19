@@ -73,8 +73,10 @@ const nextConfig: NextConfig = {
       { source: "/home", destination: "/", permanent: true },
       { source: "/psy", destination: "/clinician", permanent: true },
       { source: "/trust", destination: "/privacy", permanent: true },
-      { source: "/tracks", destination: "/care-paths", permanent: true },
-      { source: "/ar/tracks", destination: "/ar/care-paths", permanent: true },
+      // The care paths have one page each and no overview: the old overview (and its first URL, /tracks) opens the first
+      // one, which links to the two others.
+      { source: "/:old(tracks|care-paths)", destination: "/care-paths/adhd", permanent: true },
+      { source: "/:lang(ar|fr)/:old(tracks|care-paths)", destination: "/:lang/care-paths/adhd", permanent: true },
       // The Terms of Use are the second document on /privacy (one page, two anchored documents), with its
       // Arabic twin under /ar.
       { source: "/terms", destination: "/privacy#terms", permanent: true },

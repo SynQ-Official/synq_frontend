@@ -1,4 +1,5 @@
 import { BRAND } from "@/lib/config/brand";
+import { conditionPath } from "@/lib/config/conditions";
 import { ROUTES } from "@/lib/config/routes";
 import { SITE } from "@/lib/config/site";
 import { agentPagesCopy } from "@/lib/i18n/agents";
@@ -7,7 +8,6 @@ import { CONDITION_SLUGS, conditionsCopy } from "@/lib/i18n/conditions";
 import { fillHelpAnswer } from "@/lib/i18n/help";
 import { homeHowCopy } from "@/lib/i18n/homeHow";
 import { legalUi } from "@/lib/i18n/legal";
-import { tracksCopy } from "@/lib/i18n/tracks";
 import { trustCopy } from "@/lib/i18n/trust";
 
 // Built once at build time from the same copy the pages use, so the summary never drifts from the site.
@@ -31,19 +31,18 @@ export function GET() {
     "",
     link("Mira", ROUTES.mira, mira.seo.description),
     link("Lumina", ROUTES.lumina, lumina.seo.description),
-    link("Clinical Hub", ROUTES.psy, psy.seo.description),
+    link("Clinician Hub", ROUTES.psy, psy.seo.description),
     "",
     "## How it works",
     "",
-    ...steps.map(([title, line], index) => `${index + 1}. ${title}: ${line}`),
+    ...steps.map((step, index) => `${index + 1}. ${step}`),
     "",
     "## Frequently asked questions",
     "",
     ...faq,
     "## Conditions covered",
     "",
-    link("Care paths", ROUTES.tracks, tracksCopy.en.seo.description),
-    ...CONDITION_SLUGS.map((slug) => link(conditionsCopy.en.pages[slug].seo.title, `${ROUTES.tracks}/${slug}`, conditionsCopy.en.pages[slug].seo.description)),
+    ...CONDITION_SLUGS.map((slug) => link(conditionsCopy.en.pages[slug].seo.title, conditionPath(slug), conditionsCopy.en.pages[slug].seo.description)),
     "",
     "## Trust and support",
     "",

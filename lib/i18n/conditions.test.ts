@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SITEMAP_ROUTES } from "@/lib/config/site";
-import { ROUTES } from "@/lib/config/routes";
+import { conditionPath } from "@/lib/config/conditions";
 import { LANGS } from "@/lib/i18n/config";
 import { CONDITION_SLUGS, conditionsCopy } from "@/lib/i18n/conditions";
 import { LOCALIZED_PATHS } from "@/lib/i18n/routing";
@@ -9,7 +9,7 @@ describe("condition pages copy", () => {
   for (const { code } of LANGS) {
     for (const slug of CONDITION_SLUGS) {
       const page = conditionsCopy[code].pages[slug];
-      const path = `${ROUTES.tracks}/${slug}`;
+      const path = conditionPath(slug);
 
       it(`${code} ${slug}: SEO title and description are search-friendly`, () => {
         expect(page.seo.title.length).toBeLessThanOrEqual(62);

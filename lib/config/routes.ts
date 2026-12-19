@@ -5,8 +5,6 @@ export const ROUTES = {
   mira: "/mira",
   lumina: "/lumina",
   psy: "/clinician",
-  /** The three care paths (ADHD, bipolar disorder, psychosis). Was /tracks (301 in next.config.ts). */
-  tracks: "/care-paths",
   privacy: "/privacy",
   /** The Terms of Use are the second document on /privacy; /terms redirects here (next.config.ts). */
   terms: "/privacy#terms",

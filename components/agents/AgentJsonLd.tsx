@@ -1,5 +1,6 @@
 import { BRAND } from "@/lib/config/brand";
 import { serializeJsonLd } from "@/lib/config/json-ld";
+import { EMERGENCY_LINES } from "@/config/emergency";
 import { ORGANIZATION_NODE, SITE, SITEMAP_ROUTES, SITE_MODIFIED, WEBSITE_NODE } from "@/lib/config/site";
 import type { SiteLang } from "@/lib/i18n/config";
 import { localizedPath } from "@/lib/i18n/routing";
@@ -12,20 +13,30 @@ type AgentJsonLdProps = {
   description: string;
   /** Page-specific schema.org nodes (SoftwareApplication, FAQPage…) added to the graph; they must match what the page shows. */
   extra?: ReadonlyArray<Record<string, unknown>>;
-  /** A section between Home and this page in the breadcrumb (e.g. Care paths for a condition page). */
-  parent?: { name: string; path: string };
+  /** Breadcrumb label when it is shorter than the page title. */
+  crumb?: string;
 };
+
+/** The questions a page shows, as structured data. `{tn}` becomes the emergency number the page links to. */
+export function faqPageNode(path: string, lang: SiteLang, items: readonly (readonly [question: string, answer: string])[]) {
+  const number = EMERGENCY_LINES.find((line) => line.id === "tn-samu")?.display ?? "";
+  return {
+    "@type": "FAQPage",
+    "@id": `${SITE.url}${localizedPath(path, lang)}#faq`,
+    inLanguage: lang,
+    mainEntity: items.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text: text.replace("{tn}", number) } })),
+  };
+}
 
 /**
  * Structured data for a public page (agent, trust, support): the page itself, inside the site and the organisation,
  * with a breadcrumb back to the home page.
  */
-export function AgentJsonLd({ path, lang = "en", name, description, extra = [], parent }: AgentJsonLdProps) {
+export function AgentJsonLd({ path, lang = "en", name, description, extra = [], crumb = name }: AgentJsonLdProps) {
   const url = `${SITE.url}${localizedPath(path, lang)}`;
   const crumbs = [
     { name: BRAND.name, item: `${SITE.url}${localizedPath("/", lang)}` },
-    ...(parent ? [{ name: parent.name, item: `${SITE.url}${localizedPath(parent.path, lang)}` }] : []),
-    { name, item: url },
+    { name: crumb, item: url },
   ];
   const data = {
     "@context": "https://schema.org",
