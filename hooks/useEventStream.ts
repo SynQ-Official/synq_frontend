@@ -7,7 +7,7 @@ export { MAX_AUTH_RETRIES, backoffDelay } from "@/lib/api/event-stream";
 export type { JobProgressData, LiveEvent, ReportReadyData, StreamEnvelope, StreamState } from "@/lib/api/event-stream";
 
 /**
- * One server-sent event stream for the whole signed-in shell (see `lib/api/event-stream.ts` for the loop itself).
+ * One live connection for the whole signed-in shell: socket.io, with the server-sent stream as fallback (see `lib/api/event-stream.ts`).
  * Runs while `enabled`; turning it off or unmounting aborts the loop, which removes every listener and timer it set.
  */
 export function useEventStream({ enabled, onEvent }: { enabled: boolean; onEvent: (event: LiveEvent) => void }): { state: StreamState } {

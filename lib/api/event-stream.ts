@@ -1,12 +1,20 @@
 import { EventStreamContentType, fetchEventSource, type EventSourceMessage } from "@microsoft/fetch-event-source";
 import { sleep } from "@/lib/async";
-import { refreshSession } from "./client";
+import { backoffDelay } from "@/lib/realtime/backoff";
+import { runRealtimeSocket, ticketFrom, type RealtimeEnvelope } from "@/lib/realtime/socket-loop";
+import { api, refreshSession } from "./client";
 import { apiUrl } from "./config";
 import { safeParse } from "./errors";
 import { getAccessToken } from "./tokens";
 
+export { backoffDelay } from "@/lib/realtime/backoff";
+
 /**
- * The per-user event stream, `GET /api/v1/events`, as a plain loop (the React hook only starts and stops it).
+ * The patient's live events. socket.io is the primary transport (`lib/realtime/socket-loop.ts`). The SSE stream below
+ * is the fallback: it runs while the socket has not said `ready` for `FALLBACK_AFTER_MS` (first connect, or after a drop),
+ * and stops the moment `ready` arrives. Both deliver the same envelopes; each event id reaches the caller once.
+ *
+ * The SSE part, `GET /api/v1/events`, as a plain loop (the React hook only starts and stops it):
  *
  * - Talks to the API directly. SSE must never pass through a Next.js rewrite or route handler
  *   (Vercel would cut the stream).
@@ -39,8 +47,10 @@ export type StreamState = "connecting" | "open" | "reconnecting" | "offline";
 
 export type EventStreamHandlers = { onEvent: (event: LiveEvent) => void; onState: (state: StreamState) => void };
 
-const BASE_DELAY_MS = 1_000;
-const MAX_DELAY_MS = 30_000;
+/** How long the socket may stay without `ready` before the SSE stream runs alongside it. */
+export const FALLBACK_AFTER_MS = 10_000;
+/** Delivered event ids remembered, to drop a repeat (one event can arrive on both transports). */
+const SEEN_LIMIT = 500;
 /** 429 means this account already holds its maximum streams: wait longer, and never complain. */
 const TOO_MANY_DELAY_MS = 20_000;
 const DEFAULT_HEARTBEAT_S = 15;
@@ -58,11 +68,8 @@ class Reconnect extends Error {
   }
 }
 
-/** Full jitter: a random point below the exponential ceiling, so many tabs never reconnect in lockstep. */
-export function backoffDelay(attempt: number, random: () => number = Math.random): number {
-  const ceiling = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** attempt);
-  return Math.round(ceiling / 2 + random() * (ceiling / 2));
-}
+/** The last event id delivered, shared by both transports (sent as `lastEventId` / `Last-Event-ID` on reconnect). */
+type Shared = { lastEventId?: number };
 
 /** Everything one run of the loop remembers between connections. */
 type Loop = {
@@ -193,9 +200,17 @@ async function recover(error: unknown, loop: Loop): Promise<"again" | "stop"> {
   return "again";
 }
 
-/** Runs until `signal` aborts or the session is gone; every listener and timer it set is gone when it resolves. */
-export async function runEventStream(signal: AbortSignal, handlers: EventStreamHandlers): Promise<void> {
-  const loop: Loop = { signal, handlers, attempt: 0, authRetries: 0, heartbeatMs: DEFAULT_HEARTBEAT_S * 1000, lastActivity: Date.now() };
+/** The SSE loop. Runs until `signal` aborts or the session is gone; every listener and timer it set is gone when it resolves. */
+async function runSseLoop(signal: AbortSignal, handlers: EventStreamHandlers, shared: Shared): Promise<void> {
+  const loop: Loop = {
+    signal,
+    handlers,
+    lastEventId: shared.lastEventId === undefined ? undefined : String(shared.lastEventId),
+    attempt: 0,
+    authRetries: 0,
+    heartbeatMs: DEFAULT_HEARTBEAT_S * 1000,
+    lastActivity: Date.now(),
+  };
   const onOffline = () => handlers.onState("offline");
   window.addEventListener("offline", onOffline);
   try {
@@ -214,4 +229,73 @@ export async function runEventStream(signal: AbortSignal, handlers: EventStreamH
   } finally {
     window.removeEventListener("offline", onOffline);
   }
+}
+
+/** The socket ticket of the patient session (a 401 is renewed once by the API client, then reported). */
+function patientTicket(): Promise<string> {
+  return api.post("/realtime/ticket").then(ticketFrom);
+}
+
+/**
+ * Runs until `signal` aborts or the session is gone. socket.io carries the events; the SSE stream stands in while the
+ * socket is not ready and is aborted the moment `ready` arrives. An event id reaches `onEvent` once, whichever transport
+ * brought it first.
+ */
+export async function runEventStream(signal: AbortSignal, handlers: EventStreamHandlers): Promise<void> {
+  if (signal.aborted) return;
+  const shared: Shared = {};
+  const seen = new Set<number>();
+  let socketReady = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let fallback: AbortController | null = null;
+
+  const deliver = (event: LiveEvent) => {
+    if (typeof event.id === "number") {
+      if (seen.has(event.id)) return;
+      seen.add(event.id);
+      if (seen.size > SEEN_LIMIT) seen.delete(seen.values().next().value as number);
+      shared.lastEventId = Math.max(shared.lastEventId ?? 0, event.id);
+    }
+    handlers.onEvent(event);
+  };
+  const stopFallback = () => {
+    clearTimeout(timer);
+    timer = undefined;
+    fallback?.abort();
+  };
+  const startFallback = () => {
+    timer = undefined;
+    if (socketReady || fallback || signal.aborted) return;
+    const controller = new AbortController();
+    fallback = controller;
+    // While the socket is not ready, the SSE stream owns the connection state the hook shows.
+    const state = (next: StreamState) => {
+      if (!socketReady) handlers.onState(next);
+    };
+    void runSseLoop(controller.signal, { onEvent: deliver, onState: state }, shared).catch(() => undefined);
+  };
+  const armFallback = () => {
+    if (!socketReady && !fallback && timer === undefined) timer = setTimeout(startFallback, FALLBACK_AFTER_MS);
+  };
+
+  signal.addEventListener("abort", stopFallback, { once: true });
+  handlers.onState("connecting");
+  armFallback();
+  await runRealtimeSocket(signal, patientTicket, {
+    lastEventId: () => shared.lastEventId,
+    onEvent: (envelope: RealtimeEnvelope) => deliver({ type: envelope.type, id: envelope.id, data: envelope.data } as LiveEvent),
+    onReady: () => {
+      socketReady = true;
+      stopFallback();
+      fallback = null;
+      handlers.onState("open");
+    },
+    onDown: () => {
+      socketReady = false;
+      handlers.onState(navigator.onLine ? "reconnecting" : "offline");
+      armFallback();
+    },
+    onGone: stopFallback,
+  });
+  stopFallback();
 }
