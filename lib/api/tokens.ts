@@ -13,8 +13,10 @@ import { migrateLegacyKeys } from "@/lib/storage/migrate-keys";
  * need it before the first network answer).
  */
 const USER_KEY = "synq_user";
-/** The last loaded profile (see lib/patient/profile-cache.ts); it never outlives the session. */
+/** The last loaded profile (see lib/patient/profile-cache.ts); sessionStorage only, it never outlives the session. */
 export const PROFILE_CACHE_KEY = "synq_profile_cache";
+/** Health copies that moved from localStorage to sessionStorage: swept from localStorage on first load. */
+const MOVED_TO_SESSION_PREFIXES = [PROFILE_CACHE_KEY, "synq_journal_draft"];
 /** Base of the per-patient safety plan cache (`synq_safety_plan:<userId>`), see lib/patient/safety-plan.ts. */
 export const SAFETY_PLAN_CACHE_KEY = "synq_safety_plan";
 /** The last account that signed in on this device (an id, not a secret): a different id arriving means the device changed hands. */
@@ -88,6 +90,10 @@ function setState(next: SessionState) {
 if (typeof window !== "undefined") {
   try {
     LEGACY_KEYS.forEach((key) => window.localStorage.removeItem(key));
+    for (let i = window.localStorage.length - 1; i >= 0; i -= 1) {
+      const key = window.localStorage.key(i);
+      if (key && MOVED_TO_SESSION_PREFIXES.some((prefix) => key.startsWith(prefix))) window.localStorage.removeItem(key);
+    }
     migrateLegacyKeys(window.localStorage);
     // The retired user record shared this key with the session identity and added the email (and a password field).
     const raw = window.localStorage.getItem(USER_KEY);
@@ -213,7 +219,7 @@ export function clearTokens() {
     try {
       if (planKey) window.localStorage.removeItem(planKey);
       window.localStorage.removeItem(USER_KEY);
-      window.localStorage.removeItem(PROFILE_CACHE_KEY);
+      window.sessionStorage.removeItem(PROFILE_CACHE_KEY);
     } catch {
       /* ignore */
     }

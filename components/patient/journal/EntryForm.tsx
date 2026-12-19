@@ -33,13 +33,13 @@ const DRAFT_KEY = "synq_journal_draft";
 const MAX_TEXT = 12000;
 
 /**
- * A half-written entry survives a refresh or a dropped connection (text only, on this device). It is stored under
- * the signed-in patient's id and wiped on sign-out, so another patient on a shared device never sees it.
+ * A half-written entry survives a refresh in this tab (text only, sessionStorage: it is not kept after the tab closes).
+ * It is stored under the signed-in patient's id and wiped on sign-out, so another patient on a shared device never sees it.
  */
 export function loadDraft(): string {
   try {
     const key = patientKey(DRAFT_KEY);
-    return key ? window.localStorage.getItem(key) ?? "" : "";
+    return key ? window.sessionStorage.getItem(key) ?? "" : "";
   } catch {
     return "";
   }
@@ -48,8 +48,8 @@ export function saveDraft(text: string) {
   try {
     const key = patientKey(DRAFT_KEY);
     if (!key) return;
-    if (text) window.localStorage.setItem(key, text);
-    else window.localStorage.removeItem(key);
+    if (text) window.sessionStorage.setItem(key, text);
+    else window.sessionStorage.removeItem(key);
   } catch {
     /* draft protection is best-effort */
   }
