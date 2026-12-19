@@ -93,11 +93,11 @@ export function StatsStrip({ stats, tone = "light", className }: { stats: readon
   return (
     <dl className={cn("grid grid-cols-3", className)}>
       {stats.map(([value, label], index) => (
-        <div key={label} className={cn("min-w-0", index > 0 && cn("border-s ps-4 sm:ps-7", dark ? "border-white/20" : "border-line-strong"))}>
+        <div key={label} className={cn("flex min-w-0 flex-col-reverse", index > 0 && cn("border-s ps-4 sm:ps-7", dark ? "border-white/20" : "border-line-strong"))}>
+          <dt className={cn("mt-2 text-[0.8125rem] leading-snug sm:text-[0.875rem]", dark ? "text-teal-100" : "text-ink-soft")}>{label}</dt>
           <dd dir="ltr" className={cn(SERIF, "text-[clamp(2rem,2vw+1.25rem,3.25rem)] font-light leading-none tracking-[-0.03em] tabular-nums rtl:text-end", dark ? "text-white" : "text-ink")}>
             {value}
           </dd>
-          <dt className={cn("mt-2 text-[0.8125rem] leading-snug sm:text-[0.875rem]", dark ? "text-teal-100" : "text-ink-soft")}>{label}</dt>
         </div>
       ))}
     </dl>

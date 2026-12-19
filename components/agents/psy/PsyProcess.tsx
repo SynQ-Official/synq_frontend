@@ -123,10 +123,7 @@ export function PsyProcess() {
                 animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT } }}
                 exit={{ opacity: 0, transition: { duration: 0.15 } }}
               >
-                <p className={cn(LABEL, "text-gold-100")}>
-                  {page.flow.stepLabel} {pad(active + 1)}
-                </p>
-                <h3 className={cn(DISPLAY_M, "mt-4 text-white")}>{title}</h3>
+                <h3 className={cn(DISPLAY_M, "text-white")}>{title}</h3>
                 <p className={cn(BODY, "mt-5 !text-teal-100")}>{line}</p>
               </motion.div>
             </AnimatePresence>

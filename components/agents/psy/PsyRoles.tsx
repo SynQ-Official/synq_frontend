@@ -2,7 +2,7 @@
 
 import { HomeSection } from "@/components/home/HomeSection";
 import { SectionHeader } from "@/components/home/SectionHeader";
-import { BODY_SM, DISPLAY_S, LABEL, SERIF } from "@/components/home/typography";
+import { BODY_SM, DISPLAY_S, SERIF } from "@/components/home/typography";
 import type { PsyPreviewCopy } from "@/lib/i18n/agents";
 import { EASE_OUT, REVEAL_VIEWPORT, fadeUp, stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,6 @@ import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import { BellRing, FileText, NotebookPen, ShieldCheck } from "lucide-react";
 import type { PointerEvent } from "react";
 import { useAgentPage } from "../shared";
-import { AGENT_THEME } from "../theme";
 import { ATTENTION_KINDS, ATTENTION_TONES } from "./psyData";
 import { Avatar, LifeChart, TrafficChip } from "./PsyScreens";
 
@@ -90,27 +89,40 @@ function RoleVisual({ index, preview }: { index: number; preview: PsyPreviewCopy
       );
     case 4:
       return (
-        <div className="flex flex-wrap items-center gap-5">
-          <div className="relative h-24 w-32 shrink-0" aria-hidden>
-            {[2, 1, 0].map((layer) => (
+        // A one-page monthly summary: its title and status, four weeks against the usual range, then who shared it.
+        <div className="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
+          <div className="flex items-start gap-2.5">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f0fdfa] text-[#0f766e]">
+              <FileText className="size-4" strokeWidth={1.75} aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[0.875rem] font-medium leading-snug text-slate-900">{report.headline}</p>
+              <p className="mt-1">
+                <TrafficChip light={0} label={preview.risk.labels[0]} />
+              </p>
+            </div>
+          </div>
+          <div className="relative mt-4 flex h-16 items-end gap-2 px-1" aria-hidden>
+            <span className="absolute inset-x-0 bottom-[30%] top-[22%] rounded-md bg-[#ccfbf1]/60" />
+            {[58, 64, 34, 52].map((height, week) => (
               <motion.span
-                key={layer}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                key={week}
+                initial={{ scaleY: 0 }}
+                whileInView={{ scaleY: 1 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.55, ease: EASE_OUT, delay: 0.1 + (2 - layer) * 0.12 }}
-                className="absolute inset-y-0 w-20 rounded-xl border border-slate-200 bg-white shadow-soft"
-                style={{ insetInlineStart: `${layer * 1.75}rem`, transform: `rotate(${(layer - 1) * 4}deg)` }}
-              >
-                {layer === 0 && <FileText className="m-3 size-5 text-[#0f766e]" strokeWidth={1.5} />}
-              </motion.span>
+                transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.15 + week * 0.1 }}
+                style={{ height: `${height}%` }}
+                className={cn("relative flex-1 origin-bottom rounded-t-md", week === 2 ? "bg-[#f59e0b]" : "bg-[#0d9488]")}
+              />
             ))}
           </div>
-          <div className="min-w-0 space-y-2">
-            <p className="text-[0.9375rem]  text-ink">{report.headline}</p>
-            <TrafficChip light={0} label={preview.risk.labels[0]} />
-            <SharedTag label={preview.shared} />
+          <div className="mt-3 space-y-1.5" aria-hidden>
+            <span className="block h-1.5 w-11/12 rounded-full bg-slate-100" />
+            <span className="block h-1.5 w-8/12 rounded-full bg-slate-100" />
           </div>
+          <p className="mt-3">
+            <SharedTag label={preview.shared} />
+          </p>
         </div>
       );
     default:
@@ -155,9 +167,7 @@ function SharedTag({ label }: { label: string }) {
 const SPANS = ["lg:col-span-3", "lg:col-span-3", "lg:col-span-2", "lg:col-span-2", "lg:col-span-2", "lg:col-span-6"] as const;
 
 /** A bento tile. A pool of sage light follows the pointer along its edge, and its picture draws itself as it comes into view. */
-function Tile({ index, title, line, tag, preview }: { index: number; title: string; line: string; tag: string; preview: PsyPreviewCopy }) {
-  const theme = AGENT_THEME.psy;
-  const Icon = theme.icons[index % theme.icons.length];
+function Tile({ index, title, line, preview }: { index: number; title: string; line: string; preview: PsyPreviewCopy }) {
   const x = useMotionValue(50);
   const y = useMotionValue(0);
   const glow = useMotionTemplate`radial-gradient(22rem circle at ${x}% ${y}%, rgb(127 176 174 / 0.28), transparent 60%)`;
@@ -182,11 +192,7 @@ function Tile({ index, title, line, tag, preview }: { index: number; title: stri
     >
       <motion.span aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ backgroundImage: glow }} />
       <div className={cn("flex flex-col", wide && "lg:w-5/12 lg:shrink-0")}>
-        <p className={cn(LABEL, "inline-flex items-center gap-2", theme.label)}>
-          <Icon className="size-4" strokeWidth={1.75} aria-hidden />
-          {tag}
-        </p>
-        <h3 className={cn(DISPLAY_S, "mt-5 text-ink")}>{title}</h3>
+        <h3 className={cn(DISPLAY_S, "text-ink")}>{title}</h3>
         <p className={cn(BODY_SM, "mt-3")}>{line}</p>
       </div>
       <div aria-hidden className={cn("mt-7 flex-1 rounded-2xl border border-sage-100 bg-white p-4 shadow-card", wide ? "lg:mt-0" : "")}>
@@ -209,8 +215,8 @@ export function PsyRoles() {
       <SectionHeader variant="editorial" id="role-title" counter="01 / 03" eyebrow={page.role.eyebrow} titleA={page.role.titleA} titleB={page.role.titleB} />
 
       <motion.ul variants={stagger(0.08)} initial="hidden" whileInView="show" viewport={REVEAL_VIEWPORT} className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16 lg:grid-cols-6 lg:gap-5">
-        {page.role.items.map(([title, line, tag], index) => (
-          <Tile key={title} index={index} title={title} line={line} tag={tag} preview={preview} />
+        {page.role.items.map(([title, line], index) => (
+          <Tile key={title} index={index} title={title} line={line} preview={preview} />
         ))}
       </motion.ul>
     </HomeSection>

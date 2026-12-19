@@ -2,15 +2,14 @@
 
 import { Magnetic, WordReveal } from "@/components/home/AnimationUtilities";
 import { Grain } from "@/components/home/Atmosphere";
-import { ACCENT_DARK, BODY, SERIF } from "@/components/home/typography";
+import { ACCENT_DARK, DISPLAY_PAGE, SERIF } from "@/components/home/typography";
 import { AgentAvatar } from "@/components/layout/site-header";
 import { EASE_OUT, fadeUp, stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, BellRing, ShieldCheck } from "lucide-react";
+import { ArrowDown, BellRing, Check, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
-import { AgentStatusPill } from "../AgentStatusPill";
-import { PillLink, StatsStrip, useAgentPage } from "../shared";
+import { PillLink, useAgentPage } from "../shared";
 import { OverviewScreen, PatientScreen, ReportsScreen } from "./PsyScreens";
 import { PsyWindow } from "./PsyWindow";
 
@@ -110,7 +109,7 @@ function Stage() {
  * over a hand of three app screens.
  */
 export function PsyHero() {
-  const { page, identity, config, primaryHref, heroPrimary } = useAgentPage("psy");
+  const { page, identity, primaryHref, heroPrimary } = useAgentPage("psy");
 
   return (
     <section
@@ -120,25 +119,25 @@ export function PsyHero() {
       <Grain />
       <div className="page-container">
         <motion.div variants={stagger(0.08)} initial="hidden" animate="show" className="mx-auto flex max-w-3xl flex-col items-center text-center">
-          <motion.div variants={fadeUp(0, 10)} className="flex flex-wrap items-center justify-center gap-3">
-            <AgentAvatar agent="psy" className="size-12 rounded-2xl ring-1 ring-white/20" />
-            <AgentStatusPill agent={config} label={identity.status} />
-            <span className="text-[0.8125rem] font-medium text-teal-100">{identity.meta}</span>
-          </motion.div>
+          {/* Audience and cadence: real information, not a decorative eyebrow. One pill: the mark and who it is for. */}
+          <motion.p variants={fadeUp(0, 10)} className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pe-4 ps-1.5 text-[0.8125rem] font-medium text-teal-50">
+            <AgentAvatar agent="psy" className="size-8 rounded-full ring-1 ring-white/20" />
+            {identity.meta}
+          </motion.p>
 
-
-          <h1 id="agent-title" className={cn(SERIF, "mt-6 text-[clamp(2.75rem,5vw+1rem,5.25rem)] font-light leading-[1.02] tracking-[-0.035em] text-white rtl:tracking-normal")}>
-            <span className="block">
+          {/* The headline, then its condition as a quieter second line: one idea at display size, not four lines of it. */}
+          <h1 id="agent-title" className="mt-8 text-white">
+            <span className={cn(DISPLAY_PAGE, "block text-balance leading-[1.08]")}>
               <WordReveal>{page.hero.titleA}</WordReveal>
             </span>{" "}
-            <span className="block">
-              <WordReveal className={ACCENT_DARK} delay={0.12}>
+            <span className={cn(SERIF, "mt-5 block text-balance text-[clamp(1.375rem,1.1vw+1rem,2rem)] font-light leading-[1.3] tracking-[-0.015em] rtl:tracking-normal", ACCENT_DARK)}>
+              <WordReveal delay={0.25} step={0.035}>
                 {page.hero.titleB}
               </WordReveal>
             </span>
           </h1>
 
-          <motion.p variants={fadeUp()} className={cn(BODY, "mt-6 max-w-xl !text-teal-100")}>
+          <motion.p variants={fadeUp()} className="mt-7 max-w-2xl text-pretty text-[1.0625rem] leading-[1.75] text-teal-100">
             {page.hero.body}
           </motion.p>
 
@@ -156,13 +155,21 @@ export function PsyHero() {
               <ArrowDown className="size-4 transition-transform duration-300 ease-out-soft group-hover:translate-y-0.5" aria-hidden />
             </a>
           </motion.div>
+
+          {/* What a clinician gets, in words rather than counts. */}
+          <motion.ul variants={fadeUp(0, 10)} className="mt-10 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-[0.875rem] text-teal-50">
+            {page.cta.benefits.map((benefit) => (
+              <li key={benefit} className="flex items-center gap-2">
+                <span className="flex size-5 items-center justify-center rounded-full bg-gold-300/15 text-gold-300">
+                  <Check className="size-3" strokeWidth={2.5} aria-hidden />
+                </span>
+                {benefit}
+              </li>
+            ))}
+          </motion.ul>
         </motion.div>
 
         <Stage />
-
-        <motion.div variants={fadeUp(0, 12)} initial="hidden" animate="show" className="mx-auto mt-6 max-w-xl">
-          <StatsStrip stats={page.stats} tone="dark" />
-        </motion.div>
       </div>
     </section>
   );

@@ -56,7 +56,7 @@ export function WellbeingRing({ value, label, level, icon: Icon, delay = 0 }: { 
         </span>
       </span>
       <span className="block w-full truncate text-[0.6875rem] rtl:text-[0.75rem] text-ink sm:text-[0.75rem]">{label}</span>
-      {/* Centred on the person's usual range (as on /care-paths): for bipolar disorder, "higher" is not "better". */}
+      {/* Centred on the person's usual range (as on the bipolar disorder page): for bipolar disorder, "higher" is not "better". */}
       <span className="-mt-1 text-[0.6875rem] rtl:text-[0.75rem] text-ink-soft">{level}</span>
     </div>
   );
