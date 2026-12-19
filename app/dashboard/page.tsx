@@ -34,43 +34,37 @@ function Cell({ index, children }: { index: number; children: ReactNode }) {
   );
 }
 
-/** Spark heads the main column for the tracks it is offered to (nothing for the others). */
-function SparkSlot() {
-  const { profile } = usePatient();
-  if (!hasSpark(profile.track)) return null;
-  return <Cell index={0}><SparkCard /></Cell>;
-}
-
 /**
- * Home as one dashboard under the day's welcome: a main column for the day and the week (wellbeing, trend)
- * and a side column for what to do (goals, signals, the plan, comfort sounds). The two columns stack independently, so
- * no card is stretched to match its neighbour. Reading and the exercise library follow, full width. Every card loads on
+ * Home under the day's welcome, which holds today's readings: what moves (tasks, the week) beside what to do (goals,
+ * signals, sounds), then the plan. Columns stack independently, so no card is stretched to match its neighbour. Reading and the exercise library follow, full width. Every card loads on
  * its own, so the page fills in progressively.
  */
 export default function HomePage() {
+  // Offered to some tracks only; without it the signals balance the main column.
+  const withSpark = hasSpark(usePatient().profile.track);
   return (
     <div>
       <CareTeamInvitationBanner />
       <SharingReconfirmBanner />
       <CareCoverageNotice />
-      <DayWelcome />
+      <DayWelcome><WellbeingCard /></DayWelcome>
       {/* First visit: choose the check-in time; afterwards, one line with the time and today's status. */}
       <CheckinScheduleCard />
 
       <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
-        <div className="grid min-w-0 gap-5 lg:col-span-8 lg:gap-6">
-          <SparkSlot />
-          <Cell index={0}><WellbeingCard /></Cell>
-          <Cell index={2}><TrendCard /></Cell>
+        <div className="grid min-w-0 gap-5 lg:col-span-7 lg:gap-6">
+          {withSpark && <Cell index={0}><SparkCard /></Cell>}
+          <Cell index={1}><TrendCard /></Cell>
+          {!withSpark && <Cell index={2}><SignalsCard /></Cell>}
         </div>
-        <div className="grid min-w-0 gap-5 lg:col-span-4 lg:gap-6">
-          <Cell index={1}><HomeSidePanel /></Cell>
-          <Cell index={3}><SignalsCard /></Cell>
-          <Cell index={5}><PlanCard /></Cell>
+        <div className="grid min-w-0 gap-5 lg:col-span-5 lg:gap-6">
+          <Cell index={0}><HomeSidePanel /></Cell>
+          {withSpark && <Cell index={2}><SignalsCard /></Cell>}
           {/* Renders nothing until the server has sounds for this patient (psychosis: after the clinician's switch). */}
-          <Cell index={6}><AmbiencesCard /></Cell>
+          <Cell index={3}><AmbiencesCard /></Cell>
         </div>
       </div>
+      <div className="mt-5 lg:mt-6"><Cell index={4}><PlanCard /></Cell></div>
 
       {/* Reading follows the patient's own day, for the tracks that have a library. */}
       <ReadsBand />

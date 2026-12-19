@@ -80,7 +80,7 @@ export function SparkView() {
 
   return (
     <div className="lm-rise">
-      <PageIntro eyebrow={copy.eyebrow} icon={Zap} title={copy.title} subtitle={copy.subtitle} action={back} />
+      <PageIntro form="leaps" title={copy.title} subtitle={copy.subtitle} action={back} />
 
       {spark.error && !view ? (
         <ErrorState onRetry={() => void spark.refresh()} />

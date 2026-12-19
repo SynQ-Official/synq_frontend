@@ -171,7 +171,7 @@ ${insert.text} ` : `${insert.text} ` }));
                 onClick={() => toggleEmotion(emotion)}
                 className={cn(
                   "rounded-full border px-3.5 py-2 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500",
-                  active ? "border-transparent bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-brand" : "border-line-strong bg-white/75 text-ink-soft hover:-translate-y-0.5 hover:bg-white",
+                  active ? "border-transparent bg-ink text-white" : "border-line-strong bg-white/75 text-ink-soft hover:-translate-y-0.5 hover:bg-white",
                 )}
               >
                 {j.emotions[emotion]}

@@ -28,16 +28,14 @@ import { cn } from "@/lib/utils";
 
 const MotionLink = motion.create(Link);
 
-/** One rail item: an icon tile and its label. The current page carries the pill, which glides between items. */
-function RailLink({ href, active, calm, tour, variants, icon: Icon, tile = true, badge, children }: {
+/** One rail item: an icon and its label. The current page carries the gold thread of the public header, which glides between items. */
+function RailLink({ href, active, calm, tour, variants, icon: Icon, badge, children }: {
   href: string;
   active: boolean;
   calm: boolean;
   tour?: string;
   variants: Variants;
   icon: LucideIcon;
-  /** The tile sits behind the main screens' icons; utility links keep the bare icon. */
-  tile?: boolean;
   /** A count on the link (unread messages): `label` is what is drawn, `sr` what a screen reader says. */
   badge?: { label: string; sr: string } | null;
   children: ReactNode;
@@ -47,16 +45,14 @@ function RailLink({ href, active, calm, tour, variants, icon: Icon, tile = true,
       {active && (
         <motion.span
           aria-hidden
-          layoutId={calm ? undefined : "rail-pill"}
+          layoutId={calm ? undefined : "rail-thread"}
           initial={calm ? { opacity: 0 } : false}
           animate={{ opacity: 1 }}
           transition={calm ? { duration: 0.3 } : SPRING_SOFT}
-          className="lm-rail-pill"
+          className="absolute inset-y-2.5 start-0 w-0.5 rounded-full bg-gold"
         />
       )}
-      <span aria-hidden className={tile ? "lm-nav-icon" : "flex size-5 shrink-0 items-center justify-center"}>
-        <Icon className="size-[1.0625rem] shrink-0" />
-      </span>
+      <Icon aria-hidden className="size-[1.125rem] shrink-0" strokeWidth={1.5} />
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {badge && (
         <span className="ms-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-teal-700 px-1.5 text-[0.625rem] font-semibold leading-none text-white">
@@ -72,7 +68,7 @@ function RailLink({ href, active, calm, tour, variants, icon: Icon, tile = true,
 const RAIL_GROUPS = ["daily", "care"] as const;
 
 /**
- * Desktop rail, top to bottom: brand and language, the patient's own card (name and care path), the screens in two
+ * Desktop rail, top to bottom: brand, language and notifications, the patient's own card (name and care path), the screens in two
  * labelled groups, then, pinned to the bottom, the safety block (SOS and the numbers to call), settings, the tour and
  * sign-out. If the window is short the whole rail scrolls as one: no tiny scroll area inside it.
  */
@@ -100,13 +96,14 @@ export function PatientRail() {
       initial="hidden"
       animate="show"
       variants={list}
-      className="lm-rail sticky top-4 m-4 me-0 hidden h-[calc(100dvh-2rem)] w-64 shrink-0 self-start overflow-y-auto overscroll-contain lg:flex lg:flex-col"
+      className="lm-rail sticky top-0 hidden h-dvh w-[17rem] shrink-0 self-start overflow-y-auto overscroll-contain lg:flex lg:flex-col"
     >
-      <motion.div variants={item} className="flex items-center justify-between gap-2 px-4 pb-3 pt-5">
-        <span className="inline-flex rounded-2xl bg-white/90 px-3 py-1.5 shadow-sm">
-          <BrandLogo size="sm" href={null} />
+      <motion.div variants={item} className="flex items-center justify-between gap-1 pb-4 pe-3 ps-4 pt-6">
+        <BrandLogo size="md" href={null} />
+        <span className="flex items-center">
+          <PatientLanguage />
+          <NotificationBell placement="rail" />
         </span>
-        <PatientLanguage />
       </motion.div>
 
       <motion.div variants={item} className="px-3">
@@ -145,7 +142,7 @@ export function PatientRail() {
 
       {/* Account links follow the screens and scroll with them... */}
       <motion.div variants={list} className="space-y-0.5 px-3 pb-3 pt-1">
-        <RailLink href={settings.href} icon={settings.icon} tile={false} active={isActive(pathname, settings.href)} calm={calm} variants={item}>
+        <RailLink href={settings.href} icon={settings.icon} active={isActive(pathname, settings.href)} calm={calm} variants={item}>
           {copy.shell.nav.settings}
         </RailLink>
         <motion.div variants={item}>
@@ -174,8 +171,7 @@ export function PatientRail() {
 
       {/* ...but the safety block is pinned: SOS and the numbers to call stay in view whatever the window height. */}
       <motion.div variants={item} className="lm-rail-footer sticky bottom-0 px-3 pb-4 pt-2">
-        <div className="lm-rail-safety space-y-2 p-2.5">
-          <p className="lm-rail-group !mt-0 !px-1">{copy.shell.safetyTitle}</p>
+        <div role="group" aria-label={copy.shell.safetyTitle} className="space-y-2 border-t border-line px-1 pt-4">
           <SosButton variant="wide" />
           <HelpNow className="w-full justify-center" />
         </div>
@@ -206,7 +202,6 @@ function RailProfile() {
       <span className="min-w-0">
         <span className="block truncate text-sm leading-tight text-ink" dir="auto">{name}</span>
         <span className="mt-1 flex items-center gap-1.5 text-xs text-ink-muted">
-          <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: "var(--cond)" }} />
           <span className="truncate">{copy.home.welcome.motif[profile.track]}</span>
         </span>
       </span>
@@ -221,15 +216,6 @@ export function PatientVerificationNotice() {
   return <EmailVerificationBanner audience="patient" />;
 }
 
-/** Desktop only: notifications sit at the top end of the content, not in the rail. */
-export function PatientTopActions() {
-  return (
-    <div className="hidden justify-end pb-2 lg:flex">
-      <NotificationBell placement="strip" />
-    </div>
-  );
-}
-
 /**
  * Small screens have no rail, so the same brand, language switch and notifications sit in a slim
  * strip at the top of the page. It scrolls away with the content: there is no fixed header.
@@ -240,18 +226,19 @@ export function PatientMobileStrip() {
   const initial = (name.trim()[0] ?? "V").toUpperCase();
 
   return (
-    <div className="lm-topbar flex items-center justify-between gap-3 px-4 pb-3 pt-4 sm:px-6 lg:hidden">
+    <div className="lm-topbar flex items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:hidden">
       <BrandLogo size="md" href={null} />
-      <div className="flex items-center gap-1.5 sm:gap-2.5">
+      <div className="flex items-center gap-1 sm:gap-2.5">
         {/* No rail on small screens, so SOS sits here. */}
         <HelpNow label="short" />
         <SosButton variant="compact" />
-        <PatientLanguage />
+        {/* No room on the narrowest phones: the language is in Settings too. */}
+        <span className="max-[24rem]:hidden"><PatientLanguage /></span>
         <NotificationBell placement="strip" />
         <Link
           href="/dashboard/settings"
           aria-label={copy.shell.nav.settings}
-          className="inline-flex size-11 items-center justify-center rounded-full bg-gradient-to-br from-teal-400 to-teal-800 text-sm  text-white shadow-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
+          className="lm-avatar inline-flex size-11 shrink-0 items-center justify-center rounded-full text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
         >
           {initial}
         </Link>
@@ -274,7 +261,7 @@ export function PatientTabBar() {
   return (
     <nav
       aria-label={copy.shell.navLabel}
-      className="lm-glass lm-tabbar fixed inset-x-3 bottom-3 z-40 grid grid-flow-col auto-cols-fr items-end rounded-[1.75rem] px-1.5 pb-1.5 pt-1.5 lg:hidden"
+      className="lm-tabbar fixed inset-x-0 bottom-0 z-40 grid grid-flow-col auto-cols-fr items-end px-1 pt-1.5 lg:hidden"
       style={{ paddingBottom: "max(0.375rem, env(safe-area-inset-bottom))" }}
     >
       {tabs.map((item) => {
@@ -294,16 +281,19 @@ export function PatientTabBar() {
             )}
           >
             {active && !center && (
-              calm ? (
-                <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="absolute inset-0 rounded-2xl bg-teal-100/80" aria-hidden />
-              ) : (
-                <motion.span layoutId="tab-pill" transition={SPRING_SOFT} className="absolute inset-0 rounded-2xl bg-teal-100/80" aria-hidden />
-              )
+              <motion.span
+                aria-hidden
+                layoutId={calm ? undefined : "tab-thread"}
+                initial={calm ? { opacity: 0 } : false}
+                animate={{ opacity: 1 }}
+                transition={calm ? { duration: 0.3 } : SPRING_SOFT}
+                className="absolute inset-x-[28%] -top-1.5 h-0.5 rounded-full bg-gold"
+              />
             )}
             <span
               className={cn(
                 "relative flex items-center justify-center",
-                center && "size-12 rounded-full bg-gradient-to-br from-teal-300 to-teal-700 text-white shadow-brand ring-4 ring-white/70",
+                center && "size-12 rounded-full bg-ink text-white ring-4 ring-white",
               )}
             >
               <Icon className={center ? "size-5" : "size-[1.15rem]"} aria-hidden />
@@ -314,7 +304,7 @@ export function PatientTabBar() {
                 </span>
               )}
             </span>
-            <span className="relative max-w-full truncate px-0.5">{copy.shell.nav[key]}</span>
+            <span className="relative max-w-full truncate tracking-tight">{copy.shell.nav[key]}</span>
           </Link>
         );
       })}

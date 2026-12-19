@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, FileText, History } from "lucide-react";
+import { CalendarClock, FileText } from "lucide-react";
 import { MonthlyReport } from "@/components/patient/reports/MonthlyReport";
 import { ReportCard, ReportCardSkeleton } from "@/components/patient/reports/ReportCards";
 import { ReportView } from "@/components/patient/reports/ReportView";
@@ -28,7 +28,7 @@ export default function ReportsPage() {
 
   return (
     <div className="lm-rise">
-      <PageIntro eyebrow={copy.shell.eyebrows.reports} icon={History} title={copy.reports.title} subtitle={copy.reports.subtitle} hideTitle />
+      <PageIntro form="waves" title={copy.reports.title} subtitle={copy.reports.subtitle} />
 
       <div role="tablist" aria-label={copy.reports.title} className="mb-5 inline-flex gap-1 rounded-full border border-white/80 bg-white/60 p-1">
         {(["weekly", "monthly"] as const).map((tab) => (

@@ -41,13 +41,11 @@ export function SparkCard() {
   const hints = lowEnergyHints(mode, view?.guard.suggestions ?? []);
 
   return (
-    <GlassCard data-tour="spark" className="relative overflow-hidden">
-      <span aria-hidden className="pointer-events-none absolute -end-16 -top-16 size-48 rounded-full bg-gold-100/70 blur-3xl" />
-      <div className="relative">
+    <GlassCard data-tour="spark">
+      <div>
         <SectionTitle
           title={copy.title}
           subtitle={state === "calm" ? guardCopy.calmTitle : view?.headline ?? copy.subtitle}
-          action={<span className="chip shrink-0"><Zap className="size-3" aria-hidden />{copy.badge}</span>}
         />
 
         {state === "loading" ? (
@@ -84,12 +82,12 @@ export function SparkCard() {
                 <span>{fill(copy.progress, { a: done, b: total })}</span>
                 {later > 0 && <span>{fill(copy.later, { n: later })}</span>}
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-teal-100" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
-                <div className="h-full rounded-full bg-teal-600 transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+              <div className="h-0.5 rounded-full bg-teal-100" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+                <div className="h-full rounded-full bg-gold transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
               </div>
             </div>
 
-            <ul className="grid gap-2.5 md:grid-cols-3">
+            <ul className="grid gap-2.5 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
               <AnimatePresence initial={false} mode="popLayout">
               {shown.map((task, index) => (
                 <motion.li
@@ -97,7 +95,7 @@ export function SparkCard() {
                   layout
                   // A finished task checks, shrinks and leaves; the rest close the gap.
                   exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.28, ease: EASE_OUT } }}
-                  className={cn("lm-inset flex min-w-0 items-start gap-3 p-3.5", index === 0 && "ring-1 ring-teal-300/70")}
+                  className={cn("lm-inset flex min-w-0 items-start gap-3 p-3.5", index === 0 && "ring-1 ring-gold")}
                 >
                   <button
                     type="button"

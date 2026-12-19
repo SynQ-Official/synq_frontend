@@ -8,7 +8,6 @@ import {
   TrendingUp, Trash2, Zap,
 } from "lucide-react";
 import { SparkCard } from "@/components/patient/home/SparkCard";
-import { LuminaLogo } from "@/components/patient/ui/LuminaLogo";
 import { ErrorState, Skeleton } from "@/components/patient/ui/primitives";
 import { MoodPicker } from "@/components/patient/ui/MoodPicker";
 import { MoodEmoji } from "@/components/patient/ui/MoodEmoji";
@@ -249,7 +248,7 @@ function CheckinStepper({ saved, onSaved, medicines, doses, canRepeat, repair }:
         <div className="mb-6 flex items-center justify-between gap-3">
           <p className="text-xs font-medium text-ink-muted" aria-live="polite">{fill(copy.checkin.step, { a: index + 1, b: steps.length })}</p>
           <div className="h-1.5 w-32 overflow-hidden rounded-full bg-ink/10 sm:w-56" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
-            <motion.div className="h-full rounded-full bg-gradient-to-r from-teal-400 to-teal-700 rtl:bg-gradient-to-l" animate={{ width: `${progress}%` }} transition={{ duration: reduce ? 0 : 0.5, ease: EASE_OUT }} />
+            <motion.div className="h-full rounded-full bg-gold" animate={{ width: `${progress}%` }} transition={{ duration: reduce ? 0 : 0.5, ease: EASE_OUT }} />
           </div>
         </div>
 
@@ -504,7 +503,6 @@ function CompanionPanel({ mood, children }: { mood: MoodLevel | null; children?:
   return (
     <aside aria-label={c.title} className="flex flex-col gap-5 border-t border-white/70 bg-white/35 p-5 sm:p-6 lg:border-s lg:border-t-0">
       <div className="flex items-center gap-3">
-        <LuminaLogo size={44} presence />
         <div className="min-w-0">
           <p className="text-sm  text-ink">{c.title}</p>
           {mood && <p className="text-xs text-ink-muted">{copy.moods.label}: <MoodEmoji level={mood} className="align-[-0.15em] text-base" /> {copy.moods.levels[mood.level - 1].name}</p>}
@@ -566,7 +564,6 @@ function StartCard({ onBegin, steps, repeat, failed, onFull }: {
   return (
     <MoodStage mood={null} className="grid lg:grid-cols-[minmax(0,1fr)_21rem]">
       <section className="flex flex-col gap-7 p-6 sm:p-10" aria-labelledby="checkin-start-title">
-        <LuminaLogo size={84} presence float glow />
         <div>
           <h2 id="checkin-start-title" className="text-[clamp(1.625rem,1.2rem+1.4vw,2.25rem)]  leading-tight tracking-tight text-ink">{s.title}</h2>
           <p className="mt-2 text-sm font-medium text-teal-800">{fill(s.duration, { n: steps.length })}</p>

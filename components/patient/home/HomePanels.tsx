@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { GoalList } from "@/components/patient/checkin/CheckinFlow";
-import { LuminaLogo } from "@/components/patient/ui/LuminaLogo";
-import { ErrorState, GlassCard, Skeleton } from "@/components/patient/ui/primitives";
+import { ErrorState, GlassCard, SectionTitle, Skeleton } from "@/components/patient/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { useTodayCheckin } from "@/hooks/patient/useCheckin";
 import { usePatientCopy } from "@/hooks/usePatientCopy";
@@ -13,19 +12,6 @@ import { fill } from "@/lib/i18n/patient";
 /** Home's right column: today's goals from the check-in. (The reading band sits under the overview — see `ReadsBand`.) */
 export function HomeSidePanel() {
   return <GoalsPanel />;
-}
-
-function PanelHeader({ title, subtitle, badge }: { title: string; subtitle: string; badge?: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <LuminaLogo size={44} presence />
-      <div className="min-w-0 flex-1">
-        <h2 className="text-base  leading-tight text-ink">{title}</h2>
-        <p className="text-xs text-muted-foreground">{subtitle}</p>
-      </div>
-      {badge && <span className="chip shrink-0"><Sparkles className="size-3" aria-hidden />{badge}</span>}
-    </div>
-  );
 }
 
 /** Today's goals: set during the check-in, resolved here with one tap as the day goes. */
@@ -38,7 +24,7 @@ function GoalsPanel() {
 
   return (
     <GlassCard as="aside" data-tour="goals" aria-label={g.title} className="flex flex-col gap-4">
-      <PanelHeader title={g.title} subtitle={goals.length ? fill(g.progress, { a: resolved, b: goals.length }) : g.subtitle} />
+      <SectionTitle title={g.title} subtitle={goals.length ? fill(g.progress, { a: resolved, b: goals.length }) : g.subtitle} />
 
       {today.error ? (
         <ErrorState onRetry={() => void today.refresh()} />

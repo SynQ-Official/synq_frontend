@@ -2083,8 +2083,8 @@ html[data-track="PSYCHOSIS"] .lm-canvas[data-surface="clean"]::after {
     0 36px 72px -40px rgb(36 107 112 / 0.3);
 }
 
-/* Patient app: one geometric sans throughout (the serif belongs to the public site). */
-.lm-canvas[data-surface="clean"] {
+/* Family portal: one geometric sans throughout. The patient's screens share the public site's serif. */
+.lm-canvas[data-surface="clean"]:not([data-portal="patient"]) {
   --font-home-serif: var(--font-sans);
 }
 
@@ -2698,6 +2698,400 @@ html[data-track="PSYCHOSIS"] .lm-rise {
   html[data-track="SCHIZOPHRENIA"] .lm-starter:hover,
   html[data-track="PSYCHOSIS"] .lm-starter:hover {
     transform: none;
+  }
+}
+
+/*
+ * ===== PATIENT SURFACE =====
+ * The signed-in adult's screens wear the public site's look: the same flat light canvas, the brand's own teal and gold,
+ * white sheets with a hairline edge and a gold thread for the active choice. It is scoped to [data-portal="patient"]
+ * (the frame, and <html> for dialogs and popovers), so the family portal, which shares "clean", keeps its own.
+ * The condition no longer tints anything here but --cond details and the mood's own colours.
+ */
+:is(html, .lm-canvas)[data-surface="clean"][data-portal="patient"] {
+  --clean-ink: #114c61;
+  --clean-teal: #114c61;
+  --clean-line: #dfe9ea;
+
+  --color-foreground: #114c61;
+  --color-card-foreground: #114c61;
+  --color-popover-foreground: #114c61;
+  --color-ink: #114c61;
+  --color-ink-soft: #3c5864;
+  --color-ink-muted: #4f6873;
+  --color-ink-subtle: #5f7883;
+  --color-muted-foreground: #4f6873;
+
+  --color-teal-50: #f1f8f8;
+  --color-teal-100: #ddedef;
+  --color-teal-200: #bfdde1;
+  --color-teal-300: #a3cdd1;
+  --color-teal-400: #86babc;
+  --color-teal-500: #5b9091;
+  --color-teal-600: #2b7080;
+  --color-teal-700: #226273;
+  --color-teal-800: #1a576a;
+  --color-teal-900: #114c61;
+
+  --color-gold: #c9af6f;
+  --color-gold-50: #fbf7ec;
+  --color-gold-100: #e6d5aa;
+  --color-gold-300: #c9af6f;
+  --color-gold-600: #ae8a39;
+  --color-gold-700: #7a5f1f;
+
+  --color-sage: #7fb0ae;
+  --color-sage-50: #eff6f6;
+  --color-sage-100: #dcebea;
+  --color-sage-700: #3f6f6f;
+
+  --color-line-strong: #cbdadc;
+  --color-input: #cbdadc;
+  --color-outline: #cbdadc;
+  --color-primary: #114c61;
+  --color-primary-hover: #1a576a;
+  --color-ring: #5b9091;
+  --color-accent: #ddedef;
+  --color-accent-foreground: #1a576a;
+
+  --shadow-brand: none;
+  --shadow-soft: none;
+  --shadow-soft-hover: 0 20px 44px -32px rgb(17 76 97 / 0.5);
+
+  [data-mood] {
+    --color-teal-700: #226273;
+    --color-teal-800: #1a576a;
+    --color-teal-900: #114c61;
+  }
+
+  /* Sheets, in three depths: the sheet, a quiet area inside it, a row. */
+  .lm-glass,
+  .lm-paper {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #fff;
+    border: 1px solid var(--clean-line);
+    border-radius: 1.75rem;
+    box-shadow: none;
+  }
+
+  .lm-paper {
+    border-radius: 1.25rem;
+    line-height: 1.75rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .lm-paper:focus-within {
+    border-color: #5b9091;
+    box-shadow: 0 0 0 3px rgb(91 144 145 / 0.18);
+  }
+
+  .lm-soft,
+  .chart-well {
+    background: transparent;
+    border: 0;
+  }
+
+  :is(.lm-inset, .list-row, .lm-starter, .lm-bubble-lumina) {
+    background: #f5f9f9;
+    border: 1px solid transparent;
+    border-radius: 1.125rem;
+  }
+
+  .lm-hero {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #eaf3f4;
+    border: 0;
+    box-shadow: none;
+  }
+
+  /* The mood only breathes on the sheet: one flat tint, no light. */
+  .lm-mood-stage {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--mood-a) 22%, #fff);
+    border: 1px solid var(--clean-line);
+    border-radius: 2.25rem;
+    box-shadow: none;
+    transition: background-color 600ms ease;
+  }
+
+  [class*="border-white/"] {
+    border-color: var(--clean-line);
+  }
+
+  .lm-mood-stage[data-mood="3"],
+  :is([class^="bg-white/"], [class*=" bg-white/"]) {
+    background: #fff;
+  }
+
+  /* Every section title speaks in the public site's serif; the crisis screens keep their plain, heavier one. */
+  h2:not([class*="font-light"], .font-semibold) {
+    font-family: var(--font-home-serif), serif;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  h2:not([class*="font-light"], [class*="clamp"], .font-semibold) {
+    font-size: 1.5rem;
+  }
+
+  &:is([dir="rtl"], [dir="rtl"] *) h2:not([class*="font-light"], .font-semibold) {
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+    line-height: 1.45;
+  }
+
+  /* Small parts. */
+  :is(button, a, span).bg-teal-600,
+  :is(button, a, span).bg-teal-700 {
+    background-color: #114c61;
+  }
+
+  .lm-breath {
+    background: #eaf3f4;
+    box-shadow: 0 0 0 1px #c9af6f;
+  }
+
+  .lm-orb {
+    background: transparent;
+    border: 1.5px solid #c9af6f;
+    box-shadow: inset 0 0 0 0.5rem #f8fbfa, inset 0 0 0 calc(0.5rem + 1px) #86babc;
+  }
+
+  .lm-logo-halo {
+    display: none;
+  }
+
+  .lm-logo-disc {
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--clean-line);
+  }
+
+  .chip {
+    background: transparent;
+    border-color: var(--color-line-strong);
+    color: #226273;
+  }
+
+  .chip-success {
+    background: #eff6f6;
+    border-color: transparent;
+    color: #3f6f6f;
+  }
+
+  .chip-pending {
+    background: #fbf7ec;
+    border-color: transparent;
+    color: #7a5f1f;
+  }
+
+  /* An icon beside a title, not a tile. */
+  .stat-tile {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    color: #2b7080;
+    height: 1.75rem;
+    justify-content: flex-start;
+    width: 1.375rem;
+  }
+
+  .stat-tile-gold {
+    color: #ae8a39;
+  }
+
+  .progress-fill {
+    background-image: none;
+    background-color: #c9af6f;
+  }
+
+  .progress-track {
+    background: #e4eeef;
+  }
+
+  .segmented {
+    background: #fff;
+    border-color: var(--clean-line);
+  }
+
+  :is(.lm-tab[aria-selected="true"], .lm-tab[aria-pressed="true"]) {
+    background: #114c61;
+    box-shadow: none;
+    color: #fff;
+  }
+
+  .lm-range {
+    background: linear-gradient(90deg, #2b7080 var(--pct), #ddedef var(--pct));
+  }
+
+  .lm-bubble-user {
+    background: #114c61;
+    box-shadow: none;
+  }
+
+  /* Buttons: the public pill, flat deep teal, and its white twin. */
+  .bg-primary {
+    background-color: #114c61;
+    background-image: none;
+  }
+
+  :is(button, a).bg-primary {
+    box-shadow: none;
+  }
+
+  .btn-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #fff;
+    border-color: var(--color-line-strong);
+    color: #114c61;
+  }
+
+  @media (hover: hover) {
+    :is(button, a).bg-primary:not(:disabled, [aria-disabled="true"]):hover {
+      background-color: #1a576a;
+      background-image: none;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .btn-glass:not(:disabled, [aria-disabled="true"]):hover {
+      background: #f1f8f8;
+      border-color: #86babc;
+      box-shadow: none;
+      color: #114c61;
+      transform: none;
+    }
+
+    :is(button, a).lm-inset:hover {
+      background: #ecf4f5;
+      border-color: transparent;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .lm-card-lift:hover {
+      box-shadow: 0 20px 44px -32px rgb(17 76 97 / 0.5);
+    }
+  }
+}
+
+/* The page itself: flat, like the public one. Nothing glows or drifts behind the words. */
+.lm-canvas[data-surface="clean"][data-portal="patient"] {
+  background: #f8fbfa;
+}
+
+:root .lm-canvas[data-surface="clean"][data-portal="patient"]::before,
+html:root[data-track] .lm-canvas[data-surface="clean"][data-portal="patient"]::after,
+:root .lm-canvas[data-surface="clean"][data-portal="patient"]::after {
+  content: none;
+}
+
+/* The frame: the white sheet of the public header, with its rounded shoulders, turned on its side (the rail) or upside down (the tab bar). */
+.lm-canvas[data-portal="patient"] {
+  .lm-rail {
+    border: 0;
+    border-end-end-radius: 2.25rem;
+    border-start-end-radius: 2.25rem;
+    box-shadow: 0 0 44px -28px rgb(17 76 97 / 0.5);
+    color: #114c61;
+  }
+
+  .lm-rail::before {
+    content: none;
+  }
+
+  .lm-tabbar {
+    border: 0;
+    border-radius: 1.75rem 1.75rem 0 0;
+    box-shadow: 0 -20px 44px -32px rgb(17 76 97 / 0.5);
+    color: #114c61;
+  }
+
+  .lm-topbar {
+    border: 0;
+    border-radius: 0 0 1.75rem 1.75rem;
+    box-shadow: 0 20px 44px -32px rgb(17 76 97 / 0.5);
+  }
+
+  .lm-rail .lm-nav-link {
+    border-radius: 0.75rem;
+    color: #3c5864;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    padding-inline: 1rem;
+  }
+
+  .lm-rail .lm-nav-link svg {
+    color: #5b9091;
+  }
+
+  .lm-rail .lm-nav-link .text-white,
+  .lm-rail .lm-nav-link .text-white * {
+    color: #fff;
+  }
+
+  .lm-rail .lm-nav-link:hover {
+    background: #f1f8f8;
+    color: #114c61;
+  }
+
+  .lm-rail .lm-nav-link[aria-current="page"],
+  .lm-rail .lm-nav-link[aria-current="page"] svg,
+  .lm-tabbar [aria-current="page"],
+  .lm-tabbar [aria-current="page"] svg {
+    color: #114c61;
+  }
+
+  .lm-tabbar [aria-current="page"] .bg-ink svg,
+  .lm-tabbar .bg-ink svg {
+    color: #fff;
+  }
+
+  .lm-rail-group {
+    color: #5f7883;
+    font-weight: 400;
+    padding-inline: 1rem;
+  }
+
+  .lm-rail-profile {
+    background: transparent;
+    border: 0;
+  }
+
+  .lm-avatar {
+    background: #f1f8f8;
+    box-shadow: inset 0 0 0 1px #c9af6f;
+    color: #114c61;
+  }
+
+  .lm-signout {
+    border: 0;
+    border-radius: 0.75rem;
+    color: #3c5864;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    padding-inline: 1rem;
+  }
+
+  .lm-signout-icon {
+    background: none;
+    color: #5b9091;
+    height: 1.125rem;
+    width: 1.125rem;
+  }
+
+  .lm-signout:hover:not(:disabled) {
+    background: #faf3f3;
+    color: #8f5252;
+  }
+
+  .lm-signout:hover:not(:disabled) .lm-signout-icon {
+    background: none;
+    color: #8f5252;
   }
 }
 

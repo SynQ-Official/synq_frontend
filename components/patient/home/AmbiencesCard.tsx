@@ -18,12 +18,10 @@ export function AmbiencesCard() {
 
   return (
     <GlassCard className="flex items-center gap-3">
-      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-800" aria-hidden>
-        <Headphones className="size-[1.125rem]" />
-      </span>
+      <Headphones className="size-6 shrink-0 text-teal-600" strokeWidth={1.5} aria-hidden />
       <div className="min-w-0 flex-1">
-        <h2 className="text-sm font-medium text-ink">{copy.title[ambiences.track]}</h2>
-        <p className="mt-0.5 text-xs leading-snug text-ink-soft">{copy.subtitle[ambiences.track]}</p>
+        <h2 className="text-base text-ink">{copy.title[ambiences.track]}</h2>
+        <p className="mt-0.5 text-[0.8125rem] leading-snug text-ink-soft">{copy.subtitle[ambiences.track]}</p>
       </div>
       <Button asChild variant="outline" size="sm" className="min-h-11 shrink-0 rounded-full px-4">
         <Link href="/dashboard/ambiances">{copy.open}</Link>

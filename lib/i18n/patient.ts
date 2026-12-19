@@ -101,7 +101,7 @@ const en = {
       start: "Start today's check-in", add: "Add goals", update: "Update check-in",
     },
     plan: {
-      title: "Today's plan", subtitle: "Small steps. Big impact.", empty: "Nothing planned yet — try a short exercise below.",
+      title: "Today's plan", subtitle: "Small steps. Big impact.", empty: "Nothing planned yet — try a short exercise below.", emptyPsychosis: "Your clinician will assign exercises to you here.",
       assigned: "From your care team", suggested: "Suggested for you", markDone: "Mark done", completed: "Done today", start: "Start",
     },
     exercise: {
@@ -866,7 +866,7 @@ const ar: PatientCopy = {
       start: "ابدأ فحص اليوم", add: "أضف أهدافًا", update: "حدّث الفحص",
     },
     plan: {
-      title: "خطة اليوم", subtitle: "خطوات صغيرة. أثر كبير.", empty: "لا شيء مخطط بعد — جرّب تمرينًا قصيرًا أدناه.",
+      title: "خطة اليوم", subtitle: "خطوات صغيرة. أثر كبير.", empty: "لا شيء مخطط بعد — جرّب تمرينًا قصيرًا أدناه.", emptyPsychosis: "سيُسنِد إليك مختصّك تمارين هنا.",
       assigned: "من فريق رعايتك", suggested: "مقترح لك", markDone: "تم", completed: "أُنجز اليوم", start: "ابدأ",
     },
     exercise: {

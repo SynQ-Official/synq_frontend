@@ -42,9 +42,9 @@ function WritingStats() {
             { label: s.entries, value: totals.entries },
             { label: s.days, value: totals.activeDays },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-2xl bg-white/70 px-2 py-3">
-              <dd className="flex items-center justify-center gap-1 text-xl  tabular-nums text-ink">{stat.value}</dd>
-              <dt className="mt-0.5 text-[0.6875rem] leading-tight text-muted-foreground">{stat.label}</dt>
+            <div key={stat.label} className="border-line text-start [&:not(:first-child)]:border-s [&:not(:first-child)]:ps-5">
+              <dd className="font-[family-name:var(--font-home-serif)] rtl:font-sans text-[2.25rem] font-light leading-none tabular-nums text-ink">{stat.value}</dd>
+              <dt className="mt-1.5 text-[0.8125rem] leading-tight text-ink-soft">{stat.label}</dt>
             </div>
           ))}
         </dl>
@@ -70,7 +70,7 @@ function PromptOfTheDay({ onUse }: { onUse: (prompt: string) => void }) {
   return (
     <section aria-label={p.title} className="lm-hero p-5">
       <p className="lm-eyebrow flex items-center gap-2"><Sparkles className="size-3.5" aria-hidden />{p.title}</p>
-      <p className="mt-3 min-h-12 text-[1.0625rem] font-medium leading-snug text-ink" dir="auto">{prompt ?? " "}</p>
+      <p className="mt-3 min-h-12 font-[family-name:var(--font-home-serif)] rtl:font-sans text-[1.5rem] font-light leading-[1.2] text-ink" dir="auto">{prompt ?? " "}</p>
       <Button size="sm" variant="outline" className="mt-4" disabled={!prompt} onClick={() => prompt && onUse(prompt)}>
         <PencilLine aria-hidden />{p.use}
       </Button>
