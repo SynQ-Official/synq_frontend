@@ -3,6 +3,12 @@
  * (server side) uses it too.
  */
 
+/** One refused field of a 400/409: a dotted path (`contacts.1.phone`) and a stable code (see synq_backend docs/validation/error-codes.md). */
+export interface FieldError {
+  field: string;
+  code: string;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -12,6 +18,16 @@ export class ApiError extends Error {
   ) {
     super(message);
     this.name = "ApiError";
+  }
+
+  /** The fields the API refused, in its order; empty when the answer names none. */
+  get fieldErrors(): FieldError[] {
+    return fieldErrorsOf(this.payload);
+  }
+
+  /** The code the API gave this field (or a field under it), if any. */
+  fieldCode(field: string): string | undefined {
+    return this.fieldErrors.find((e) => e.field === field || e.field.startsWith(`${field}.`))?.code;
   }
 
   get isUnauthorized(): boolean {
@@ -54,6 +70,16 @@ export function messageFrom(payload: unknown, status: number): string {
   if (typeof message === "string" && message.trim()) return message;
   if (typeof body?.error === "string" && body.error.trim()) return body.error;
   return DEFAULT_MESSAGES[status] ?? `Request failed (HTTP ${status}).`;
+}
+
+/** The `errors` list of a refusal, keeping only well-formed entries. */
+export function fieldErrorsOf(payload: unknown): FieldError[] {
+  const list = asRecord(payload)?.errors;
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((item) => {
+    const entry = asRecord(item);
+    return typeof entry?.field === "string" && typeof entry.code === "string" ? [{ field: entry.field, code: entry.code }] : [];
+  });
 }
 
 /** The machine-readable `code` of a refusal (e.g. ORIENTATION_COMPLETED, MIRA_BUSY), when it has one. */

@@ -1,6 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { FieldError, FormErrorSummary, FormFailureBanner } from "@/components/shared/FormFeedback";
+import { defaultCountry } from "@/components/shared/PhoneField";
+import { checkPhone } from "@/lib/forms/phone";
+import { useFormFlow } from "@/lib/forms/useFormFlow";
+import { validationMessage } from "@/lib/i18n/validation";
 import { useRouter } from "next/navigation";
 import { FileCheck, LogOut, Settings, ShieldCheck, Trash2, UserRound, Users } from "lucide-react";
 import { TwoFactorSettings } from "@/components/auth/TwoFactor";
@@ -108,43 +113,51 @@ function MobileSignOut() {
 }
 function ProfileForm({ profile, onSaved }: { profile: ParentProfile; onSaved: (p: ParentProfile) => void }) {
   const { t } = useFamilyCopy();
-  const { setLanguage } = useLanguage();
+  const { setLanguage, siteLanguage } = useLanguage();
   const [form, setForm] = useState({ firstName: profile.firstName, lastName: profile.lastName, phone: profile.phoneNumber ?? "", lang: profile.language === "AR" ? "ar" as const : "en" as const });
-  const [note, setNote] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const flow = useFormFlow({
+    firstName: { id: "parent-first-name", label: t.auth.firstName },
+    lastName: { id: "parent-last-name", label: t.auth.lastName },
+    phone: { id: "parent-phone", label: t.auth.phone },
+  });
+  const edit = (patch: Partial<typeof form>) => {
+    for (const key of Object.keys(patch) as (keyof typeof patch)[]) if (key !== "lang") flow.clear(key);
+    setSaved(false);
+    setForm((f) => ({ ...f, ...patch }));
+  };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBusy(true);
-    setNote(null);
-    try {
-      const { data } = await familyApi.updateMe({ firstName: form.firstName.trim(), lastName: form.lastName.trim(), phone: form.phone.trim() || null, lang: form.lang });
-      onSaved(data);
-      setLanguage(form.lang);
-      setNote({ kind: "ok", text: t.safety.saved });
-    } catch {
-      setNote({ kind: "error", text: t.error });
-    } finally {
-      setBusy(false);
-    }
+    setSaved(false);
+    // An emptied phone clears it; a typed one must be a real number, sent as E.164.
+    const phone = form.phone.trim() ? checkPhone(form.phone, "contact", defaultCountry()) : null;
+    if (flow.reject({ ...(phone && !phone.ok && { phone: validationMessage(phone.code, siteLanguage) }) })) return;
+    const result = await flow.run(() => familyApi.updateMe({ firstName: form.firstName.trim(), lastName: form.lastName.trim(), phone: phone?.ok ? phone.phone : null, lang: form.lang }));
+    if (!result.ok) return;
+    onSaved(result.value.data);
+    setLanguage(form.lang);
+    setSaved(true);
   };
 
   return (
     <Card>
       <CardTitle icon={UserRound} title={t.settings.profile} subtitle={<span dir="ltr">{profile.email}</span>} />
       <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
-        <label className="text-sm font-medium">{t.auth.firstName}<input required maxLength={60} className={inputClass} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} /></label>
-        <label className="text-sm font-medium">{t.auth.lastName}<input required maxLength={60} className={inputClass} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} /></label>
-        <label className="text-sm font-medium">{t.auth.phone}<input className={inputClass} dir="ltr" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
+        <label className="text-sm font-medium">{t.auth.firstName}<input required maxLength={60} className={inputClass} value={form.firstName} onChange={(e) => edit({ firstName: e.target.value })} {...flow.props("firstName")} /><FieldError id="parent-first-name" message={flow.errors.firstName} /></label>
+        <label className="text-sm font-medium">{t.auth.lastName}<input required maxLength={60} className={inputClass} value={form.lastName} onChange={(e) => edit({ lastName: e.target.value })} {...flow.props("lastName")} /><FieldError id="parent-last-name" message={flow.errors.lastName} /></label>
+        <label className="text-sm font-medium">{t.auth.phone}<input className={inputClass} dir="ltr" inputMode="tel" placeholder="+216 20 123 456" value={form.phone} onChange={(e) => edit({ phone: e.target.value })} {...flow.props("phone")} /><FieldError id="parent-phone" message={flow.errors.phone} /></label>
         <label className="text-sm font-medium">{t.language}
-          <select className={inputClass} value={form.lang} onChange={(e) => setForm({ ...form, lang: e.target.value === "ar" ? "ar" : "en" })}>
+          <select className={inputClass} value={form.lang} onChange={(e) => edit({ lang: e.target.value === "ar" ? "ar" : "en" })}>
             <option value="en">English</option>
             <option value="ar">العربية</option>
           </select>
         </label>
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-          <PrimaryButton type="submit" disabled={busy}>{t.settings.save}</PrimaryButton>
-          {note && <Notice kind={note.kind}>{note.text}</Notice>}
+          <FormErrorSummary items={flow.items} attempt={flow.attempt} className="w-full" />
+          <FormFailureBanner failure={flow.failure} className="w-full" />
+          <PrimaryButton type="submit" disabled={flow.saving} aria-busy={flow.saving}>{t.settings.save}</PrimaryButton>
+          {saved && <Notice kind="ok">{t.safety.saved}</Notice>}
         </div>
       </form>
     </Card>

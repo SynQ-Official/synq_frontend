@@ -16,6 +16,9 @@ import {
   type ClinicAccessInput,
 } from "@/lib/api/clinic-access";
 import { ApiError } from "@/lib/api/client";
+import { FormErrorSummary } from "@/components/shared/FormFeedback";
+import { checkPhone } from "@/lib/forms/phone";
+import { validationMessage } from "@/lib/i18n/validation";
 import { PSY_APP_URL, ROUTES } from "@/lib/config/routes";
 import { accessCopy } from "@/lib/i18n/access";
 import { Building2, CircleCheck, ExternalLink, Mail, Phone, ShieldAlert, UserRound } from "lucide-react";
@@ -31,6 +34,7 @@ const TEXT_FIELDS = [
 ] as const;
 
 const id = (field: ClinicAccessField) => `clinic-${field}`;
+const CHECKED: readonly string[] = ["fullName", "email", "clinicName", "phone", "country"];
 
 /**
  * /clinic-access: a clinic or clinician asks the SynQ team for access; the request lands in the back office. Once the
@@ -44,7 +48,10 @@ export function ClinicAccessScreen() {
   const [values, setValues] = useState(EMPTY);
   const [invalid, setInvalid] = useState<ClinicAccessCheckedField[]>([]);
   const [failure, setFailure] = useState<keyof typeof form.failures | null>(null);
+  /** What the API said about a field, by its stable code (in the page's language), over the form's generic line. */
+  const [refused, setRefused] = useState<Partial<Record<ClinicAccessCheckedField, string>>>({});
   const [pending, setPending] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [sent, setSent] = useState(false);
   const sentRef = useRef<HTMLDivElement>(null);
 
@@ -57,13 +64,21 @@ export function ClinicAccessScreen() {
     setValues((current) => ({ ...current, [field]: value }));
     setInvalid((current) => current.filter((name) => name !== field));
   };
-  const error = (field: ClinicAccessCheckedField) => (invalid.includes(field) ? form.errors[field] : null);
+  const error = (field: ClinicAccessCheckedField) => {
+    if (!invalid.includes(field)) return null;
+    if (refused[field]) return refused[field];
+    // A phone says what is wrong with it (no country code, wrong length, no such number), not just "invalid".
+    const phone = field === "phone" ? checkPhone(values.phone, "contact", values.country || "TN") : null;
+    return phone && !phone.ok ? validationMessage(phone.code, language) : form.errors[field];
+  };
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     const wrong = invalidClinicAccessFields(values);
     setInvalid(wrong);
+    if (wrong.length) setAttempt((n) => n + 1);
+    setRefused({});
     setFailure(null);
     if (wrong.length) return document.getElementById(id(wrong[0]))?.focus();
     setPending(true);
@@ -73,6 +88,14 @@ export function ClinicAccessScreen() {
     } catch (caught) {
       const status = caught instanceof ApiError ? caught.status : 0;
       setFailure(status === 429 ? "rateLimited" : status === 400 ? "rejected" : "unavailable");
+      // The API names what it refused: mark those fields, say why, and put the keyboard on the first.
+      const named = caught instanceof ApiError && status === 400 ? caught.fieldErrors.filter((e) => CHECKED.includes(e.field as ClinicAccessCheckedField)) : [];
+      if (named.length) {
+        setAttempt((n) => n + 1);
+        setInvalid(named.map((e) => e.field as ClinicAccessCheckedField));
+        setRefused(Object.fromEntries(named.map((e) => [e.field, validationMessage(e.code, language)])));
+        document.getElementById(id(named[0].field as ClinicAccessField))?.focus();
+      }
     } finally {
       setPending(false);
     }
@@ -139,13 +162,14 @@ export function ClinicAccessScreen() {
                 value={values.message}
                 onChange={(event) => set("message", event.target.value)}
                 aria-describedby="clinic-no-patient-data"
-                className="rounded-control border-line-strong bg-white px-4 py-3 text-[0.9375rem] text-ink focus-visible:border-teal-500 focus-visible:ring-teal-500 md:text-[0.9375rem]"
+                className="rounded-control border-line-strong bg-white px-4 py-3 text-base text-ink focus-visible:border-teal-500 focus-visible:ring-teal-500 md:text-base lg:text-[0.9375rem]"
               />
             </FormField>
             <p id="clinic-no-patient-data" role="note" className="flex items-start gap-2.5 border-s-2 border-gold ps-4 text-base leading-6 text-ink">
               <ShieldAlert className="mt-0.5 size-4 shrink-0 text-gold-700" aria-hidden />
               {copy.noPatientData}
             </p>
+            <FormErrorSummary attempt={attempt} items={invalid.map((name) => ({ id: id(name), label: form.labels[name], message: error(name) ?? "" }))} />
             {failure && <Alert>{form.failures[failure]}</Alert>}
             <Button type="submit" variant="auth" size="lg" disabled={pending} className="group min-h-14 gap-2">
               <SubmitLabel pending={pending} label={form.submit} busy={form.sending} />

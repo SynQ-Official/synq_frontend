@@ -74,5 +74,8 @@ describe("sendProblemOf", () => {
     expect(sendProblemOf(new ApiError("gone", 409))).toBe("closed");
     expect(sendProblemOf(new ApiError("boom", 500))).toBe("failed");
     expect(sendProblemOf(new Error("network"))).toBe("failed");
+    expect(sendProblemOf(new ApiError("down", 0, "NETWORK_ERROR"))).toBe("unknown");
+    expect(sendProblemOf(new ApiError("slow", 0, "TIMEOUT"))).toBe("unknown");
+    expect(sendProblemOf(new ApiError("gateway", 504))).toBe("unknown");
   });
 });

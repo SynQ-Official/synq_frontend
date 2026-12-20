@@ -1,6 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FieldError, FormFailureBanner } from "@/components/shared/FormFeedback";
+import { createSubmitGate, failureFor, type FormFailure } from "@/lib/forms/outcome";
+import { validationMessage } from "@/lib/i18n/validation";
 import { AlertCircle, LockKeyhole, Save } from "lucide-react";
 import { DictationControl } from "@/components/patient/journal/DictationControl";
 import { MoodPicker } from "@/components/patient/ui/MoodPicker";
@@ -66,7 +69,7 @@ export function EntryForm({
   initial = EMPTY_ENTRY,
   submitLabel,
   isSaving,
-  error,
+  failure,
   onSubmit,
   persistDraft = false,
   onCancel,
@@ -78,7 +81,8 @@ export function EntryForm({
   initial?: EntryValues;
   submitLabel: string;
   isSaving: boolean;
-  error?: string | null;
+  /** The last save that failed, kept until the next attempt: its refused fields, or what it means (nothing saved / not confirmed). */
+  failure?: FormFailure | null;
   onSubmit: (values: EntryValues) => void | Promise<void>;
   persistDraft?: boolean;
   onCancel?: () => void;
@@ -90,7 +94,7 @@ export function EntryForm({
   tags?: string[];
 }) {
   const copy = usePatientCopy();
-  const { language } = useLanguage();
+  const { language, siteLanguage } = useLanguage();
   const j = copy.journal;
   const page = variant === "page";
   const consents = useConsents().data;
@@ -100,6 +104,12 @@ export function EntryForm({
   const [values, setValues] = useState<EntryValues>(initial);
   const [goalTouched, setGoalTouched] = useState(initial.goalScore !== null);
   const [attempted, setAttempted] = useState(false);
+  const gate = useRef(createSubmitGate());
+  // The API refused the text itself (too long, a character it cannot store): said under the text, not in a banner.
+  const contentRefusal = failure?.kind === "rejected" ? failureFor(failure, "content") : undefined;
+  useEffect(() => {
+    if (contentRefusal) document.getElementById("journal-text")?.focus();
+  }, [contentRefusal]);
   const canSave = hasEntryContent({ ...values, tags });
   const dictate = useCallback((text: string) => setValues((current) => ({ ...current, content: appendDictation(current.content, text, MAX_TEXT) })), []);
 
@@ -140,7 +150,13 @@ ${insert.text} ` : `${insert.text} ` }));
       return;
     }
     const isPrivate = resolvePrivacy({ isNew, isPrivate: values.isPrivate, mode });
-    await onSubmit({ ...values, isPrivate, content: values.content.trim(), goalScore: goalTouched ? values.goalScore ?? 5 : null });
+    // One save at a time: Enter held down or a second tap must not send the entry twice.
+    if (!gate.current.enter()) return;
+    try {
+      await onSubmit({ ...values, isPrivate, content: values.content.trim(), goalScore: goalTouched ? values.goalScore ?? 5 : null });
+    } finally {
+      gate.current.leave();
+    }
   }
 
   const form = (
@@ -205,8 +221,8 @@ ${insert.text} ` : `${insert.text} ` }));
           maxLength={MAX_TEXT}
           dir="auto"
           placeholder={j.describe.placeholder}
-          aria-invalid={attempted && !canSave}
-          aria-describedby="journal-count"
+          aria-invalid={(attempted && !canSave) || Boolean(contentRefusal)}
+          aria-describedby={contentRefusal ? "journal-count journal-text-error" : "journal-count"}
           className={cn(
             page
               ? "lm-paper w-full resize-y text-base text-ink outline-none placeholder:text-muted-foreground"
@@ -214,6 +230,7 @@ ${insert.text} ` : `${insert.text} ` }));
             attempted && !canSave && "border-rose-700",
           )}
         />
+        <FieldError id="journal-text" message={contentRefusal ? validationMessage(contentRefusal.code, siteLanguage) : undefined} />
         <div className="mt-1 flex items-center justify-between text-xs" id="journal-count">
           <span className="text-rose-700" role="alert">{attempted && !canSave ? j.needText : ""}</span>
           <span className="text-muted-foreground tabular-nums">{fill(j.describe.count, { n: values.content.length })}</span>
@@ -270,7 +287,7 @@ ${insert.text} ` : `${insert.text} ` }));
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />{j.needText}
         </p>
       )}
-      {error && <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
+      <FormFailureBanner failure={contentRefusal ? null : failure ?? null} hint={j.checkHistory} />
 
       <div className="flex flex-wrap justify-end gap-2">
         {onCancel && <Button type="button" variant="outline" onClick={onCancel}>{copy.common.cancel}</Button>}

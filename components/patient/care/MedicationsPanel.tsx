@@ -12,6 +12,8 @@ import type { IntakeStatus, Medication, MedicationIntake } from "@/lib/api/patie
 import { fill } from "@/lib/i18n/patient";
 import { formatDay, localDay } from "@/lib/patient/format";
 import { cn } from "@/lib/utils";
+import { classifyFailure } from "@/lib/forms/outcome";
+import { invalidatePatientData } from "@/hooks/usePatientResource";
 
 const STATUSES: IntakeStatus[] = ["TAKEN", "SKIPPED", "MISSED"];
 const TONE: Record<IntakeStatus, string> = {
@@ -43,7 +45,7 @@ function MedicationCard({ medication, intakes }: { medication: Medication; intak
   // One "now" for the field's limit and default: the API accepts a dose up to a day ahead, not more.
   const [now] = useState(() => new Date());
   const [doseTime, setDoseTime] = useState(() => localDateTime(now));
-  const [result, setResult] = useState<"logged" | "tooFar" | "failed" | null>(null);
+  const [result, setResult] = useState<"logged" | "tooFar" | "failed" | "unknown" | null>(null);
   const recent = intakes.filter((intake) => intake.medicationId === medication.id).sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt));
 
   async function record(status: IntakeStatus) {
@@ -54,6 +56,11 @@ function MedicationCard({ medication, intakes }: { medication: Medication; intak
       await log(medication.id, { scheduledAt: when.toISOString(), status });
       setResult("logged");
     } catch (error) {
+      // No answer: the dose may be logged already; the list is read again so the patient can see.
+      if (classifyFailure(error).kind === "unknown") {
+        invalidatePatientData("care:intakes");
+        return setResult("unknown");
+      }
       setResult(error instanceof ApiError && error.status === 400 ? "tooFar" : "failed");
     }
   }
@@ -101,7 +108,7 @@ function MedicationCard({ medication, intakes }: { medication: Medication; intak
         </div>
         <p className="mt-2 text-xs text-muted-foreground">{copy.sameDose}</p>
         <p role="status" className={cn("mt-1 min-h-5 text-sm", result === "logged" ? "text-sage-700" : "text-rose-700")}>
-          {result === "logged" ? copy.logged : result === "tooFar" ? copy.tooFar : result === "failed" ? copy.logError : ""}
+          {result === "logged" ? copy.logged : result === "tooFar" ? copy.tooFar : result === "failed" ? copy.logError : result === "unknown" ? copy.logUnknown : ""}
         </p>
       </div>
 

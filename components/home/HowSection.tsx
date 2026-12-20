@@ -24,10 +24,10 @@ export const HowSection = () => {
       <SectionHeader variant="editorial" id="how-title" eyebrow={copy.eyebrow} titleA={copy.titleA} titleB={copy.titleB} />
 
       <div className="relative mt-10 md:mt-0 md:h-[clamp(33rem,72svh,46rem)]">
-        <ol role="list" className="relative z-10 grid list-none gap-8 md:h-full md:grid-cols-3 md:gap-10">
+        <ol role="list" className="relative z-10 grid list-none gap-5 md:h-full md:grid-cols-3 md:gap-10">
           {copy.steps.map((step, index) => (
             <li key={step} style={{ "--tread": `${TREADS[index] * 100}%` } as CSSProperties} className="md:relative">
-              <Link href={STEP_HREFS[index]} className="group block rounded-md md:absolute md:inset-x-0 md:bottom-[calc(var(--tread)+2rem)] text-ink outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-8 max-md:flex max-md:gap-5">
+              <Link href={STEP_HREFS[index]} className="group block rounded-md md:absolute md:inset-x-0 md:bottom-[calc(var(--tread)+2rem)] text-ink outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-8 max-md:flex max-md:min-h-11 max-md:gap-5 max-md:py-1.5">
                 <span className={cn(DISPLAY_S, "block text-gold-700 max-md:pt-0.5")}>{index + 1}</span>
                 <span className={cn(DISPLAY_M, "block max-w-[12em] text-balance md:mt-2 rtl:leading-[1.4]")}>
                   <span className="home-link-line">{step}</span>

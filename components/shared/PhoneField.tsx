@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { AsYouType, getCountries, getCountryCallingCode, getExampleNumber, parsePhoneNumberFromString, validatePhoneNumberLength, type CountryCode } from "libphonenumber-js/min";
+import { AsYouType, getCountries, getCountryCallingCode, getExampleNumber, parsePhoneNumberFromString, validatePhoneNumberLength, type CountryCode } from "libphonenumber-js/max";
 import examples from "libphonenumber-js/examples.mobile.json";
 import { Check, ChevronDown } from "lucide-react";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -110,7 +110,7 @@ export function PhoneField({ id, value, onChange, language, placeholder, invalid
         </PopoverTrigger>
         <PopoverContent align="start" className="w-[min(20rem,calc(100vw-2rem))] p-0" dir={language === "ar" ? "rtl" : "ltr"}>
           <Command>
-            <CommandInput placeholder={searchPlaceholder} />
+            <CommandInput placeholder={searchPlaceholder} className="text-base lg:text-sm" />
             <CommandList>
               <CommandEmpty>{noResults}</CommandEmpty>
               {countries.map((option) => (
@@ -147,7 +147,7 @@ export function PhoneField({ id, value, onChange, language, placeholder, invalid
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? `${id}-error` : undefined}
         className={cn(
-          "h-12 w-full min-w-0 rounded-control border bg-white px-4 text-[0.9375rem] tabular-nums text-ink shadow-xs outline-none transition-[border-color,box-shadow] duration-200",
+          "h-12 w-full min-w-0 rounded-control border bg-white px-4 text-base tabular-nums text-ink lg:text-[0.9375rem] shadow-xs outline-none transition-[border-color,box-shadow] duration-200",
           "placeholder:text-ink-subtle hover:border-teal-300 focus:border-teal-500 focus:shadow-focus",
           invalid ? "border-rose focus:shadow-[0_0_0_4px_rgb(184_112_112/0.16)]" : valid ? "border-teal-400" : "border-line-strong",
         )}

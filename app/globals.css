@@ -8,6 +8,10 @@
  * (#ae8a39, #c9af6f, #e6d5aa — one italic word, thin lines, small labels, one dot). Body text #3c5864.
  * Cards are white with a 1px #dfe9ea border. Gradients live only on small elements. Only the palette is borrowed — never layout.
  */
+/* Height matters as much as width on a phone held sideways. */
+@custom-variant short (@media (max-height: 30rem));
+@custom-variant roomy (@media (min-width: 48rem) and (min-height: 36rem));
+
 @theme {
 
   /* ===== BRAND RAMPS (ancrées sur le logo) ===== */

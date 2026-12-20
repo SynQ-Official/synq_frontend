@@ -16,6 +16,7 @@ import { formatDay } from "@/lib/patient/format";
 import { moodFor, type EmotionKey } from "@/lib/patient/moods";
 import { MoodEmoji } from "@/components/patient/ui/MoodEmoji";
 import { invalidatePatientData, usePatientResource } from "@/hooks/usePatientResource";
+import { classifyFailure, type FormFailure } from "@/lib/forms/outcome";
 
 /** One entry in full: read, edit, delete, retry the read, or share a passage with the care team. */
 export function EntryDetail({ entry, onClose }: { entry: JournalEntry | null; onClose: () => void }) {
@@ -40,9 +41,11 @@ function EntryBody({ entry, onClose }: { entry: JournalEntry; onClose: () => voi
   const [localExcerpts, setLocalExcerpts] = useState<NonNullable<JournalEntry["excerpts"]> | null>(null);
   const excerpts = localExcerpts ?? detail.data?.excerpts ?? [];
   const textRef = useRef<HTMLParagraphElement>(null);
+  const [saveFailure, setSaveFailure] = useState<FormFailure | null>(null);
   const mood = moodFor(entry.moodScore);
 
   async function save(values: EntryValues) {
+    setSaveFailure(null);
     try {
       await update(entry.id, {
         content: values.content,
@@ -53,8 +56,8 @@ function EntryBody({ entry, onClose }: { entry: JournalEntry; onClose: () => voi
       });
       setMode("view");
       onClose();
-    } catch {
-      setMessage({ tone: "error", text: copy.journal.saveError });
+    } catch (error) {
+      setSaveFailure(classifyFailure(error));
     }
   }
 
@@ -95,7 +98,7 @@ function EntryBody({ entry, onClose }: { entry: JournalEntry; onClose: () => voi
           submitLabel={copy.common.save}
           isSaving={isSaving}
           tags={entry.tags}
-          error={message?.tone === "error" ? message.text : null}
+          failure={saveFailure}
           onSubmit={save}
           onCancel={() => setMode("view")}
         />

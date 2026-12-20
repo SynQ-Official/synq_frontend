@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, resourcesOf } from "@/lib/api/errors";
+import { classifyFailure } from "@/lib/forms/outcome";
 import { careApi, clinicalApi, profileApi, type ConsentInput } from "@/lib/api/patient";
 import { CONSENT_VERSION } from "@/lib/patient/consent";
 import { addDaysLocal, localDay } from "@/lib/patient/format";
@@ -151,6 +152,8 @@ export function useSendMessage() {
       // A flagged message refused (EMAIL_NOT_VERIFIED) still carries its resources: the same card as a flagged one.
       const refused = error instanceof ApiError ? resourcesOf(error.payload) : [];
       if (refused.length > 0) setSupport(refused);
+      // No answer: the message may be on the thread already, so show the thread as the API has it.
+      if (error instanceof ApiError && classifyFailure(error).kind === "unknown") invalidatePatientData(`care:messages:${assignmentId}`);
       throw error;
     } finally {
       inFlight.current = false;

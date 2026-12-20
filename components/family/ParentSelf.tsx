@@ -9,6 +9,7 @@ import { PromptChips } from "./ChildRecords";
 import { Face } from "./Faces";
 import { cn } from "@/lib/utils";
 import { Card, CardTitle, checkRowClass, choiceClass, inputClass, LoadError, Notice, PageHeading, PrimaryButton, skeletonClass, useFamilyCopy, useLoad } from "./ui";
+import { useFailureText } from "@/lib/forms/useFailureText";
 
 const DIFFICULTIES: ParentDifficulty[] = ["sleep", "time", "work", "isolation", "conflict", "worry", "health", "other"];
 const SCALE = Array.from({ length: 11 }, (_, n) => n);
@@ -71,6 +72,7 @@ function MyWeek({ days }: { days?: WellbeingDay[] }) {
 
 /** Each answer starts unset and must be chosen: nothing is recorded that the parent did not pick. */
 function CheckinForm({ today, onSaved }: { today: WellbeingDay | null; onSaved: () => void }) {
+  const failureText = useFailureText();
   const { t } = useFamilyCopy();
   const copy = t.me.checkin;
   const [fatigue, setFatigue] = useState<number | null>(today?.fatigue ?? null);
@@ -92,8 +94,8 @@ function CheckinForm({ today, onSaved }: { today: WellbeingDay | null; onSaved: 
       await familyApi.saveWellbeing({ date: localDate(), fatigue, stress, load, needsRest, difficulties });
       setNote({ tone: "ok", text: copy.saved });
       onSaved();
-    } catch {
-      setNote({ tone: "error", text: copy.error });
+    } catch (error) {
+      setNote({ tone: "error", text: failureText(error, copy.error) });
     } finally {
       setBusy(false);
     }
@@ -215,6 +217,7 @@ function SupportPanel({ state }: { state: Loaded<Support> }) {
 
 /** Private: the note text goes to `writeSelfNote` and nowhere else. */
 function Journal({ onSaved, days }: { onSaved: () => void; days: WellbeingDay[] }) {
+  const failureText = useFailureText();
   const { t, lang } = useFamilyCopy();
   const copy = t.me.journal;
   const notes = useLoad(() => familyApi.selfNotes().then((r) => r.data), []);
@@ -243,8 +246,8 @@ function Journal({ onSaved, days }: { onSaved: () => void; days: WellbeingDay[] 
       if (notes.data === undefined) notes.reload();
       else notes.setData([res.data, ...notes.data]);
       onSaved();
-    } catch {
-      setError(copy.error);
+    } catch (error) {
+      setError(failureText(error, copy.error));
     } finally {
       setBusy(false);
     }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ApiError } from "@/lib/api/client";
 import { careApi, checkinsApi, sparkApi, type CheckinInput, type CheckinSchedule, type CheckinScheduleInput } from "@/lib/api/patient";
 import type { Checkin, DailyReport, GoalStatus, MedicationIntake } from "@/lib/api/patient-types";
@@ -10,6 +10,7 @@ import { addDaysLocal, localDay } from "@/lib/patient/format";
 import type { SupportAnswer } from "@/lib/patient/support";
 import { usePatient } from "@/hooks/patient/usePatient";
 import { invalidatePatientData, usePatientResource } from "@/hooks/usePatientResource";
+import { createSubmitGate } from "@/lib/forms/outcome";
 
 /** Today's check-in, or null when the patient has not checked in yet. */
 export function useTodayCheckin() {
@@ -56,7 +57,10 @@ export function useSubmitCheckin() {
   const { profile } = usePatient();
   const track = profile.track;
 
+  const gate = useRef(createSubmitGate());
   const attempt = useCallback(async (save: () => Promise<{ checkin: Checkin; support: SupportAnswer | null }>) => {
+    // One check-in request at a time: a second tap or Enter before the button disables must not send it twice.
+    if (!gate.current.enter()) return null;
     setSubmitting(true);
     setError(null);
     try {
@@ -65,6 +69,7 @@ export function useSubmitCheckin() {
       setError(caught instanceof Error ? caught : new Error("Request failed"));
       return null;
     } finally {
+      gate.current.leave();
       setSubmitting(false);
     }
   }, []);

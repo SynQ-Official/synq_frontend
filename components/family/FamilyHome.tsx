@@ -21,6 +21,7 @@ import { Badge, buttonClass, Card, CardTitle, checkRowClass, ChildCircle, choice
 import { WithdrawRequest } from "./FamilySettings";
 import { refreshKits } from "@/lib/family/sos";
 import { WeekStrip } from "./Faces";
+import { useFailureText } from "@/lib/forms/useFailureText";
 
 const PERMISSIONS: Permission[] = ["canCheckin", "canJournal", "canViewReports", "canUseGuidance", "canViewResources", "canUseSafetyPlan", "childSelfReport", "viewChildSelfReport", "showClinician"];
 const RELATIONSHIPS: Relationship[] = ["MOTHER", "FATHER", "LEGAL_GUARDIAN", "OTHER_CAREGIVER"];
@@ -343,6 +344,7 @@ function RequestCard({ link, onChange }: { link: ChildLink; onChange: () => void
 }
 
 function AddChild({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+  const failureText = useFailureText();
   const { t } = useFamilyCopy();
   const [form, setForm] = useState({ firstName: "", birthDate: "", relationship: "MOTHER" as Relationship, legal: false, terms: false, verification: "" });
   const [error, setError] = useState("");
@@ -359,7 +361,7 @@ function AddChild({ onDone, onCancel }: { onDone: () => void; onCancel: () => vo
       onDone();
     } catch (err) {
       if (errorKind(err) === "unverified") setUnverified(true);
-      else setError(errorKind(err) === "adult" ? t.addChild.errors.adult : t.error);
+      else setError(errorKind(err) === "adult" ? t.addChild.errors.adult : failureText(err, t.error));
     } finally {
       setBusy(false);
     }
@@ -420,6 +422,7 @@ function RouteChoice({ link, onDone }: { link: ChildLink; onDone: () => void }) 
 
 /** The two consents an autonomous parent gives: no clinician-sharing consent is asked. */
 function StartAutonomous({ link, onDone }: { link: ChildLink; onDone: () => void }) {
+  const failureText = useFailureText();
   const { t } = useFamilyCopy();
   const [consents, setConsents] = useState([false, false]);
   const [error, setError] = useState("");
@@ -438,7 +441,7 @@ function StartAutonomous({ link, onDone }: { link: ChildLink; onDone: () => void
       onDone();
     } catch (err) {
       if (errorKind(err) === "unverified") setUnverified(true);
-      else setError(errorKind(err) === "legal" ? t.submit.errors.legal : t.error);
+      else setError(errorKind(err) === "legal" ? t.submit.errors.legal : failureText(err, t.error));
     } finally {
       setBusy(false);
     }
@@ -463,6 +466,7 @@ function StartAutonomous({ link, onDone }: { link: ChildLink; onDone: () => void
 }
 
 function SubmitRequest({ link, onDone, note }: { link: ChildLink; onDone: () => void; note?: string }) {
+  const failureText = useFailureText();
   const { t } = useFamilyCopy();
   const [email, setEmail] = useState("");
   const [consents, setConsents] = useState([false, false, false]);
@@ -480,7 +484,7 @@ function SubmitRequest({ link, onDone, note }: { link: ChildLink; onDone: () => 
     } catch (err) {
       const kind = errorKind(err);
       if (kind === "unverified") setUnverified(true);
-      else setError(kind === "clinician" ? t.submit.errors.clinician : kind === "legal" ? t.submit.errors.legal : kind === "consent" ? t.submit.errors.consents : t.error);
+      else setError(kind === "clinician" ? t.submit.errors.clinician : kind === "legal" ? t.submit.errors.legal : kind === "consent" ? t.submit.errors.consents : failureText(err, t.error));
     } finally {
       setBusy(false);
     }
@@ -510,6 +514,7 @@ function SubmitRequest({ link, onDone, note }: { link: ChildLink; onDone: () => 
 
 /** The parent accepts the access exactly as the clinician granted it (the version they are looking at). */
 function ReviewAccess({ link, onDone }: { link: ChildLink; onDone: () => void }) {
+  const failureText = useFailureText();
   const { t } = useFamilyCopy();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -520,7 +525,7 @@ function ReviewAccess({ link, onDone }: { link: ChildLink; onDone: () => void })
       await familyApi.activate(link.childId, link.version);
       onDone();
     } catch (err) {
-      setError(errorKind(err) === "stale" ? t.review.stale : t.error);
+      setError(errorKind(err) === "stale" ? t.review.stale : failureText(err, t.error));
       if (errorKind(err) === "stale") onDone();
     } finally {
       setBusy(false);

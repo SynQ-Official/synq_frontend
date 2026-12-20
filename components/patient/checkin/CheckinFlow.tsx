@@ -36,6 +36,7 @@ import { LogoSpinner } from "@/components/shared/LogoLoader";
 import { RatingRow } from "@/components/patient/lumina/RatingRow";
 import { useLuminaFeedback, useLuminaToday } from "@/hooks/patient/useLumina";
 import { checkinSubjectKey, introText, promptTitle } from "@/lib/patient/lumina";
+import { useFailureText } from "@/lib/forms/useFailureText";
 
 type StepKey = "mood" | "energy" | "focus" | "sleep" | "medication" | "goals";
 type Answers = { mood?: number; energy?: number; focus?: number; sleepHours?: number };
@@ -152,6 +153,7 @@ function CheckinStepper({ saved, onSaved, medicines, doses, canRepeat, repair }:
   const { direction } = useLanguage();
   const reduce = useReducedMotion();
   const { submit, repeatYesterday, isSubmitting, error, clearError } = useSubmitCheckin();
+  const failureText = useFailureText();
   const lumina = useLuminaToday();
 
   const seed = useMemo(() => seedFrom(saved), [saved]);
@@ -327,7 +329,7 @@ function CheckinStepper({ saved, onSaved, medicines, doses, canRepeat, repair }:
 
         {error && !repeatClosedBy(error) && (
           <p role="alert" className="mt-4 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
-            {error instanceof ApiError && error.code === "GOALS_ALREADY_TRACKED" ? copy.checkin.goalsTracked : copy.checkin.error}
+            {error instanceof ApiError && error.code === "GOALS_ALREADY_TRACKED" ? copy.checkin.goalsTracked : failureText(error, copy.checkin.error)}
           </p>
         )}
 

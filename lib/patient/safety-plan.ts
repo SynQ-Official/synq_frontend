@@ -69,12 +69,3 @@ export async function saveTrustedContact(contact: Input | null): Promise<SafetyP
   cacheFor(key, plan);
   return plan;
 }
-
-const DIALABLE = /^\+?[\d\s().-]{3,24}$/;
-const THREE_DIGITS = /(\D*\d){3}/;
-
-/** The API's rule for a trusted contact's number: dialable characters, at least three digits. */
-export function isDialable(phone: string): boolean {
-  const value = phone.trim();
-  return DIALABLE.test(value) && THREE_DIGITS.test(value);
-}

@@ -30,7 +30,7 @@ type PageHeroProps = {
   nav?: ReactNode;
   /** Under the lead: the page's one action. */
   children?: ReactNode;
-  /** Set over the start of the veil. */
+  /** Set over the start of the veil, where the screen is wide and tall enough; before it elsewhere. */
   over?: ReactNode;
 };
 
@@ -55,7 +55,7 @@ export function PageHero({ id, name, subtitle, lead, form, level, nav, children,
       </div>
 
       {over ? <div className="page-container relative z-10 pt-10 md:pt-14">{over}</div> : null}
-      <div className={cn("relative min-h-64 flex-1", over && "max-md:-mt-12 md:absolute md:inset-x-0 md:bottom-8 md:h-[58%] md:min-h-0")}>
+      <div className={cn("relative min-h-64 flex-1", over && "-mt-12 roomy:absolute roomy:inset-x-0 roomy:bottom-8 roomy:mt-0 roomy:h-[58%] roomy:min-h-0")}>
         <Veil form={form} level={level} className="absolute inset-0 size-full" />
       </div>
     </section>
@@ -107,12 +107,12 @@ export function RingStatement({ id, title, body, children, ...link }: { id: stri
   return (
     <HomeSection id={id} labelledBy={`${id}-title`} tone="deep" className="grid min-h-[calc(100svh+3.5rem)] content-center !overflow-hidden !py-40 md:!pb-32 md:!pt-20">
       <Veil form="ring" tone="dark" className="absolute inset-x-0 top-0 -z-10 h-[calc(100%-2rem)] w-full md:h-[calc(100%-3.5rem)]" />
-      <div className="mx-auto flex max-w-2xl flex-col items-center text-center max-md:max-w-[19rem]">
-        <h2 id={`${id}-title`} className={cn(DISPLAY_L, "text-balance text-[clamp(2.25rem,3.4vw+1rem,4.25rem)] leading-[1.05] text-white rtl:leading-[1.35]")}>
+      <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+        <h2 id={`${id}-title`} className={cn(DISPLAY_L, "text-balance text-[clamp(2.25rem,3.4vw+1rem,4.25rem)] leading-[1.05] text-white max-md:max-w-[19rem] rtl:leading-[1.35]")}>
           <WordReveal>{title}</WordReveal>
         </h2>
-        <p className={cn(BODY, "mt-6 max-w-[54ch] text-pretty leading-[1.65] text-white")}>{body}</p>
-        <div className="mt-8">
+        <p className={cn(BODY, "mt-6 max-w-[54ch] text-pretty leading-[1.65] text-white max-md:max-w-[19rem]")}>{body}</p>
+        <div className="mt-8 text-balance">
           {children ?? (
             <PrimaryLink href={link.href!} tone="light">
               {link.action}

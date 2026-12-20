@@ -73,7 +73,8 @@ export const IconInput = forwardRef<HTMLInputElement, IconInputProps>(function I
         aria-invalid={invalid || undefined}
         aria-describedby={[invalid ? `${id}-error` : null, describedBy].filter(Boolean).join(" ") || undefined}
         className={cn(
-          "h-12 w-full min-w-0 rounded-control border border-line-strong bg-white text-[0.9375rem] text-ink shadow-xs outline-none transition-[border-color,box-shadow] duration-200",
+          // 16px on phones and tablets: iOS zooms the page into any smaller field.
+          "h-12 w-full min-w-0 rounded-control border border-line-strong bg-white text-base text-ink lg:text-[0.9375rem] shadow-xs outline-none transition-[border-color,box-shadow] duration-200",
           "placeholder:text-ink-subtle hover:border-teal-300 focus:border-teal-500 focus:shadow-focus",
           "disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70",
           "user-invalid:border-rose aria-[invalid=true]:border-rose aria-[invalid=true]:focus:shadow-[0_0_0_4px_rgb(184_112_112/0.16)]",
@@ -83,7 +84,7 @@ export const IconInput = forwardRef<HTMLInputElement, IconInputProps>(function I
         )}
         {...props}
       />
-      {trailing ? <div className="absolute end-1.5 top-1/2 -translate-y-1/2">{trailing}</div> : null}
+      {trailing ? <div className="absolute end-0.5 top-1/2 -translate-y-1/2">{trailing}</div> : null}
     </div>
   );
 });

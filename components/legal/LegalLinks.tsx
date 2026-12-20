@@ -9,7 +9,7 @@ import { LocaleLink as Link } from "@/components/shared/LocaleLink";
 import { Fragment, type ReactNode } from "react";
 
 const LINK_CLASS =
-  "inline-flex min-h-10 items-center rounded-md text-[0.875rem] text-ink-soft transition-colors duration-200 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500";
+  "inline-flex min-h-11 items-center rounded-md text-[0.875rem] text-ink-soft transition-colors duration-200 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500";
 
 /** Replaces `{key}` markers in a translated sentence with links, so the word order stays free in every language. */
 export function LinkedText({ template, links }: { template: string; links: Record<string, ReactNode> }) {

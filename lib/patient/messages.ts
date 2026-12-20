@@ -1,3 +1,4 @@
+import { classifyFailure } from "@/lib/forms/outcome";
 import { ApiError } from "@/lib/api/client";
 import type { SecureMessage, SosDelivery, SosResult, SosStatus } from "@/lib/api/patient-types";
 
@@ -11,8 +12,10 @@ export function bubbleKind(role: SecureMessage["senderRole"]): "mine" | "clinici
 }
 
 /** Why a patient message was not sent: the API refuses a coordinator-only conversation with NO_CLINICAL_RECIPIENT. */
-export function sendProblemOf(error: unknown): "unverified" | "closed" | "noClinician" | "failed" {
+/** `unknown`: no answer in time or no connection: the message may have been sent, so it is not offered for a blind resend. */
+export function sendProblemOf(error: unknown): "unverified" | "closed" | "noClinician" | "unknown" | "failed" {
   if (!(error instanceof ApiError)) return "failed";
+  if (classifyFailure(error).kind === "unknown") return "unknown";
   if (error.code === "EMAIL_NOT_VERIFIED") return "unverified";
   if (error.code === "NO_CLINICAL_RECIPIENT") return "noClinician";
   return error.isConflict ? "closed" : "failed";

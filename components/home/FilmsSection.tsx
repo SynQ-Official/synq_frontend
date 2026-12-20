@@ -2,6 +2,7 @@
 
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CONDITION_PATHS } from "@/lib/config/conditions";
+import { FILMS as FILM_FILES } from "@/lib/config/films";
 import { ROUTES } from "@/lib/config/routes";
 import { homeSpacesCopy } from "@/lib/i18n/homeSpaces";
 import { homeStoryCopy } from "@/lib/i18n/homeStory";
@@ -14,7 +15,7 @@ import { MoreLink, PrimaryLink } from "./Links";
 import { ACCENT_DARK, BODY, DISPLAY_L } from "./typography";
 
 /** The web encodes in `public/media/web` (shipped with the app), in the order of `copy.films`. */
-const FILMS = ["/media/web/SynQ_Patient_2K.web.mp4", "/media/web/SynQ_Parent_2K.web.mp4", "/media/web/SynQ_Clinician_2K.web.mp4"] as const;
+const FILMS = FILM_FILES.map((film) => film.src);
 
 /** The footer links to these: each opens the section on its own film. */
 const ANCHORS = ["adults", "parents", "clinicians"] as const;
