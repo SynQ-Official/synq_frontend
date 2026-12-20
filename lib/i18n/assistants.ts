@@ -59,7 +59,7 @@ const en: AssistantsCopy = {
     ],
   },
   lumina: {
-    subtitle: "A 30-second daily check-in and a private journal",
+    subtitle: "A 30-second daily check-\u2060in and a private journal",
     lead: "Mood, energy, focus, stress and sleep: five quick questions a day. As days add up, Lumina shows your usual range, so that changes stand out.",
     book: ["A month,", "page by page."],
     goals: [["Walk for ten minutes", "Done"], ["Call a friend", "Partly done"], ["Lights out by 11 pm", "Missed"]],

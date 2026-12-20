@@ -16,6 +16,7 @@ import { journalLabels } from "@/lib/patient/journal-labels";
 import { toFiveScale } from "@/lib/patient/moods";
 import { EASE_OUT } from "@/lib/motion";
 import { LogoSpinner } from "@/components/shared/LogoLoader";
+import { classifyFailure, type FormFailure } from "@/lib/forms/outcome";
 
 /**
  * Today's entry: write on today's page, save, and see how it fits the picture being
@@ -25,11 +26,11 @@ export function JournalWrite({ onOpenInsights, insert }: { onOpenInsights: () =>
   const copy = usePatientCopy();
   const { create, isSaving } = useJournalActions();
   const [saved, setSaved] = useState<JournalEntry | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<FormFailure | null>(null);
   const [formKey, setFormKey] = useState(0);
 
   async function submit(values: EntryValues) {
-    setError(null);
+    setFailure(null);
     try {
       const entry = await create({
         content: values.content,
@@ -42,8 +43,9 @@ export function JournalWrite({ onOpenInsights, insert }: { onOpenInsights: () =>
       saveDraft("");
       setSaved(entry);
       setFormKey((key) => key + 1);
-    } catch {
-      setError(copy.journal.saveError);
+    } catch (error) {
+      // The text and the draft stay; a timeout is not "not saved": the entry may exist.
+      setFailure(classifyFailure(error));
     }
   }
 
@@ -56,7 +58,7 @@ export function JournalWrite({ onOpenInsights, insert }: { onOpenInsights: () =>
           </motion.div>
         )}
       </AnimatePresence>
-      <EntryForm key={formKey} variant="page" insert={insert} initial={EMPTY_ENTRY} isNew persistDraft submitLabel={copy.journal.save} isSaving={isSaving} error={error} onSubmit={submit} />
+      <EntryForm key={formKey} variant="page" insert={insert} initial={EMPTY_ENTRY} isNew persistDraft submitLabel={copy.journal.save} isSaving={isSaving} failure={failure} onSubmit={submit} />
     </div>
   );
 }

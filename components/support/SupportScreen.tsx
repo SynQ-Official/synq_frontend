@@ -126,7 +126,7 @@ export function SupportScreen() {
                                 value={message}
                                 onChange={(event) => setMessage(event.target.value)}
                                 maxLength={MESSAGE_MAX}
-                                className="min-h-36 w-full resize-y rounded-control border border-line-strong bg-white px-4 py-3 text-[0.9375rem] leading-6 text-ink shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-ink-subtle hover:border-teal-300 focus:border-teal-500 focus:shadow-focus"
+                                className="min-h-36 w-full resize-y rounded-control border border-line-strong bg-white px-4 py-3 text-base leading-6 text-ink lg:text-[0.9375rem] shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-ink-subtle hover:border-teal-300 focus:border-teal-500 focus:shadow-focus"
                                 required
                             />
                         </FormField>

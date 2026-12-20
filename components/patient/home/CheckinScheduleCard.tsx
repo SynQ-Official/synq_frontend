@@ -11,6 +11,7 @@ import type { CheckinSchedule } from "@/lib/api/patient";
 import { fill } from "@/lib/i18n/patient";
 import { parseReminderPrefs, readReminderSnapshot } from "@/lib/patient/reminders";
 import { cn } from "@/lib/utils";
+import { useFailureText } from "@/lib/forms/useFailureText";
 
 /** The device's IANA zone ("Africa/Tunis"); the server computes every reminder in it. */
 export function deviceTimeZone(): string {
@@ -46,16 +47,19 @@ export function CheckinScheduleForm({
   const [remindersEnabled, setRemindersEnabled] = useState(schedule?.remindersEnabled ?? true);
   const [emailReminders, setEmailReminders] = useState(schedule?.emailReminders ?? false);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const failureText = useFailureText();
+  const [errorText, setErrorText] = useState("");
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
-    if (!/^\d{2}:\d{2}$/.test(time)) return;
+    if (!/^\d{2}:\d{2}$/.test(time) || state === "saving") return;
     setState("saving");
     try {
       await saveCheckinSchedule({ time, timezone: zone, remindersEnabled, emailReminders });
       setState("saved");
       onDone?.();
-    } catch {
+    } catch (error) {
+      setErrorText(failureText(error, t.error));
       setState("error");
     }
   }
@@ -97,7 +101,7 @@ export function CheckinScheduleForm({
         <Button type="submit" variant={secondary ? "secondary" : "default"} disabled={state === "saving"}>{state === "saving" ? t.saving : t.save}</Button>
         {onLater && <Button type="button" variant="ghost" onClick={onLater}>{t.later}</Button>}
         <span role="status" className={cn("text-sm", state === "error" ? "text-rose-700" : "text-sage-700")}>
-          {state === "saved" ? fill(t.saved, { time }) : state === "error" ? t.error : ""}
+          {state === "saved" ? fill(t.saved, { time }) : state === "error" ? errorText : ""}
         </span>
       </div>
     </form>

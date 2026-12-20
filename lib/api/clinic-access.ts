@@ -1,3 +1,4 @@
+import { parsePhoneNumberFromString } from "libphonenumber-js/max";
 import { api } from "./client";
 
 /** The public /clinic-access form: a clinic or clinician asks the SynQ team for access. The API revalidates everything. */
@@ -17,7 +18,11 @@ export type ClinicAccessCheckedField = Exclude<ClinicAccessField, "message">;
 export const CLINIC_ACCESS_MAX = { fullName: 120, email: 254, clinicName: 160, phone: 24, message: 1000 } as const;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE_RE = /^\+?[0-9 ().-]{6,23}$/;
+
+/** A real number of its numbering plan: international, or national for the form's own country (Tunisia). */
+export function isClinicPhone(phone: string, country: ClinicAccessInput["country"]): boolean {
+  return !!parsePhoneNumberFromString(phone.trim(), country || "TN")?.isValid();
+}
 
 /** The fields to correct before sending, in the order the form shows them. */
 export function invalidClinicAccessFields(input: ClinicAccessInput): ClinicAccessCheckedField[] {
@@ -25,7 +30,7 @@ export function invalidClinicAccessFields(input: ClinicAccessInput): ClinicAcces
     ["fullName", input.fullName.trim().length >= 2],
     ["email", EMAIL_RE.test(input.email.trim())],
     ["clinicName", input.clinicName.trim().length >= 2],
-    ["phone", !input.phone.trim() || PHONE_RE.test(input.phone.trim())],
+    ["phone", !input.phone.trim() || isClinicPhone(input.phone, input.country)],
     ["country", input.country !== ""],
   ];
   return checks.filter(([, ok]) => !ok).map(([field]) => field);
@@ -33,5 +38,10 @@ export function invalidClinicAccessFields(input: ClinicAccessInput): ClinicAcces
 
 export const clinicAccessApi = {
   send: (input: ClinicAccessInput, language: "EN" | "AR") =>
-    api.post<{ received: boolean }>("/clinic-access-requests", { ...input, language }, { auth: false }),
+    api.post<{ received: boolean }>(
+      "/clinic-access-requests",
+      // phoneCountry reads a number typed without its prefix; the API ignores it for a +number.
+      { ...input, ...(input.phone.trim() && input.country ? { phoneCountry: input.country } : {}), language },
+      { auth: false },
+    ),
 };

@@ -28,6 +28,8 @@ import { ROUTES } from "@/lib/config/routes";
 import { CONSENT_VERSION, TERMS_VERSION } from "@/lib/patient/consent";
 import { LinkedText } from "@/components/legal/LegalLinks";
 import { accountAccessCopy } from "@/lib/i18n/accountAccess";
+import { validationMessage } from "@/lib/i18n/validation";
+import type { SiteLang } from "@/lib/i18n/config";
 import { LEGAL } from "@/config/legal";
 import { legalUi } from "@/lib/i18n/legal";
 import { prefetchPatientHome } from "@/lib/patient/prefetch";
@@ -61,7 +63,14 @@ const NICKNAME_MIN = 2;
 const NICKNAME_MAX = 30;
 
 /** The form field a 400 names first: class-validator messages start with the property ("nickname must be…"). */
-function rejectedField(error: ApiError): "nickname" | "email" | "password" | "phone" | "birthDate" | "country" | null {
+const REJECTABLE = ["nickname", "email", "password", "phone", "birthDate", "country"] as const;
+
+function rejectedField(error: ApiError): (typeof REJECTABLE)[number] | null {
+  // The API names the field itself; the English sentence is only the fallback for an older answer.
+  for (const { field } of error.fieldErrors) {
+    const known = REJECTABLE.find((name) => name === field);
+    if (known) return known;
+  }
   const raw = (error.payload as { message?: unknown } | undefined)?.message;
   for (const message of Array.isArray(raw) ? raw : [raw]) {
     if (typeof message !== "string") continue;
@@ -69,6 +78,12 @@ function rejectedField(error: ApiError): "nickname" | "email" | "password" | "ph
     if (field === "nickname" || field === "email" || field === "password" || field === "phone" || field === "birthDate" || field === "country") return field;
   }
   return null;
+}
+
+/** The API's own reason for a refused phone (wrong country prefix, no such number...), else the generic phone message. */
+function phoneRefusal(error: ApiError, language: SiteLang, fallback: string): string {
+  const code = error.fieldCode("phone");
+  return code ? validationMessage(code, language) : fallback;
 }
 
 /** Which control to focus when a field fails validation. */
@@ -89,7 +104,7 @@ const LINK_CLASS =
 
 /** Native select, styled like the text inputs next to it (same height, border, focus ring and invalid state). */
 const SELECT_CLASS =
-  "h-12 w-full min-w-0 rounded-control border border-line-strong bg-white ps-4 pe-10 text-[0.9375rem] text-ink shadow-xs outline-none transition-[border-color,box-shadow] duration-200 hover:border-teal-300 focus:border-teal-500 focus:shadow-focus aria-[invalid=true]:border-rose";
+  "h-12 w-full min-w-0 rounded-control border border-line-strong bg-white ps-4 pe-10 text-base text-ink lg:text-[0.9375rem] shadow-xs outline-none transition-[border-color,box-shadow] duration-200 hover:border-teal-300 focus:border-teal-500 focus:shadow-focus aria-[invalid=true]:border-rose";
 
 function VisibilityToggle({ show, toggle, label }: { show: boolean; toggle: () => void; label: string }) {
   return (
@@ -100,7 +115,7 @@ function VisibilityToggle({ show, toggle, label }: { show: boolean; toggle: () =
       aria-label={label}
       aria-pressed={show}
       onClick={toggle}
-      className="size-9 min-h-9 rounded-full text-ink-muted hover:bg-teal-50 hover:text-teal-700"
+      className="size-11 min-h-11 rounded-full text-ink-muted hover:bg-teal-50 hover:text-teal-700"
     >
       {show ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
     </Button>
@@ -207,7 +222,7 @@ export function AuthScreen({ mode, sessionHinted = true }: { mode: AuthMode; ses
         const onField = {
           nickname: auth.errors.nicknameLength,
           email: auth.errors.email,
-          phone: auth.errors.phone,
+          phone: phoneRefusal(err, siteLanguage, auth.errors.phone),
           birthDate: signupCopy.birthDateInvalid,
           country: signupCopy.countryInvalid,
           password: isSignUp ? auth.errors.passwordRules : auth.errors.invalidCredentials,

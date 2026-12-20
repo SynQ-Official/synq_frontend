@@ -92,7 +92,9 @@ export const Hero = () => {
     }, []);
 
     const heroRef = useRef<HTMLElement>(null);
-    const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+    // Counted from the moment the hero's end is on screen: on short phones it is taller than the screen, and the doors
+    // must be read before they fade.
+    const { scrollYProgress } = useScroll({ target: heroRef, offset: ["end end", "end start"] });
 
     // Leaving the hero: words lift away, the camera glides over the hills, then the hills fade.
     const flight = useTransform(scrollYProgress, [0, 1], [0, 1]);

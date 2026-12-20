@@ -57,7 +57,7 @@ export function AuthLayout({ children, audience = "patient" }: { children: React
           © {new Date().getFullYear()} {BRAND.name}
         </p>
         <LegalLinks />
-        <Link href="/support" className="inline-flex min-h-10 items-center rounded-md transition-colors duration-200 hover:text-teal-700">
+        <Link href="/support" className="inline-flex min-h-11 items-center rounded-md transition-colors duration-200 hover:text-teal-700">
           <span className="home-link-line">{dictionary.nav.support}</span>
         </Link>
       </footer>

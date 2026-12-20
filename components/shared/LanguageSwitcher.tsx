@@ -104,9 +104,9 @@ export function LanguageSwitcher({ className, size = "sm", variant = "segmented"
               title={item.label}
               lang={item.bcp47}
               className={cn(
-                // The ::before extends the hit area to a comfortable touch target without enlarging the control.
+                // Full touch height on phones and tablets; with a mouse the ::before extends the hit area of the smaller control.
                 "relative inline-flex cursor-pointer items-center justify-center rounded-full  tracking-wide transition-colors duration-200 before:absolute before:-inset-1.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-500",
-                size === "sm" ? "h-8 min-w-10 px-2.5 text-xs" : "h-10 min-w-14 px-4 text-sm",
+                size === "sm" ? "h-11 min-w-12 px-2.5 text-[0.8125rem] lg:h-8 lg:min-w-10 lg:text-xs" : "h-11 min-w-14 px-4 text-sm",
                 active ? "text-white" : "text-ink-muted hover:text-ink",
               )}
             >

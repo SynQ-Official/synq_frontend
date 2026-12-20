@@ -24,7 +24,10 @@ import type { Consent, TrustedContact } from "@/lib/api/patient-types";
 import { fill } from "@/lib/i18n/patient";
 import { formatDay } from "@/lib/patient/format";
 import { saveReminderPrefs } from "@/lib/patient/reminders";
-import { isDialable, readCachedSafetyPlan, refreshSafetyPlan, saveTrustedContact } from "@/lib/patient/safety-plan";
+import { defaultCountry } from "@/components/shared/PhoneField";
+import { checkPhone } from "@/lib/forms/phone";
+import { validationMessage } from "@/lib/i18n/validation";
+import { readCachedSafetyPlan, refreshSafetyPlan, saveTrustedContact } from "@/lib/patient/safety-plan";
 import { cn } from "@/lib/utils";
 import { LogoSpinner } from "@/components/shared/LogoLoader";
 
@@ -66,13 +69,14 @@ export function TwoFactorSection() {
 }
 
 /** The API's own rule for a contact number (`PATCH /me` -> `phoneNumber`); an empty field removes it. */
-const PHONE_PATTERN = /^\+?[0-9 ().-]{6,32}$/;
 
 export function ProfileSection() {
   const copy = usePatientCopy();
   const p = copy.settings.profile;
-  const { language } = useLanguage();
+  const { language, siteLanguage } = useLanguage();
   const { profile, refreshProfile } = usePatient();
+  /** Why the phone was refused (the API's own code), so the message says what is wrong with it. */
+  const [phoneCode, setPhoneCode] = useState<string>();
   const [nickname, setNickname] = useState(profile.nickname);
   const [phone, setPhone] = useState(profile.phoneNumber ?? "");
   const [state, setState] = useState<"idle" | "saving" | "saved" | "taken" | "badPhone" | "error">("idle");
@@ -84,18 +88,30 @@ export function ProfileSection() {
   async function save(event: React.FormEvent) {
     event.preventDefault();
     if (!dirty || state === "saving") return;
-    if (phoneDirty && phoneValue && !PHONE_PATTERN.test(phoneValue)) return setState("badPhone");
+    // A phone is checked as the API checks it and sent as E.164; an emptied field clears it.
+    const phoneVerdict = phoneDirty && phoneValue ? checkPhone(phoneValue, "contact", defaultCountry()) : null;
+    if (phoneVerdict && !phoneVerdict.ok) {
+      setPhoneCode(phoneVerdict.code);
+      setState("badPhone");
+      document.getElementById("settings-phone")?.focus();
+      return;
+    }
     setState("saving");
     try {
       // Only what changed is sent: the API accepts these fields and nothing else.
       await profileApi.update({
         ...(nicknameDirty ? { nickname: nickname.trim() } : {}),
-        ...(phoneDirty ? { phoneNumber: phoneValue || null } : {}),
+        ...(phoneDirty ? { phoneNumber: phoneVerdict?.ok ? phoneVerdict.phone : null } : {}),
       });
       await refreshProfile();
       setState("saved");
     } catch (error) {
-      setState(error instanceof ApiError && error.isConflict ? "taken" : error instanceof ApiError && error.status === 400 && phoneDirty ? "badPhone" : "error");
+      const refused = error instanceof ApiError ? error.fieldCode("phoneNumber") : undefined;
+      if (refused) {
+        setPhoneCode(refused);
+        document.getElementById("settings-phone")?.focus();
+      }
+      setState(error instanceof ApiError && error.isConflict ? "taken" : refused ? "badPhone" : "error");
     }
   }
 
@@ -140,7 +156,7 @@ export function ProfileSection() {
             {state === "saving" ? copy.common.saving : p.save}
           </Button>
           <span role="status" className={cn("text-sm", state === "saved" ? "text-sage-700" : "text-rose-700")}>
-            {state === "saved" ? p.saved : state === "taken" ? p.taken : state === "badPhone" ? p.phoneInvalid : state === "error" ? p.error : ""}
+            {state === "saved" ? p.saved : state === "taken" ? p.taken : state === "badPhone" ? validationMessage(phoneCode, siteLanguage) : state === "error" ? p.error : ""}
           </span>
         </div>
       </form>
@@ -152,6 +168,8 @@ export function ProfileSection() {
 export function TrustedContactSection() {
   const copy = usePatientCopy();
   const s = copy.safety.settings;
+  const { siteLanguage } = useLanguage();
+  const [phoneCode, setPhoneCode] = useState<string>();
   const [contact, setContact] = useState<TrustedContact | null>(() => readCachedSafetyPlan()?.trustedContact ?? null);
   const [name, setName] = useState(contact?.name ?? "");
   const [phone, setPhone] = useState(contact?.phone ?? "");
@@ -179,16 +197,32 @@ export function TrustedContactSection() {
     if (state === "saving") return;
     const cleanName = name.trim();
     const cleanPhone = phone.trim();
-    if (cleanName.length < 1 || cleanName.length > 80) return setState("badName");
-    if (cleanPhone.length > 32 || !isDialable(cleanPhone)) return setState("badPhone");
+    if (cleanName.length < 1 || cleanName.length > 80) {
+      setState("badName");
+      document.getElementById("trusted-name")?.focus();
+      return;
+    }
+    // The trusted contact is a person: a real number, sent as E.164 (an emergency short code is not one).
+    const verdict = checkPhone(cleanPhone, "contact", defaultCountry());
+    if (!verdict.ok) {
+      setPhoneCode(verdict.code);
+      setState("badPhone");
+      document.getElementById("trusted-phone")?.focus();
+      return;
+    }
     setState("saving");
     try {
       const cleanRelation = relation.trim();
-      const plan = await saveTrustedContact({ name: cleanName, phone: cleanPhone, ...(cleanRelation ? { relation: cleanRelation } : {}) });
+      const plan = await saveTrustedContact({ name: cleanName, phone: verdict.phone, ...(cleanRelation ? { relation: cleanRelation } : {}) });
       show(plan.trustedContact);
       setState("saved");
-    } catch {
-      setState("error");
+    } catch (error) {
+      const refused = error instanceof ApiError ? error.fieldCode("trustedContact.phone") : undefined;
+      if (refused) {
+        setPhoneCode(refused);
+        document.getElementById("trusted-phone")?.focus();
+      }
+      setState(refused ? "badPhone" : "error");
     }
   }
 
@@ -241,7 +275,7 @@ export function TrustedContactSection() {
             <Button type="button" variant="outline" disabled={state === "saving"} onClick={() => void remove()}>{s.remove}</Button>
           )}
           <span role="status" className={cn("text-sm", state === "saved" || state === "removed" ? "text-sage-700" : "text-rose-700")}>
-            {state === "saved" ? s.saved : state === "removed" ? s.removed : state === "badName" ? s.nameInvalid : state === "badPhone" ? s.phoneInvalid : state === "error" ? s.error : ""}
+            {state === "saved" ? s.saved : state === "removed" ? s.removed : state === "badName" ? s.nameInvalid : state === "badPhone" ? validationMessage(phoneCode, siteLanguage) : state === "error" ? s.error : ""}
           </span>
         </div>
       </form>

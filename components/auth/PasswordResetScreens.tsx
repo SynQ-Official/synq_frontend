@@ -64,7 +64,7 @@ export function VisibilityToggle({ show, toggle, label }: { show: boolean; toggl
       aria-label={label}
       aria-pressed={show}
       onClick={toggle}
-      className="size-9 min-h-9 rounded-full text-ink-muted hover:bg-teal-50 hover:text-teal-700"
+      className="size-11 min-h-11 rounded-full text-ink-muted hover:bg-teal-50 hover:text-teal-700"
     >
       {show ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
     </Button>

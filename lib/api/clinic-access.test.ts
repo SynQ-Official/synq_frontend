@@ -31,3 +31,13 @@ describe("clinic access form", () => {
     expect(JSON.parse(init.body)).toEqual({ ...valid, language: "AR" });
   });
 });
+
+describe("the phone of a clinic access request", () => {
+  it("accepts a Tunisian national number and an international one, and an empty phone", () => {
+    for (const phone of ["", "71 123 456", "+33 6 12 34 56 78"]) expect(invalidClinicAccessFields({ ...valid, phone })).toEqual([]);
+  });
+
+  it("refuses a number the API would refuse (right length, no such prefix; a short code)", () => {
+    for (const phone of ["10 123 456", "190", "+216 10 123 456"]) expect(invalidClinicAccessFields({ ...valid, phone })).toEqual(["phone"]);
+  });
+});

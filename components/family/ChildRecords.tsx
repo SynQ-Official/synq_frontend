@@ -10,6 +10,7 @@ import { Badge, Card, CardTitle, choiceClass, Empty, useAutonomousSpace, inputCl
 import { ChildRoutine } from "./ChildRoutine";
 import { Face, ScaleChoice } from "./Faces";
 import { MEDICATIONS, Question, scale } from "./ParentFlow";
+import { useFailureText } from "@/lib/forms/useFailureText";
 
 const DAY_SCALES = ["mood", "energy", "focus", "transitions"] as const;
 const COUNTED: ObsField[] = ["mood", "energy", "focus", "transitions", "sleepQuality", "sleepHours"];
@@ -73,6 +74,7 @@ export function CareToday({ childId, canCheckin, canJournal, onSaved }: { childI
 }
 
 function CareForm({ childId, saved, canCheckin, canJournal, onSaved }: { childId: string; saved: Observation | null; canCheckin: boolean; canJournal: boolean; onSaved: () => void }) {
+  const failureText = useFailureText();
   const { t } = useFamilyCopy();
   const autonomous = useAutonomousSpace();
   const [form, setForm] = useState<CheckinForm>(() => (saved ? fromObservation(saved) : emptyCheckinForm()));
@@ -108,7 +110,7 @@ function CareForm({ childId, saved, canCheckin, canJournal, onSaved }: { childId
       setBusy(false);
       // The observation is saved even when the evening answer is not: the routine must still follow it.
       if (dayWritten) onSaved();
-      return setResult({ kind: "error", text: errorKind(error) === "denied" ? t.denied : t.error });
+      return setResult({ kind: "error", text: errorKind(error) === "denied" ? t.denied : failureText(error, t.error) });
     }
     if (hasDay || hasEvening) {
       setRecorded(true);
@@ -119,9 +121,9 @@ function CareForm({ childId, saved, canCheckin, canJournal, onSaved }: { childId
         const { data } = await familyApi.writeNote(childId, text);
         setLastNote(data);
         setNote("");
-      } catch {
+      } catch (error) {
         setBusy(false);
-        return setResult({ kind: "error", text: hasDay || hasEvening ? t.care.noteError : t.error });
+        return setResult({ kind: "error", text: failureText(error, hasDay || hasEvening ? t.care.noteError : t.error) });
       }
     }
     setBusy(false);

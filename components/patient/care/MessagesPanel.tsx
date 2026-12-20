@@ -87,7 +87,7 @@ export function MessagesPanel() {
   const { send, sending, support, hideSupport } = useSendMessage();
   const { language } = useLanguage();
   const [draft, setDraft] = useState("");
-  const [problem, setProblem] = useState<"failed" | "closed" | "unverified" | "noClinician" | null>(null);
+  const [problem, setProblem] = useState<"failed" | "unknown" | "closed" | "unverified" | "noClinician" | null>(null);
   const thread = useRef<HTMLOListElement>(null);
   const messages = conversation.data?.messages;
 
@@ -195,7 +195,7 @@ export function MessagesPanel() {
           <span className="text-xs text-muted-foreground" aria-hidden>{fill(copy.count, { n: draft.length, max: MAX_LENGTH })}</span>
           <div className="flex items-center gap-3">
             <span role="status" className="text-sm text-rose-700">
-              {problem === "closed" ? copy.closed : problem === "noClinician" ? copy.noClinician : problem === "failed" ? copy.sendError : ""}
+              {problem === "closed" ? copy.closed : problem === "noClinician" ? copy.noClinician : problem === "failed" ? copy.sendError : problem === "unknown" ? copy.sendUnknown : ""}
             </span>
             <Button type="submit" disabled={!text || sending} aria-busy={sending}>
               {sending && <LogoSpinner size={18} />}

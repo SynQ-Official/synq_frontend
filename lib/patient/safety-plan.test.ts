@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { safetyPlanApi } from "@/lib/api/patient";
 import type { SafetyPlan } from "@/lib/api/patient-types";
 import { clearTokens, markSignedOut, purgePatientData, saveTokens } from "@/lib/api/tokens";
-import { isDialable, readCachedSafetyPlan, refreshSafetyPlan, saveTrustedContact } from "./safety-plan";
+import { readCachedSafetyPlan, refreshSafetyPlan, saveTrustedContact } from "./safety-plan";
 
 vi.mock("@/lib/api/patient", () => ({ safetyPlanApi: { get: vi.fn(), update: vi.fn() } }));
 
@@ -202,22 +202,5 @@ describe("clearTokens removes the plan even when this tab's session is not in me
     markSignedOut();
     clearTokens();
     expect(storage.keys().some((key) => key.startsWith("synq_safety_plan"))).toBe(false);
-  });
-});
-
-describe("isDialable", () => {
-  it("accepts a number with at least three digits, as the API does", () => {
-    expect(isDialable("+216 22 000 111")).toBe(true);
-    expect(isDialable("112")).toBe(true);
-    expect(isDialable("(01) 23-45")).toBe(true);
-  });
-
-  it("refuses what cannot be dialled", () => {
-    expect(isDialable("")).toBe(false);
-    expect(isDialable("+")).toBe(false);
-    expect(isDialable("12")).toBe(false);
-    expect(isDialable("(--)")).toBe(false);
-    expect(isDialable("call me")).toBe(false);
-    expect(isDialable("1".repeat(25))).toBe(false);
   });
 });

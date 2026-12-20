@@ -57,7 +57,7 @@ export function HelpNow({ className, label = "full" }: { className?: string; lab
             onOpenAutoFocus={(event) => {
               // Radix skips links: here the call comes first.
               event.preventDefault();
-              (event.currentTarget as HTMLElement).querySelector<HTMLElement>("a[href^='tel:']")?.focus();
+              (event.currentTarget as HTMLElement).querySelector<HTMLElement>("a[href^='tel:']")?.focus({ preventScroll: true });
             }}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
@@ -69,20 +69,20 @@ export function HelpNow({ className, label = "full" }: { className?: string; lab
             )}
           >
             {/* The same fabric as the pages. The number never waits for it. */}
-            <div aria-hidden className="relative h-28 bg-ink md:h-auto">
+            <div aria-hidden className="relative h-28 bg-ink short:max-md:hidden md:h-auto">
               <Veil form="door" tone="dark" level={0.5} className="absolute inset-0 size-full" />
             </div>
-            <div className="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-10">
+            <div className="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-10 short:p-6">
               <Dialog.Title className={cn(DISPLAY_M, "text-balance pe-12 text-ink max-md:pe-0")}>{copy.title}</Dialog.Title>
               {linesByCountry(language).map(({ country, lines }) =>
                 lines.map((line) => (
-                  <a key={line.id} href={line.telHref} className="group mt-6 block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-teal-500 sm:mt-8">
-                    <bdi dir="ltr" className={cn(SERIF, "block text-[clamp(5rem,16vw,8rem)] font-light leading-[0.9] tracking-[-0.04em] text-teal-600 rtl:text-end")}>{line.display}</bdi>
+                  <a key={line.id} href={line.telHref} className="group mt-6 block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-teal-500 sm:mt-8 short:mt-3">
+                    <bdi dir="ltr" className={cn(SERIF, "block text-[clamp(5rem,min(16vw,24svh),8rem)] font-light leading-[0.9] tracking-[-0.04em] text-teal-600 rtl:text-end")}>{line.display}</bdi>
                     <span className="mt-4 block border-t-2 border-gold pt-4 text-[1.0625rem] leading-6 text-ink">{copy.lines[line.labelKey]}</span>
                     <span className="mt-1 block text-[0.9375rem] leading-6 text-ink-soft">
                       {copy.countries[country]} · {line.hours === "24/7" ? copy.allDay : <bdi dir="ltr">{line.hours}</bdi>}
                     </span>
-                    <span className="mt-6 flex min-h-14 items-center justify-center gap-3 rounded-full bg-ink px-6 text-[1.0625rem] text-white transition-colors duration-300 group-hover:bg-gold-300 group-hover:text-ink">
+                    <span className="mt-6 flex min-h-14 short:mt-4 items-center justify-center gap-3 rounded-full bg-ink px-6 text-[1.0625rem] text-white transition-colors duration-300 group-hover:bg-gold-300 group-hover:text-ink">
                       <Phone className="size-[1.125rem]" strokeWidth={1.75} aria-hidden />
                       <span>
                         {copy.call} <bdi dir="ltr">{line.display}</bdi>

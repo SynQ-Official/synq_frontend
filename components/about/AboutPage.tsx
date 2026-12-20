@@ -64,7 +64,7 @@ export function AboutPage() {
                 <h2 id="about-contact" className={cn(DISPLAY_M, "text-balance text-ink")}>
                   {copy.contactTitle}
                 </h2>
-                <p className={cn(BODY, "mt-5 max-w-xl")}>{copy.contactBody}</p>
+                <p className={cn(BODY, "mt-5 max-w-xl text-pretty")}>{copy.contactBody}</p>
               </div>
               <div className="flex flex-wrap items-center gap-x-8 gap-y-4 lg:col-span-5 lg:justify-end">
                 <PrimaryLink href={ROUTES.support}>{copy.contactCta}</PrimaryLink>
